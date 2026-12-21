@@ -134,12 +134,16 @@ class Measurement(unittest.TestCase):
                 run(runtime.load(APP / "runtime-cases" / f"{name}.json"), sink=sink)
             measure.record(sink, "delivery.undone", "create_access_rule", "dev")
             measure.record(sink, "task.completed", "create_access_rule", "dev")
+            parts = ["layout.sheet.v1", "wording.plain.v1", "actions.buttons.v1"]
+            measure.record(sink, "view.shown", "create_access_rule", "dev", parts=parts)
+            measure.record(sink, "view.action", "create_access_rule", "dev", parts=parts, control="approve")
             events = [json.loads(line) for line in sink.path.read_text(encoding="utf-8").splitlines()]
             for event in events:
                 self.assertEqual(list(EVENT.iter_errors(event)), [])
             row = measure.summarize(events)["create_access_rule"]
         self.assertEqual((row["decided"], row["refused_share"], row["backed_out_share"], row["completed"]), (4, 0.5, 0.5, 1))
         self.assertEqual(row["reasons"], {"no-permission": 1, "schema": 1})
+        self.assertEqual(row["views"], {"layout.sheet.v1 + wording.plain.v1 + actions.buttons.v1": {"shown": 1, "controls": {"approve": 1}}})
 
 
 if __name__ == "__main__":

@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "parts": [
+    {
+      "id": "actions.buttons.v1",
+      "kind": "actions",
+      "status": "experimental",
+      "added": "2026-12-21",
+      "sha256": "0ed144f8ecb84d1a56de07646fb29c51dd974ed10f95638aeba8a1d9daf8a3c0",
+      "summary": "One clear button per choice; nothing happens on its own."
+    },
+    {
+      "id": "actions.review-window.v1",
+      "kind": "actions",
+      "status": "experimental",
+      "added": "2026-12-21",
+      "sha256": "c9bc7af6bcbe708242059fe1d5dd336f2e3edb2b811837d8f764e029233e4a4d",
+      "summary": "Reversible changes apply after a visible 5-second countdown unless cancelled."
+    },
+    {
+      "id": "layout.card.v1",
+      "kind": "layout",
+      "status": "experimental",
+      "added": "2026-12-21",
+      "sha256": "ac4ecac66d1382595c747601af035895fae8a1a92f402290d305abd1359c2fc1",
+      "summary": "A card in the flow of a page or chat; everything visible at once."
+    },
+    {
+      "id": "layout.sheet.v1",
+      "kind": "layout",
+      "status": "experimental",
+      "added": "2026-12-21",
+      "sha256": "3b583e9035411ca3de12a981d9788c92c333383cf6f45ab9c6143de8f41c65cb",
+      "summary": "A bottom sheet for phones: text scrolls inside, buttons stay fixed in thumb reach."
+    },
+    {
+      "id": "wording.detail.v1",
+      "kind": "wording",
+      "status": "experimental",
+      "added": "2026-12-21",
+      "sha256": "bdad692908fd04b46d966a6acca861eff09954de919e5e68bd35d3c22b270bbb",
+      "summary": "Plain words plus every fact behind the decision, behind one tap."
+    },
+    {
+      "id": "wording.plain.v1",
+      "kind": "wording",
+      "status": "experimental",
+      "added": "2026-12-21",
+      "sha256": "5cecc9d165773ae941f0ae4726f5bbf832b5b6e3c274371158611b079d0bbd95",
+      "summary": "Plain words for a person who does not know the application's internals."
+    }
+  ]
+}

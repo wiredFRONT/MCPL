@@ -22,11 +22,19 @@ class JsonlSink:
             handle.write(json.dumps(event, sort_keys=True) + "\n")
 
 
-def record(sink, event, action, environment):
-    """Record a delivery step: delivery.cancelled, delivery.undone or task.completed."""
-    sink({"schema": 1, "event": event, "id": str(uuid.uuid4()),
-          "time": datetime.datetime.now(datetime.timezone.utc).isoformat(),
-          "environment": environment, "action": action})
+def record(sink, event, action, environment, parts=None, control=None):
+    """Record a step after the decision: delivery.*, task.completed, view.shown or view.action.
+
+    `parts` names the view parts on screen, so every measure can be split by experience.
+    """
+    out = {"schema": 1, "event": event, "id": str(uuid.uuid4()),
+           "time": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+           "environment": environment, "action": action}
+    if parts:
+        out["parts"] = list(parts)
+    if control:
+        out["control"] = control
+    sink(out)
 
 
 def summarize(events):
@@ -41,6 +49,13 @@ def summarize(events):
             if "reason" in e:
                 row["reasons"][e["reason"]] += 1
             row["_ms"].append(e["duration_ms"]["total"])
+        elif e["event"].startswith("view."):
+            key = " + ".join(e.get("parts", []))
+            views = row.setdefault("views", {}).setdefault(key, {"shown": 0, "controls": {}})
+            if e["event"] == "view.shown":
+                views["shown"] += 1
+            else:
+                views["controls"][e["control"]] = views["controls"].get(e["control"], 0) + 1
         else:
             row[e["event"].split(".")[1]] += 1
     summary = {}

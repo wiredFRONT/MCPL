@@ -11,4 +11,6 @@ What no upstream specification defines. Everything in this folder is labeled MCP
 
 `runtime/` contains a **draft** decision path (flag, access, schema, guards) with a deployment policy schema and local measurement events. It applies nothing and is not accepted MCPL; see `runtime/README.md`.
 
+`views/` contains a **draft** of how a decision is shown to a person: versioned parts (layout, wording, actions) that are combined, a registry that refuses any edit to a registered part, and a playground. Not accepted MCPL; see `views/README.md`.
+
 `workflows/` contains the first **draft** linear test-scenario subset, a sample workflow and schema/compiler tests. It is not the full workflow/navigation extension and is not accepted MCPL. The draft's precedent review is incomplete; see `workflows/README.md`. Other extensions remain unwritten. Each extension gets its own folder with a specification, examples and tests.

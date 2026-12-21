@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/wiredFRONT/MCPL/extensions/views/display.schema.json",
+  "title": "MCPL display record",
+  "description": "MCPL. What a view is given to show one decision to a person. Built by the application from the action entry and the decision. Unlike a measurement event it carries message text and a preview, so it goes to the person's screen and nowhere else. Draft 0.1, not accepted.",
+  "type": "object",
+  "required": ["schema", "action", "outcome", "consequence", "approval", "undo", "message", "trace"],
+  "additionalProperties": false,
+  "properties": {
+    "schema": { "const": 1 },
+    "action": {
+      "type": "object",
+      "required": ["name", "title"],
+      "additionalProperties": false,
+      "properties": { "name": { "type": "string" }, "title": { "type": "string" } }
+    },
+    "outcome": { "enum": ["accepted", "rejected", "ask", "confirm", "denied", "unavailable"] },
+    "by": { "enum": ["flag", "access", "schema", "guard"] },
+    "guard": { "type": "string" },
+    "consequence": { "enum": ["read", "reversible", "consequential"] },
+    "approval": { "enum": ["none", "host", "served-page"] },
+    "undo": { "type": "boolean" },
+    "screen": { "type": "string" },
+    "message": { "description": "Plain words for the person. Empty when the only text available is technical.", "type": "string" },
+    "preview": { "description": "The action's preview with the proposal's values filled in. Present only when the proposal passed access, schema and guards.", "type": "string" },
+    "technical": { "description": "Text a non-technical person should not have to read, such as a schema error. Shown only by a wording part that offers detail.", "type": "string" },
+    "trace": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["stage", "result"],
+        "additionalProperties": false,
+        "properties": {
+          "stage": { "enum": ["flag", "access", "schema", "guards"] },
+          "result": { "enum": ["pass", "unavailable", "denied", "rejected", "ask", "confirm", "not reached"] }
+        }
+      }
+    }
+  }
+}

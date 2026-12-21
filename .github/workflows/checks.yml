@@ -31,3 +31,11 @@ jobs:
         run: python3 -m unittest tools.test_workflow_compiler
       - name: Draft runtime decision path, deployment policy and measurement tests
         run: python3 -m unittest extensions.runtime.test_decide
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: "Draft views: registered parts unchanged, samples current, every combination renders"
+        run: |
+          python3 extensions/views/check_views.py
+          python3 -m unittest extensions.views.test_views
+          node --test extensions/views/views.test.js
