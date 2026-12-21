@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/wiredFRONT/MCPL/extensions/runtime/event.schema.json",
+  "title": "MCPL measurement event",
+  "description": "MCPL. One line per decision or delivery step, written to a sink the application owns. It carries no proposal values, no message text and no person identifier. Draft 0.1, not accepted.",
+  "type": "object",
+  "required": ["schema", "event", "id", "time", "environment", "action"],
+  "additionalProperties": false,
+  "properties": {
+    "schema": { "const": 1 },
+    "event": { "enum": ["proposal.decided", "delivery.cancelled", "delivery.undone", "task.completed"] },
+    "id": { "type": "string" },
+    "time": { "type": "string", "format": "date-time" },
+    "environment": { "enum": ["dev", "prod"] },
+    "action": { "type": "string" },
+    "outcome": { "enum": ["accepted", "rejected", "ask", "confirm", "denied", "unavailable"] },
+    "by": { "enum": ["flag", "access", "schema", "guard"] },
+    "guard": { "type": "string" },
+    "reason": { "enum": ["flag-off", "no-actor", "no-permission", "not-declared", "schema", "guard-fail", "guard-unknown"] },
+    "roles": { "type": "array", "items": { "type": "string" } },
+    "flags": { "type": "object", "additionalProperties": { "type": "boolean" } },
+    "duration_ms": { "type": "object", "additionalProperties": { "type": "number", "minimum": 0 } }
+  }
+}

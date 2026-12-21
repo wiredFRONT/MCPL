@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "flags": {
+    "dev.access-rules-by-ai": {
+      "stage": "dev",
+      "default": false,
+      "owner": "example-owner",
+      "expires": "2027-03-31",
+      "description": "Lets an AI propose access rules. Off everywhere except a dev environment that turns it on."
+    }
+  },
+  "roles": {
+    "admin": ["access_rule.create"],
+    "viewer": []
+  },
+  "actions": {
+    "create_access_rule": { "flag": "dev.access-rules-by-ai", "permission": "access_rule.create" }
+  }
+}

@@ -1,0 +1,2 @@
+{ "environment": "dev", "overrides": { "dev.access-rules-by-ai": true }, "actor": { "roles": ["admin"] }, "action": "create_access_rule", "proposal": { "effect": "nonsense" },
+  "expect": { "outcome": "rejected", "by": "schema" }, "reason": "schema" }

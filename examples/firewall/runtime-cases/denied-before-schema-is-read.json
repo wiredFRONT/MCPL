@@ -1,0 +1,2 @@
+{ "environment": "dev", "overrides": { "dev.access-rules-by-ai": true }, "actor": { "roles": ["viewer"] }, "action": "create_access_rule", "proposal": { "effect": "nonsense" },
+  "expect": { "outcome": "denied", "by": "access" }, "reason": "no-permission" }
