@@ -103,6 +103,8 @@ td code,.mono{font-family:var(--mono);font-size:13px}
   <h2>Events recorded</h2>
   <ul class="lines" id="events"><li>Nothing yet.</li></ul>
   <p class="note">Events carry field names and outcomes, never values.</p>
+  <button type="button" class="btn" id="copy" hidden>Copy events for the staff view</button>
+  <textarea id="copy-out" hidden readonly rows="4" aria-label="Events as text" style="width:100%;font:13px var(--mono)"></textarea>
 </section>
 
 </div>
@@ -150,6 +152,12 @@ try {
 
   const pointer = part.pointer();
   let events = [], waiting = null, running = false;
+  const all = [];
+  $("copy").addEventListener("click", async () => {
+    const text = all.map((e) => JSON.stringify(e)).join("\n");
+    try { await navigator.clipboard.writeText(text); $("copy").textContent = "Copied. Paste it into the staff view."; }
+    catch { $("copy-out").hidden = false; $("copy-out").value = text; $("copy-out").select(); }
+  });
   const answer = (value) => { const done = waiting; waiting = null; done?.(value); };
   $("next").addEventListener("click", () => answer("next"));
   $("skip").addEventListener("click", () => answer("skip"));
@@ -166,7 +174,8 @@ try {
     if (running) return;
     running = true; events = []; $("form").reset(); $("bar").hidden = false; $("start").disabled = true;
     $("report").replaceChildren(item("In progress."));
-    const out = await run(steps, { root: $("form"), pointer, ask, onEvent: (e) => {
+    const out = await run(steps, { root: $("form"), pointer, ask, meta: { action: "connect_store", environment: "dev" }, onEvent: (e) => {
+      all.push(e); $("copy").hidden = false; $("copy").textContent = `Copy ${all.length} events for the staff view`;
       events.push(e);
       $("events").replaceChildren(...events.map((x) => item(`${x.event}  ${x.field}  term=${x.term}${x.status ? `  status=${x.status}` : ""}`, x.event === "field.discarded")));
     } });

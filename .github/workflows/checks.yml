@@ -43,3 +43,8 @@ jobs:
         run: |
           python3 extensions/views/check_views.py --folder extensions/fields
           node --test extensions/fields/fields.test.js
+      - name: "Draft measure: summarizer tests, example events current and valid"
+        run: |
+          node --test extensions/measure/summarize.test.js
+          node extensions/measure/make_samples.js --check
+          python3 -m unittest extensions.measure.test_samples

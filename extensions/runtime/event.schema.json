@@ -128,6 +128,11 @@
         "entered",
         "skipped"
       ]
+    },
+    "session": {
+      "description": "A random id for one run of one task, so steps can be paired and timed. It is made fresh each run and is not tied to a person or a device.",
+      "type": "string",
+      "maxLength": 64
     }
   }
 }

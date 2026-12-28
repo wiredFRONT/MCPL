@@ -35,8 +35,13 @@ export function setValue(el, value) {
 
 const read = (el) => (el.type === "checkbox" ? el.checked : el.value);
 
-// ask(step) resolves to "next" or "skip" when the person presses a button. onEvent receives measurement events without values.
-export async function run(steps, { root, pointer, ask, onEvent = () => {} }) {
+// ask(step) resolves to "next" or "skip" when the person presses a button.
+// onEvent receives complete measurement events (../../runtime/event.schema.json). They never carry a value.
+// meta: { action, environment } from the application. A fresh session id is made for each run.
+export async function run(steps, { root, pointer, ask, onEvent: sink = () => {}, meta = {} }) {
+  const session = globalThis.crypto.randomUUID();
+  const onEvent = (event) => sink({ schema: 1, id: globalThis.crypto.randomUUID(), time: new Date().toISOString(),
+                                    environment: meta.environment ?? "dev", action: meta.action ?? "unnamed", session, ...event });
   const results = {};
   for (const step of steps) {
     const el = root.querySelector(step.target.selector);
