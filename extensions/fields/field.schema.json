@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/wiredFRONT/MCPL/extensions/fields/field.schema.json",
+  "title": "MCPL field entry",
+  "description": "MCPL. One thing a person enters on one screen: what it is called, which lexicon term it is, who may fill it, and where it is on the page. Draft 0.1, not accepted.",
+  "type": "object",
+  "required": ["name", "label", "term", "fill", "target"],
+  "additionalProperties": false,
+  "properties": {
+    "name": { "description": "The name the application's own form uses.", "type": "string", "minLength": 1 },
+    "label": { "description": "The words the person sees beside the control.", "type": "string" },
+    "term": { "enum": ["text", "long-text", "email", "phone", "url", "number", "date", "choice", "toggle", "secret", "one-time-code", "payment-card", "file", "unknown"] },
+    "fill": { "description": "assisted: an AI may propose a value and the person confirms it. person-only: only the person enters it and no AI ever receives it.", "enum": ["assisted", "person-only"] },
+    "why": { "description": "Which rule decided the term: autocomplete, type, tag, name or declared.", "enum": ["autocomplete", "type", "tag", "name", "declared", "none"] },
+    "required": { "type": "boolean" },
+    "options": { "description": "For a choice: the allowed values.", "type": "array", "items": { "type": "string" } },
+    "target": {
+      "type": "object",
+      "required": ["selector"],
+      "additionalProperties": false,
+      "properties": { "selector": { "description": "A CSS selector for the control, used to point at it.", "type": "string", "minLength": 1 } }
+    }
+  }
+}

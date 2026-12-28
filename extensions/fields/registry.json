@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "parts": [
+    {
+      "id": "pointer.box.v1",
+      "kind": "pointer",
+      "status": "experimental",
+      "added": "2026-12-28",
+      "sha256": "a5785566d3782f36b6e651cd4a8da1f228524b428c35cd9955a51ed35be90bfc",
+      "summary": "A box around one control with the rest of the page dimmed and a short label; re-measures only on scroll, resize or size change."
+    }
+  ]
+}

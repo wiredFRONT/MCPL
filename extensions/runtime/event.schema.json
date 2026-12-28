@@ -24,7 +24,10 @@
         "delivery.undone",
         "task.completed",
         "view.shown",
-        "view.action"
+        "view.action",
+        "field.pointed",
+        "field.filled",
+        "field.discarded"
       ]
     },
     "id": {
@@ -108,6 +111,23 @@
       "description": "Which control the person used, for view.action.",
       "type": "string",
       "pattern": "^[a-z][a-z-]*$"
+    },
+    "field": {
+      "description": "The field's name. Never its value.",
+      "type": "string"
+    },
+    "term": {
+      "description": "The lexicon term of the field.",
+      "type": "string"
+    },
+    "status": {
+      "description": "How a field ended, for field.filled.",
+      "enum": [
+        "confirmed",
+        "changed",
+        "entered",
+        "skipped"
+      ]
     }
   }
 }

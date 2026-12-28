@@ -2,6 +2,7 @@
 
     python3 extensions/views/check_views.py              check every part against the registry
     python3 extensions/views/check_views.py --add ID     register a new part file (refuses an ID that exists)
+    python3 extensions/views/check_views.py --folder extensions/fields [--add ID]     the same, for another folder of parts
 
 The registry holds the SHA-256 of each part file. Change a registered file and the check fails:
 the change belongs in a new version (…v2.js) with its own entry. Old versions stay.
@@ -14,7 +15,7 @@ import re
 import sys
 
 HERE = pathlib.Path(__file__).resolve().parent
-ID = re.compile(r"^(layout|wording|actions)\.[a-z0-9]+(-[a-z0-9]+)*\.v[1-9][0-9]*$")
+ID = re.compile(r"^(layout|wording|actions|pointer)\.[a-z0-9]+(-[a-z0-9]+)*\.v[1-9][0-9]*$")
 STATUSES = ("experimental", "current", "retired")
 
 
@@ -63,8 +64,11 @@ def add(part_id, summary, folder=HERE):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) >= 3 and sys.argv[1] == "--add":
-        add(sys.argv[2], " ".join(sys.argv[3:]) or "TODO: one line on what this part is for")
-    found = check()
+    args, folder = sys.argv[1:], HERE
+    if args[:1] == ["--folder"]:
+        folder, args = pathlib.Path(args[1]).resolve(), args[2:]
+    if len(args) >= 2 and args[0] == "--add":
+        add(args[1], " ".join(args[2:]) or "TODO: one line on what this part is for", folder)
+    found = check(folder)
     print("\n".join(found) if found else "views: every part is registered and unchanged")
     sys.exit(1 if found else 0)

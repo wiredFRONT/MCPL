@@ -1,0 +1,41 @@
+{
+  "schema": 1,
+  "about": "MCPL. The words MCPL uses for a thing a person enters, and who may enter it. One term per control. `person-only` means the value never passes through an AI in either direction.",
+  "upstream": {
+    "autofill": "HTML Living Standard, autofill field names, page dated 2026-12-21, read 2026-12-28 through a summarizing fetch (status: research)",
+    "input_types": "UNVERIFIED: the HTML input type list was not read from the primary source in this pass"
+  },
+  "terms": {
+    "text":          { "fill": "assisted",    "meaning": "A short line of words." },
+    "long-text":     { "fill": "assisted",    "meaning": "Several lines of words." },
+    "email":         { "fill": "assisted",    "meaning": "An email address." },
+    "phone":         { "fill": "assisted",    "meaning": "A phone number." },
+    "url":           { "fill": "assisted",    "meaning": "A web address." },
+    "number":        { "fill": "assisted",    "meaning": "A number or amount." },
+    "date":          { "fill": "assisted",    "meaning": "A date, a time, or both." },
+    "choice":        { "fill": "assisted",    "meaning": "One option from a fixed list." },
+    "toggle":        { "fill": "assisted",    "meaning": "On or off." },
+    "secret":        { "fill": "person-only", "meaning": "A password, key or token." },
+    "one-time-code": { "fill": "person-only", "meaning": "A short code sent to the person to prove it is them." },
+    "payment-card":  { "fill": "person-only", "meaning": "Any part of a payment card." },
+    "file":          { "fill": "person-only", "meaning": "A file the person picks from their device." },
+    "unknown":       { "fill": "person-only", "meaning": "A control MCPL could not classify. It is treated as person-only until someone declares it." }
+  },
+  "rules": {
+    "by_autocomplete": {
+      "secret": ["new-password", "current-password"],
+      "one-time-code": ["one-time-code"],
+      "payment-card": ["cc-name", "cc-given-name", "cc-additional-name", "cc-family-name", "cc-number", "cc-exp", "cc-exp-month", "cc-exp-year", "cc-csc", "cc-type"],
+      "email": ["email"],
+      "phone": ["tel", "tel-country-code", "tel-national", "tel-area-code", "tel-local", "tel-local-prefix", "tel-local-suffix", "tel-extension"],
+      "url": ["url"]
+    },
+    "by_input_type": {
+      "password": "secret", "file": "file", "email": "email", "tel": "phone", "url": "url", "number": "number", "range": "number",
+      "date": "date", "time": "date", "datetime-local": "date", "month": "date", "week": "date",
+      "checkbox": "toggle", "radio": "choice", "text": "text", "search": "text"
+    },
+    "by_tag": { "textarea": "long-text", "select": "choice" },
+    "secret_words": "pass(word|code|phrase)?|pwd|secret|token|api[-_ ]?key|private[-_ ]?key|cvv|cvc|ssn|pin"
+  }
+}

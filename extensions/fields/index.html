@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MCPL guided entry demo</title>
+<meta name="claude:search" content="A demo of MCPL guided entry. It reads an example form, lists each field with its lexicon term and who may fill it, then walks through the fields one at a time with a spotlight box. Ordinary fields are filled with a suggested value to confirm; passwords and codes are typed by the person and never reported. Side panels show what an AI would receive and the events recorded.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: the example form on the left, what the machine sees on the right, one step bar pinned to the bottom edge. */
+:root{--bg:#eef2f3;--surface:#fff;--ink:#14202a;--muted:#5a6872;--line:#c9d1d6;--accent:#0b6e69;--on-accent:#fff;--stop:#b3261e;--ask:#a15c00;
+--sans:"IBM Plex Sans",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0f171b;--surface:#18242a;--ink:#e6eef0;--muted:#9bacb4;--line:#33464f;--accent:#3fc1b6;--on-accent:#06201e;--stop:#ff8a80;--ask:#f0b25a}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0f171b;--surface:#18242a;--ink:#e6eef0;--muted:#9bacb4;--line:#33464f;--accent:#3fc1b6;--on-accent:#06201e;--stop:#ff8a80;--ask:#f0b25a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--sans);--mcpl-accent:var(--accent);--mcpl-on-accent:var(--on-accent)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.panel{border:1px solid var(--line);border-radius:14px;background:var(--surface);padding:14px 16px;min-width:0}
+.panel h2{margin:0 0 8px;font-size:16px}
+.note{color:var(--muted);font-size:14px;margin:0}
+.btn{min-height:48px;padding:0 18px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:600 16px var(--sans);cursor:pointer}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+</style>
+<style id="part-css"></style>
+</head>
+<body>
+
+<style>
+.top{padding:20px 16px 4px;max-width:1080px;margin:0 auto}
+.top h1{margin:0;font-size:24px;line-height:1.2;text-wrap:balance}
+.top p{margin:6px 0 0;color:var(--muted);max-width:65ch}
+.grid{display:grid;gap:20px;padding:16px 16px 140px;max-width:1080px;margin:0 auto;grid-template-columns:minmax(0,1fr)}
+@media (min-width:860px){.grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.col{display:flex;flex-direction:column;gap:16px;min-width:0}
+</style>
+<header class="top">
+  <h1>MCPL guided entry demo</h1>
+  <p>The page reads the example form, decides what each field is and who may fill it, then walks through it. An AI's suggestion fills ordinary fields for you to confirm. Passwords and codes are yours to type, and the AI is told only that you did.</p>
+</header>
+
+<main class="grid">
+<div class="col">
+
+<style>
+form{display:flex;flex-direction:column;gap:14px}
+.row{display:flex;flex-direction:column;gap:4px}
+.row label{font-weight:600}
+.row input:not([type=checkbox]),.row select{min-height:48px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:16px var(--sans);padding:0 12px;width:100%}
+.check{flex-direction:row;align-items:center;gap:10px;min-height:48px}
+.check input{width:22px;height:22px;accent-color:var(--accent)}
+.start{display:flex;gap:10px;flex-wrap:wrap}
+</style>
+<section class="panel">
+  <h2>Example form: connect your store</h2>
+  <form id="form" autocomplete="off">
+    <div class="row"><label for="store_name">Store name</label><input id="store_name" name="store_name" type="text"></div>
+    <div class="row"><label for="support_email">Support email</label><input id="support_email" name="support_email" type="email" autocomplete="email"></div>
+    <div class="row"><label for="plan">Plan</label><select id="plan" name="plan"><option value="">Choose a plan</option><option value="starter">Starter</option><option value="growth">Growth</option><option value="scale">Scale</option></select></div>
+    <div class="row check"><input id="weekly_summary" name="weekly_summary" type="checkbox"><label for="weekly_summary">Send me a weekly summary</label></div>
+    <div class="row"><label for="api_key">Payment provider API key</label><input id="api_key" name="api_key" type="text"></div>
+    <div class="row"><label for="account_password">Account password</label><input id="account_password" name="account_password" type="password" autocomplete="new-password"></div>
+    <div class="row"><label for="code">Code we texted you</label><input id="code" name="code" type="text" inputmode="numeric" autocomplete="one-time-code"></div>
+  </form>
+</section>
+<div class="start">
+  <button type="button" class="btn primary" id="start">Start guided entry</button>
+  <button type="button" class="btn" id="reset">Clear the form</button>
+</div>
+
+</div>
+<div class="col">
+
+<style>
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:6px 8px 6px 0;border-bottom:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere}
+th{color:var(--muted);font-weight:600}
+td code,.mono{font-family:var(--mono);font-size:13px}
+.who{font:600 12px var(--sans);padding:1px 8px;border-radius:99px;border:1px solid var(--line);white-space:nowrap}
+.who[data-fill="person-only"]{border-color:var(--stop);color:var(--stop)}
+.who[data-fill="assisted"]{border-color:var(--accent);color:var(--accent)}
+.lines{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px;font-family:var(--mono);font-size:13px;max-height:200px;overflow-y:auto}
+.lines li{padding:6px 8px;border-radius:8px;background:var(--bg);overflow-wrap:anywhere}
+.lines li.bad{color:var(--stop)}
+#error{color:var(--stop);font-weight:600}
+</style>
+<p id="error" hidden></p>
+<section class="panel">
+  <h2>Work list for this screen</h2>
+  <table><thead><tr><th>Field</th><th>Term</th><th>Who fills it</th><th>Decided by</th></tr></thead><tbody id="worklist"></tbody></table>
+</section>
+<section class="panel">
+  <h2>What the AI suggested</h2>
+  <ul class="lines" id="proposal"></ul>
+  <p class="note">Example values. One of them is for a secret field, to show it being thrown away.</p>
+</section>
+<section class="panel">
+  <h2>What the AI receives back</h2>
+  <ul class="lines" id="report"><li>Nothing yet. Start guided entry.</li></ul>
+</section>
+<section class="panel">
+  <h2>Events recorded</h2>
+  <ul class="lines" id="events"><li>Nothing yet.</li></ul>
+  <p class="note">Events carry field names and outcomes, never values.</p>
+</section>
+
+</div>
+</main>
+
+<style>
+#bar{position:fixed;left:0;right:0;bottom:0;z-index:2147483600;background:var(--surface);border-top:1px solid var(--line);box-shadow:0 -8px 24px rgb(0 0 0/.18);padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px))}
+#bar[hidden]{display:none}
+#bar .in{max-width:1080px;margin:0 auto;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+#bar .say{flex:1 1 240px;min-width:0}
+#bar .say strong{display:block}
+#bar .acts{display:flex;gap:10px;flex:1 1 220px}
+#bar .acts .btn{flex:1}
+</style>
+<div id="bar" hidden role="region" aria-label="Guided entry step" aria-live="polite">
+  <div class="in">
+    <div class="say"><strong id="bar-title"></strong><span id="bar-text" class="note"></span></div>
+    <div class="acts"><button type="button" class="btn" id="skip">Skip</button><button type="button" class="btn primary" id="next">Next</button></div>
+  </div>
+</div>
+
+<script type="module">
+const $ = (id) => document.getElementById(id);
+const PROPOSAL = { store_name: "Harbor Lane Candles", support_email: "help@harborlane.example", plan: "starter", weekly_summary: true, api_key: "sk_live_EXAMPLE_the_ai_should_never_send_this" };
+const item = (text, bad) => Object.assign(document.createElement("li"), { textContent: text, className: bad ? "bad" : "" });
+
+try {
+  const [{ scan }, { plan, run }, part, lexicon] = await Promise.all([
+    import("./lib/scan.js"), import("./lib/collect.js"), import("./parts/pointer.box.v1.js"), fetch("./lexicon.json").then((r) => r.json())]);
+  $("part-css").textContent = part.css;
+  const fields = scan($("form"), lexicon);
+
+  for (const f of fields) {
+    const row = document.createElement("tr");
+    row.innerHTML = `<td></td><td><code></code></td><td><span class="who"></span></td><td class="mono"></td>`;
+    row.children[0].textContent = f.label || f.name;
+    row.children[1].firstChild.textContent = f.term;
+    const who = row.children[2].firstChild; who.dataset.fill = f.fill; who.textContent = f.fill === "person-only" ? "You only" : "AI suggests, you confirm";
+    row.children[3].textContent = f.why;
+    $("worklist").append(row);
+  }
+  const steps = plan(fields, PROPOSAL);
+  $("proposal").replaceChildren(...steps.filter((s) => s.mode === "confirm" || s.discarded).map((s) =>
+    s.discarded ? item(`${s.field}: thrown away before use (this field is yours only)`, true) : item(`${s.field} = ${JSON.stringify(s.value)}`)));
+
+  const pointer = part.pointer();
+  let events = [], waiting = null, running = false;
+  const answer = (value) => { const done = waiting; waiting = null; done?.(value); };
+  $("next").addEventListener("click", () => answer("next"));
+  $("skip").addEventListener("click", () => answer("skip"));
+
+  function ask(step) {
+    $("bar-title").textContent = step.label || step.field;
+    $("bar-text").textContent = step.fill === "person-only" ? "Type this yourself. The AI never sees it."
+      : step.mode === "confirm" ? "The AI suggests this. Change it if it's wrong." : "Enter this. The AI will be told what you entered.";
+    $("next").textContent = step.mode === "confirm" ? "Use this" : "Next";
+    return new Promise((resolve) => { waiting = resolve; });
+  }
+
+  $("start").addEventListener("click", async () => {
+    if (running) return;
+    running = true; events = []; $("form").reset(); $("bar").hidden = false; $("start").disabled = true;
+    $("report").replaceChildren(item("In progress."));
+    const out = await run(steps, { root: $("form"), pointer, ask, onEvent: (e) => {
+      events.push(e);
+      $("events").replaceChildren(...events.map((x) => item(`${x.event}  ${x.field}  term=${x.term}${x.status ? `  status=${x.status}` : ""}`, x.event === "field.discarded")));
+    } });
+    $("bar").hidden = true; $("start").disabled = false; $("start").textContent = "Run it again"; running = false;
+    $("report").replaceChildren(...out.map((line) => item(JSON.stringify(line))));
+  });
+  $("reset").addEventListener("click", () => { if (!running) $("form").reset(); });
+  $("form").addEventListener("submit", (e) => e.preventDefault());
+} catch (error) {
+  $("error").hidden = false; $("error").textContent = `Could not load the demo: ${error.message}`;
+}
+window.claude?.hot?.snapshot?.(() => ({}));
+</script>
+</body>
+</html>
