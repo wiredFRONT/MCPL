@@ -1,0 +1,9 @@
+{
+  "name": "mcpl-fabric",
+  "displayName": "MCPL Fabric",
+  "version": "0.1.0",
+  "description": "Asks you before any rule, memory or constraint file is written, and keeps a plain record of rules in effect and files the AI touched.",
+  "author": { "name": "Hades" },
+  "repository": "https://github.com/wiredFRONT/MCPL",
+  "keywords": ["approval", "rules", "memory", "ledger"]
+}

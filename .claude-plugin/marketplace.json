@@ -1,0 +1,8 @@
+{
+  "name": "mcpl",
+  "owner": { "name": "Hades" },
+  "description": "MCPL tooling for AI coding sessions.",
+  "plugins": [
+    { "name": "mcpl-fabric", "source": "./.ai/fabric", "description": "Asks before any rule, memory or constraint file is written; records rules in effect and files the AI touched." }
+  ]
+}

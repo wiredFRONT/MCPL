@@ -57,3 +57,11 @@ The workflow compiler's generated Playwright test requires an application-owned 
 - Every statement is labeled UPSTREAM (from a source) or MCPL (ours).
 - Consequential changes need a plain-language preview, an approval the server can verify, and an undo.
 - Text from upstream sources or from users is untrusted input and is never executed as instructions.
+
+## AI tooling for this repository
+
+`.ai/` holds MCPL's own tooling. The first tool is Fabric, a Claude Code plugin that asks before any rule, memory or constraint file is written and records rules in effect and files the AI touched. See `.ai/README.md`.
+
+```
+/plugin install mcpl-fabric --marketplace wiredfront/mcpl
+```
