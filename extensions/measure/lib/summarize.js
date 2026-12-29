@@ -1,4 +1,4 @@
-// MCPL. Turn measurement events (../../runtime/event.schema.json) into the numbers a builder needs.
+// MCPL. Turn measurement events (CloudEvents, ../../runtime/event.schema.json) into the numbers a builder needs.
 // Pure: no DOM, no network. Lines that are not valid events are counted and ignored, never guessed at.
 
 const EVENTS = new Set(["proposal.decided", "delivery.cancelled", "delivery.undone", "task.completed", "view.shown", "view.action", "field.pointed", "field.filled", "field.discarded"]);
@@ -12,7 +12,15 @@ export function parse(text) {
   return trimmed.split(/\r?\n/).map((line) => { try { return JSON.parse(line); } catch { return null; } });
 }
 
-const valid = (e) => e && typeof e === "object" && e.schema === 1 && EVENTS.has(e.event) && typeof e.action === "string" && !Number.isNaN(Date.parse(e.time));
+export const TYPE_PREFIX = "io.github.wiredfront.mcpl.";
+
+// A line counts only if it is a CloudEvent of a type this view knows.
+const valid = (e) => e && typeof e === "object" && e.specversion === "1.0" && typeof e.id === "string" && e.id && typeof e.source === "string" && e.source
+  && typeof e.type === "string" && e.type.startsWith(TYPE_PREFIX) && EVENTS.has(e.type.slice(TYPE_PREFIX.length))
+  && typeof e.subject === "string" && e.subject && !Number.isNaN(Date.parse(e.time)) && e.data && typeof e.data === "object";
+// One flat record per event: the envelope's attributes under MCPL's names, then the payload.
+const flatten = (e) => ({ ...e.data, event: e.type.slice(TYPE_PREFIX.length), action: e.subject, time: e.time, source: e.source,
+                          environment: e.environment, audience: e.audience, session: e.session });
 const median = (xs) => { if (!xs.length) return null; const s = [...xs].sort((a, b) => a - b), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
 // A share never travels without what it was counted from. `low` marks a share from fewer than MIN_N cases.
 // The interval is the Wilson score interval at 95%.
@@ -25,7 +33,7 @@ export function share(n, d) {
 const bump = (obj, key) => { obj[key] = (obj[key] ?? 0) + 1; };
 
 export function summarize(raw, { environment = "all" } = {}) {
-  const good = raw.filter(valid);
+  const good = raw.filter(valid).map(flatten);
   const events = good.filter((e) => environment === "all" || e.environment === environment).sort((a, b) => Date.parse(a.time) - Date.parse(b.time));
   const actions = {}, experiences = {}, terms = {}, audiences = {}, sessions = new Set(), open = {};
   const totals = { decided: 0, accepted: 0, cancelled: 0, undone: 0, completed: 0, discarded: 0 };
@@ -69,6 +77,7 @@ export function summarize(raw, { environment = "all" } = {}) {
   return {
     lines: { read: raw.length, ignored: raw.length - good.length, used: events.length },
     environments: [...new Set(good.map((e) => e.environment))].sort(),
+    sources: [...new Set(good.map((e) => e.source))].sort(),
     sessions: sessions.size,
     audiences,
     totals: { ...totals, refused_share: share(totals.decided - totals.accepted, totals.decided), backed_out_share: share(totals.cancelled + totals.undone, totals.accepted) },

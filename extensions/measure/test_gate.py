@@ -37,20 +37,20 @@ class Gate(unittest.TestCase):
     def test_staff_reads_in_dev_and_the_read_is_measured_as_staff(self):
         events, seen = read(STAFF)
         self.assertGreater(len(events), 500)
-        self.assertEqual([(e["action"], e["outcome"], e["audience"]) for e in seen], [("read_measurements", "accepted", "staff")])
+        self.assertEqual([(e["subject"], e["data"]["outcome"], e["audience"]) for e in seen], [("read_measurements", "accepted", "staff")])
 
     def test_a_user_is_refused_and_the_refusal_is_measured(self):
         refused, seen = read(MEMBER)
         self.assertEqual(refused.decision, {"outcome": "denied", "by": "access"})
-        self.assertEqual(seen[0]["reason"], "not-staff")
+        self.assertEqual(seen[0]["data"]["reason"], "not-staff")
 
     def test_nobody_signed_in_is_refused(self):
-        self.assertEqual(read(None)[1][0]["reason"], "no-actor")
+        self.assertEqual(read(None)[1][0]["data"]["reason"], "no-actor")
 
     def test_a_user_role_wrongly_given_the_permission_is_still_refused(self):
         policy = copy.deepcopy(POLICY)
         policy["roles"]["member"] = ["measurements.read"]
-        self.assertEqual(read(MEMBER, policy=policy)[1][0]["reason"], "not-staff")
+        self.assertEqual(read(MEMBER, policy=policy)[1][0]["data"]["reason"], "not-staff")
         actions, _ = runtime.load_app(gate.APP)
         self.assertIn("not a staff role", " ".join(runtime.check_policy(policy, actions, TODAY)))
 

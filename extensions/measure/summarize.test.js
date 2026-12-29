@@ -4,18 +4,26 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { MIN_N, parse, share, summarize } from "./lib/summarize.js";
 
-const base = { schema: 1, environment: "dev", action: "a", session: "s1" };
+import { TYPE_PREFIX } from "./lib/summarize.js";
+
+// Tests are written as flat records and wrapped into CloudEvents here.
+let serial = 0;
+const ce = ({ event, action, environment, audience, session, time, ...data }) => ({
+  specversion: "1.0", id: `t-${++serial}`, source: "/apps/test/dev", type: TYPE_PREFIX + event, time, subject: action,
+  environment, ...(audience ? { audience } : {}), ...(session ? { session } : {}), data: { schema: 2, ...data } });
+const wrap = (list) => list.map(ce);
+const base = { environment: "dev", action: "a", session: "s1" };
 const at = (seconds) => new Date(Date.UTC(2026, 11, 28, 12, 0, seconds)).toISOString();
 const parts = ["layout.sheet.v1", "wording.plain.v1", "actions.buttons.v1"];
 
 test("decisions: refused share, reasons and backed-out share", () => {
-  const out = summarize([
+  const out = summarize(wrap([
     { ...base, time: at(0), event: "proposal.decided", outcome: "accepted", duration_ms: { total: 2 } },
     { ...base, time: at(1), event: "proposal.decided", outcome: "accepted", duration_ms: { total: 4 } },
     { ...base, time: at(2), event: "proposal.decided", outcome: "denied", by: "access", reason: "no-permission", duration_ms: { total: 1 } },
     { ...base, time: at(3), event: "proposal.decided", outcome: "rejected", by: "guard", reason: "guard-fail", duration_ms: { total: 9 } },
     { ...base, time: at(4), event: "delivery.undone" },
-  ]);
+  ]));
   assert.equal(out.totals.refused_share.value, 0.5);
   assert.deepEqual([out.totals.refused_share.n, out.totals.refused_share.of, out.totals.refused_share.low], [2, 4, true]);
   assert.equal(out.totals.backed_out_share.value, 0.5);
@@ -24,13 +32,13 @@ test("decisions: refused share, reasons and backed-out share", () => {
 });
 
 test("experiences: time from shown to action is paired inside a session", () => {
-  const out = summarize([
+  const out = summarize(wrap([
     { ...base, time: at(0), event: "view.shown", parts },
     { ...base, time: at(6), event: "view.action", parts, control: "approve" },
     { ...base, session: "s2", time: at(10), event: "view.shown", parts },
     { ...base, session: "s2", time: at(12), event: "view.action", parts, control: "cancel" },
     { ...base, session: "s3", time: at(20), event: "view.shown", parts },
-  ]);
+  ]));
   const row = out.experiences[0];
   assert.equal(row.parts, parts.join(" + "));
   assert.deepEqual([row.shown, row.acted, row.went_ahead_share.value, row.cancel_share.value, row.median_ms_to_action], [3, 2, 0.5, 0.5, 4000]);
@@ -39,37 +47,40 @@ test("experiences: time from shown to action is paired inside a session", () => 
 });
 
 test("experiences: dismissing a refusal does not count against going ahead", () => {
-  const out = summarize([
+  const out = summarize(wrap([
     { ...base, time: at(0), event: "view.shown", parts, outcome: "denied" },
     { ...base, time: at(1), event: "view.action", parts, control: "dismiss", outcome: "denied" },
     { ...base, session: "s2", time: at(2), event: "view.shown", parts, outcome: "accepted" },
     { ...base, session: "s2", time: at(3), event: "view.action", parts, control: "approve", outcome: "accepted" },
-  ]);
+  ]));
   assert.deepEqual([out.experiences[0].acted, out.experiences[0].choices, out.experiences[0].went_ahead_share.value], [2, 1, 1]);
 });
 
 test("fields: statuses, discards and dwell by lexicon term; a skipped field adds no dwell", () => {
   const f = (seconds, event, field, term, status) => ({ ...base, time: at(seconds), event, field, term, ...(status ? { status } : {}) });
-  const out = summarize([
+  const out = summarize(wrap([
     f(0, "field.pointed", "email", "email"), f(3, "field.filled", "email", "email", "confirmed"),
     f(4, "field.discarded", "key", "secret"), f(4, "field.pointed", "key", "secret"), f(14, "field.filled", "key", "secret", "entered"),
     f(15, "field.pointed", "pw", "secret"), f(16, "field.filled", "pw", "secret", "skipped"),
-  ]);
+  ]));
   const secret = out.terms.find((t) => t.term === "secret");
   assert.deepEqual([secret.pointed, secret.entered, secret.skipped, secret.discarded, secret.skip_share.value, secret.median_dwell_ms], [2, 1, 1, 1, 0.5, 10000]);
   assert.equal(out.totals.discarded, 1);
 });
 
-test("lines that are not events are counted and ignored; the environment filter applies", () => {
-  const raw = parse(['{"schema":1,"event":"task.completed","action":"a","environment":"prod","time":"2026-12-28T00:00:00Z"}', "not json", '{"schema":2}', '{"schema":1,"event":"made.up","action":"a","time":"2026-12-28T00:00:00Z"}'].join("\n"));
+test("lines that are not CloudEvents of a known type are counted and ignored; the environment filter applies", () => {
+  const good = ce({ event: "task.completed", action: "a", environment: "prod", time: "2026-12-28T00:00:00Z" });
+  const raw = parse([JSON.stringify(good), "not json", '{"specversion":"0.3"}', JSON.stringify({ ...good, type: `${TYPE_PREFIX}made.up` }),
+    JSON.stringify({ ...good, type: "com.example.other" }), '{"schema":1,"event":"task.completed","action":"a","time":"2026-12-28T00:00:00Z"}'].join("\n"));
   const out = summarize(raw, { environment: "dev" });
-  assert.deepEqual(out.lines, { read: 4, ignored: 3, used: 0 });
+  assert.deepEqual(out.lines, { read: 6, ignored: 5, used: 0 });
   assert.deepEqual(out.environments, ["prod"]);
+  assert.deepEqual(out.sources, ["/apps/test/dev"]);
   assert.equal(out.totals.refused_share.value, null);
 });
 
 test("parse reads a JSON array and JSON lines alike", () => {
-  const one = '{"schema":1,"event":"task.completed","action":"a","environment":"dev","time":"2026-12-28T00:00:00Z"}';
+  const one = JSON.stringify(ce({ event: "task.completed", action: "a", environment: "dev", time: "2026-12-28T00:00:00Z" }));
   assert.equal(parse(`[${one},${one}]`).length, 2);
   assert.equal(parse(`${one}\n${one}\n`).length, 2);
   assert.deepEqual(parse("  "), []);
@@ -80,7 +91,11 @@ test("the generated example file is all valid events and carries no value-like f
   const out = summarize(raw);
   assert.ok(raw.length > 500 && out.lines.ignored === 0);
   assert.ok(out.experiences.length === 8 && out.terms.length >= 6 && out.actions.length === 2);
-  for (const e of raw) for (const key of Object.keys(e)) assert.ok(!["value", "message", "proposal", "preview"].includes(key), key);
+  for (const e of raw) {
+    assert.equal(e.specversion, "1.0");
+    for (const key of Object.keys(e)) assert.match(key, /^[a-z0-9]{1,20}$/);
+    for (const key of Object.keys(e.data)) assert.ok(!["value", "message", "proposal", "preview"].includes(key), key);
+  }
 });
 
 test("a share carries its counts, a 95% interval, and a low-data mark below the minimum", () => {
@@ -96,5 +111,5 @@ test("a share carries its counts, a 95% interval, and a low-data mark below the 
 
 test("decisions are counted by audience", () => {
   const d = (audience, i) => ({ ...base, time: at(i), event: "proposal.decided", outcome: "accepted", audience, duration_ms: { total: 1 } });
-  assert.deepEqual(summarize([d("user", 0), d("user", 1), d("staff", 2)]).audiences, { user: 2, staff: 1 });
+  assert.deepEqual(summarize(wrap([d("user", 0), d("user", 1), d("staff", 2)])).audiences, { user: 2, staff: 1 });
 });

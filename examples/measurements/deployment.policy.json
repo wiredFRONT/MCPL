@@ -1,5 +1,6 @@
 {
   "schema": 1,
+  "source": "/apps/measurements-example/dev",
   "flags": {
     "dev.staff-measurements": {
       "stage": "dev",
@@ -10,11 +11,19 @@
     }
   },
   "roles": {
-    "staff": ["measurements.read"],
+    "staff": [
+      "measurements.read"
+    ],
     "member": []
   },
-  "staff_roles": ["staff"],
+  "staff_roles": [
+    "staff"
+  ],
   "actions": {
-    "read_measurements": { "flag": "dev.staff-measurements", "permission": "measurements.read", "audience": "staff" }
+    "read_measurements": {
+      "flag": "dev.staff-measurements",
+      "permission": "measurements.read",
+      "audience": "staff"
+    }
   }
 }

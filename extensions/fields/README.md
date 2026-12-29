@@ -38,7 +38,7 @@ UPSTREAM (research): the same standard defines the input type states, among them
 
 **MCPL:** The pointer is one element moved with `transform`. It re-measures on scroll, resize and when the control changes size, and does nothing while the page is still. It never intercepts typing or clicks. It is a registered part (`registry.json`) under the same rule as view parts: never edited, only superseded.
 
-**MCPL:** Events (`../runtime/event.schema.json`): `field.pointed`, `field.filled` with a status, and `field.discarded` when an AI suggested a value for a `person-only` field. Events carry the field's name and term, never a value.
+**MCPL:** Events are CloudEvents (`../runtime/event.schema.json`): `field.pointed`, `field.filled` with a status, and `field.discarded` when an AI suggested a value for a `person-only` field. Events carry the field's name and term, never a value.
 
 ```
 node --test extensions/fields/fields.test.js

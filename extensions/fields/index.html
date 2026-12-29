@@ -174,10 +174,10 @@ try {
     if (running) return;
     running = true; events = []; $("form").reset(); $("bar").hidden = false; $("start").disabled = true;
     $("report").replaceChildren(item("In progress."));
-    const out = await run(steps, { root: $("form"), pointer, ask, meta: { action: "connect_store", environment: "dev" }, onEvent: (e) => {
+    const out = await run(steps, { root: $("form"), pointer, ask, meta: { action: "connect_store", environment: "dev", source: "/apps/guided-entry-demo/dev" }, onEvent: (e) => {
       all.push(e); $("copy").hidden = false; $("copy").textContent = `Copy ${all.length} events for the staff view`;
       events.push(e);
-      $("events").replaceChildren(...events.map((x) => item(`${x.event}  ${x.field}  term=${x.term}${x.status ? `  status=${x.status}` : ""}`, x.event === "field.discarded")));
+      $("events").replaceChildren(...events.map((x) => item(`${x.type.split(".").slice(-2).join(".")}  ${x.data.field}  term=${x.data.term}${x.data.status ? `  status=${x.data.status}` : ""}`, x.type.endsWith("field.discarded"))));
     } });
     $("bar").hidden = true; $("start").disabled = false; $("start").textContent = "Run it again"; running = false;
     $("report").replaceChildren(...out.map((line) => item(JSON.stringify(line))));

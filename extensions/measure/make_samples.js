@@ -1,4 +1,4 @@
-// MCPL. Write samples/events.json: GENERATED example events, so the staff view opens with something to read.
+// MCPL. Write samples/events.json: GENERATED example events as a CloudEvents JSON batch, so the staff view opens with something to read.
 // These are made-up numbers from a fixed seed. They measure nothing and no person. Run: node extensions/measure/make_samples.js [--check]
 import { readFileSync, writeFileSync } from "node:fs";
 
@@ -13,7 +13,11 @@ const DWELL = { text: [2500, 7000], email: [2000, 6000], choice: [1500, 5000], t
 
 const events = [];
 let n = 0, clock = Date.parse("2026-12-01T14:00:00Z");
-const emit = (session, environment, action, at, rest) => events.push({ schema: 1, id: `example-${++n}`, time: new Date(at).toISOString(), environment, action, session, ...rest });
+const TYPE_PREFIX = "io.github.wiredfront.mcpl.";
+const emit = (session, environment, action, at, { event, audience, ...data }) => events.push({
+  specversion: "1.0", id: `example-${++n}`, source: `/apps/example-store/${environment}`, type: TYPE_PREFIX + event,
+  time: new Date(at).toISOString(), subject: action, datacontenttype: "application/json", environment,
+  ...(audience ? { audience } : {}), session, data: { schema: 2, ...data } });
 
 for (let s = 0; s < 240; s += 1) {
   const session = `example-session-${s + 1}`, environment = rand() < 0.8 ? "dev" : "prod";

@@ -48,10 +48,30 @@
 
 ## Measurement
 
-**MCPL:** `event.schema.json` defines the record. `decide()` returns one `proposal.decided` event per call and passes it to a sink the application gives it. `measure.py` has a sink that appends to a local file and a `record()` for the events that follow a decision.
+Every measurement event is a CloudEvent, specversion 1.0, in structured JSON. A file of them as one JSON array is a CloudEvents JSON batch.
 
-- An event carries the action name, audience, outcome, stage, reason code, roles, flag states and time per stage.
-- It carries no proposal values, no message text and no person identifier. A test checks this.
+UPSTREAM (research, read 2026-12-29 through a summarizing fetch of the specification and its JSON format):
+
+- Required attributes are `id`, `source`, `specversion` and `type`. `source` plus `id` must be unique.
+- A context attribute value is a scalar (Boolean, Integer, String, Binary, URI, URI-reference or Timestamp). Maps and lists are not among the types.
+- Attribute names use only lowercase letters and digits and should not exceed 20 characters.
+- `data` carries the payload, with no restriction on its type. With a JSON content type it is stored as a JSON value.
+
+| CloudEvents attribute | MCPL puts there |
+|---|---|
+| `specversion` | `1.0` |
+| `id` | a fresh UUID |
+| `source` | the deployment policy's `source`, for example `/apps/storefront/dev`; `/mcpl/unnamed` if the policy names none |
+| `type` | `io.github.wiredfront.mcpl.` plus the event name, for example `io.github.wiredfront.mcpl.proposal.decided` |
+| `time` | when it happened |
+| `subject` | the action's name |
+| `datacontenttype` | `application/json` |
+| `environment`, `audience`, `session` (extensions) | scalars a router can filter on without opening `data` |
+| `data` | `schema: 2`, then outcome, stage, reason code, roles, flag states and reasons, time per stage, view part ids, control, field name, lexicon term, status |
+
+**MCPL:** `envelope.py` is the one place a Python event is built; `decide()` and `measure.record()` both call it. The type prefix is ours and is a naming choice: it is the reverse-DNS form of the repository's GitHub organization.
+
+- The envelope and `data` carry no proposal values, no message text, nothing a person typed and no person identifier. A test checks this.
 - Nothing is sent anywhere.
 - Summaries are made in one place: `../measure/lib/summarize.js`. There is no second summarizer.
 
@@ -69,7 +89,7 @@ UPSTREAM (research, read 2026-12-28 by R4 as search-result extracts; pinned in `
 | Access check | NIST SP 800-53 Rev. 5, AC-3 | Enforce approved authorizations for logical access in accordance with access control policies | **MCPL:** stage 2 of `decide()` |
 | User or staff | NIST SP 800-53 Rev. 5, AC-6 | Allow only the accesses necessary to accomplish assigned tasks | **MCPL:** `audience`, `staff_roles`, deny by default |
 | Flags | OpenFeature, evaluation details | An evaluation returns flag key, value and optionally reason, variant and error code; on error the default value is returned | **MCPL:** `flags` and `flag_reasons` on every event. MCPL's reason names are its own |
-| Event envelope | CloudEvents | Required attributes are `id`, `source`, `specversion` and `type` | **MCPL:** events have `id`, `time` and `event`; no `source` or `specversion`. Not aligned; a decision for the founder |
+| Event envelope | CloudEvents 1.0 | Required attributes are `id`, `source`, `specversion` and `type`; context attributes are scalars | **MCPL:** aligned on 2026-12-29 by the founder's decision. See Measurement above |
 
 UNVERIFIED, still not read from a primary source: INCITS 359 (RBAC), OpenTelemetry semantic conventions, MCP authorization scopes.
 

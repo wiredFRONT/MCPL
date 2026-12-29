@@ -21,6 +21,11 @@ import uuid
 
 from jsonschema import Draft202012Validator
 
+try:
+    from extensions.runtime import envelope
+except ImportError:  # run as a plain script from this folder
+    import envelope
+
 HERE = pathlib.Path(__file__).resolve().parent
 ENVIRONMENTS = ("dev", "prod")
 
@@ -121,7 +126,7 @@ def _access(policy, name, actor):
 
 
 def decide(action, guards, policy, proposal, *, actor=None, context=None, environment="prod",
-           overrides=None, today=None, sink=None):
+           overrides=None, today=None, sink=None, session=None):
     """Return (decision, message, event). Decides only; never applies anything."""
     if environment not in ENVIRONMENTS:
         raise ValueError(f"environment must be one of {ENVIRONMENTS}")
@@ -135,12 +140,12 @@ def decide(action, guards, policy, proposal, *, actor=None, context=None, enviro
 
     def finish(decision, message, reason=None):
         stage("total", started)
-        event = {"schema": 1, "event": "proposal.decided", "id": str(uuid.uuid4()),
-                 "time": datetime.datetime.now(datetime.timezone.utc).isoformat(),
-                 "environment": environment, "action": name, "audience": entry.get("audience", "user"), **decision,
-                 "roles": sorted((actor or {}).get("roles", [])), "flags": flags, "flag_reasons": flag_reasons, "duration_ms": timings}
+        data = {**{k: v for k, v in decision.items()}, "roles": sorted((actor or {}).get("roles", [])),
+                "flags": flags, "flag_reasons": flag_reasons, "duration_ms": timings}
         if reason:
-            event["reason"] = reason
+            data["reason"] = reason
+        event = envelope.envelope("proposal.decided", name, environment, source=policy.get("source"),
+                                  audience=entry.get("audience", "user"), session=session, data=data)
         if sink:
             sink(event)
         return decision, message, event

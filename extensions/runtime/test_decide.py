@@ -9,7 +9,7 @@ import unittest
 from jsonschema import Draft202012Validator, FormatChecker
 
 from extensions.runtime import decide as runtime
-from extensions.runtime import measure
+from extensions.runtime import envelope, measure
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
 APP = ROOT / "examples" / "firewall"
@@ -34,7 +34,7 @@ class Cases(unittest.TestCase):
                 case = runtime.load(path)
                 decision, _, event = run(case)
                 self.assertEqual(decision, case["expect"])
-                self.assertEqual(event.get("reason"), case.get("reason"))
+                self.assertEqual(event["data"].get("reason"), case.get("reason"))
                 self.assertEqual(list(EVENT.iter_errors(event)), [])
 
 
@@ -53,7 +53,7 @@ class Flags(unittest.TestCase):
 
     def test_the_event_says_why_a_flag_had_its_value(self):
         key = "dev.access-rules-by-ai"
-        why = lambda case, **more: run(case, **more)[2]["flag_reasons"][key]
+        why = lambda case, **more: run(case, **more)[2]["data"]["flag_reasons"][key]
         self.assertEqual(why(self.CASE), "override")
         self.assertEqual(why({**self.CASE, "overrides": None}), "default")
         self.assertEqual(why({**self.CASE, "environment": "prod"}), "dev-only")
@@ -81,7 +81,7 @@ class Access(unittest.TestCase):
         policy = self.policy()
         policy["actions"] = {}
         decision, _, event = run(self.CASE, policy)
-        self.assertEqual((decision["outcome"], event["reason"]), ("denied", "not-declared"))
+        self.assertEqual((decision["outcome"], event["data"]["reason"]), ("denied", "not-declared"))
 
     def test_public_must_be_stated_and_then_needs_no_actor(self):
         policy = self.policy()
@@ -163,9 +163,21 @@ class Measurement(unittest.TestCase):
             events = [json.loads(line) for line in sink.path.read_text(encoding="utf-8").splitlines()]
             for event in events:
                 self.assertEqual(list(EVENT.iter_errors(event)), [])
-        self.assertEqual([e["event"] for e in events].count("proposal.decided"), 4)
-        self.assertEqual(events[-1]["parts"], parts)
+        self.assertEqual([envelope.name(e) for e in events].count("proposal.decided"), 4)
+        self.assertEqual(events[-1]["data"]["parts"], parts)
         self.assertEqual({e.get("audience") for e in events[:4]}, {"user"})
+
+    def test_every_event_is_a_cloudevent_with_the_deployments_source(self):
+        case = runtime.load(APP / "runtime-cases" / "accepted-admin-in-us.json")
+        _, _, event = run(case)
+        unnamed = {k: v for k, v in POLICY.items() if k != "source"}
+        self.assertEqual((event["specversion"], event["source"], event["type"], event["subject"]),
+                         ("1.0", "/apps/firewall-example/dev", "io.github.wiredfront.mcpl.proposal.decided", "create_access_rule"))
+        self.assertEqual(run(case, unnamed)[2]["source"], envelope.DEFAULT_SOURCE)
+        for key, value in event.items():
+            if key != "data":
+                self.assertIsInstance(value, str, key)  # context attributes are scalars
+            self.assertRegex(key, r"^[a-z0-9]{1,20}$")
 
     def test_python_has_no_summarizer(self):
         self.assertFalse(hasattr(measure, "summarize"))

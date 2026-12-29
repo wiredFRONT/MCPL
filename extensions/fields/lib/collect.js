@@ -2,6 +2,8 @@
 // assisted field:    the AI's proposed value is put in the control; the person confirms or changes it.
 // person-only field: the person types it. No AI value is ever placed there, and none is ever reported back.
 
+export const TYPE_PREFIX = "io.github.wiredfront.mcpl.";
+
 export function plan(fields, proposal = {}) {
   return fields.map((field) => {
     const offered = Object.hasOwn(proposal, field.name);
@@ -37,11 +39,15 @@ const read = (el) => (el.type === "checkbox" ? el.checked : el.value);
 
 // ask(step) resolves to "next" or "skip" when the person presses a button.
 // onEvent receives complete measurement events (../../runtime/event.schema.json). They never carry a value.
-// meta: { action, environment } from the application. A fresh session id is made for each run.
+// meta: { action, environment, source } from the application. A fresh session id is made for each run.
 export async function run(steps, { root, pointer, ask, onEvent: sink = () => {}, meta = {} }) {
   const session = globalThis.crypto.randomUUID();
-  const onEvent = (event) => sink({ schema: 1, id: globalThis.crypto.randomUUID(), time: new Date().toISOString(),
-                                    environment: meta.environment ?? "dev", action: meta.action ?? "unnamed", session, ...event });
+  const environment = meta.environment ?? "dev";
+  // One CloudEvent per step. Scalars that a router filters on are attributes; the rest is data.
+  const onEvent = ({ event, ...data }) => sink({
+    specversion: "1.0", id: globalThis.crypto.randomUUID(), source: meta.source ?? "/mcpl/unnamed", type: TYPE_PREFIX + event,
+    time: new Date().toISOString(), subject: meta.action ?? "unnamed", datacontenttype: "application/json",
+    environment, audience: "user", session, data: { schema: 2, ...data } });
   const results = {};
   for (const step of steps) {
     const el = root.querySelector(step.target.selector);

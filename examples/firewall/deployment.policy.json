@@ -1,5 +1,6 @@
 {
   "schema": 1,
+  "source": "/apps/firewall-example/dev",
   "flags": {
     "dev.access-rules-by-ai": {
       "stage": "dev",

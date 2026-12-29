@@ -2,157 +2,185 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/wiredFRONT/MCPL/extensions/runtime/event.schema.json",
   "title": "MCPL measurement event",
-  "description": "MCPL. One line per decision or delivery step, written to a sink the application owns. It carries no proposal values, no message text and no person identifier. Draft 0.1, not accepted.",
+  "description": "MCPL. One CloudEvent (specversion 1.0, structured JSON) per decision, view step or field step, written to a sink the application owns. It carries no proposal values, no message text, nothing a person typed and no person identifier. Draft 0.2, not accepted. A file of these as one JSON array is a CloudEvents JSON batch.",
   "type": "object",
   "required": [
-    "schema",
-    "event",
+    "specversion",
     "id",
+    "source",
+    "type",
     "time",
+    "subject",
     "environment",
-    "action"
+    "data"
   ],
   "additionalProperties": false,
   "properties": {
-    "schema": {
-      "const": 1
-    },
-    "event": {
-      "enum": [
-        "proposal.decided",
-        "delivery.cancelled",
-        "delivery.undone",
-        "task.completed",
-        "view.shown",
-        "view.action",
-        "field.pointed",
-        "field.filled",
-        "field.discarded"
-      ]
+    "specversion": {
+      "const": "1.0"
     },
     "id": {
-      "type": "string"
+      "type": "string",
+      "minLength": 1
+    },
+    "source": {
+      "description": "UPSTREAM: a URI-reference identifying the context in which the event happened; source plus id is unique. MCPL: the application sets it once, in its deployment policy.",
+      "type": "string",
+      "minLength": 1
+    },
+    "type": {
+      "description": "MCPL: the prefix io.github.wiredfront.mcpl. followed by the event name.",
+      "enum": [
+        "io.github.wiredfront.mcpl.proposal.decided",
+        "io.github.wiredfront.mcpl.delivery.cancelled",
+        "io.github.wiredfront.mcpl.delivery.undone",
+        "io.github.wiredfront.mcpl.task.completed",
+        "io.github.wiredfront.mcpl.view.shown",
+        "io.github.wiredfront.mcpl.view.action",
+        "io.github.wiredfront.mcpl.field.pointed",
+        "io.github.wiredfront.mcpl.field.filled",
+        "io.github.wiredfront.mcpl.field.discarded"
+      ]
     },
     "time": {
       "type": "string",
       "format": "date-time"
     },
+    "subject": {
+      "description": "MCPL: the name of the action the event is about.",
+      "type": "string",
+      "minLength": 1
+    },
+    "datacontenttype": {
+      "const": "application/json"
+    },
     "environment": {
+      "description": "MCPL extension attribute.",
       "enum": [
         "dev",
         "prod"
       ]
     },
-    "action": {
-      "type": "string"
-    },
-    "outcome": {
-      "enum": [
-        "accepted",
-        "rejected",
-        "ask",
-        "confirm",
-        "denied",
-        "unavailable"
-      ]
-    },
-    "by": {
-      "enum": [
-        "flag",
-        "access",
-        "schema",
-        "guard"
-      ]
-    },
-    "guard": {
-      "type": "string"
-    },
-    "reason": {
-      "enum": [
-        "flag-off",
-        "no-actor",
-        "no-permission",
-        "not-declared",
-        "schema",
-        "guard-fail",
-        "guard-unknown",
-        "not-staff"
-      ]
-    },
-    "roles": {
-      "type": "array",
-      "items": {
-        "type": "string"
-      }
-    },
-    "flags": {
-      "type": "object",
-      "additionalProperties": {
-        "type": "boolean"
-      }
-    },
-    "duration_ms": {
-      "type": "object",
-      "additionalProperties": {
-        "type": "number",
-        "minimum": 0
-      }
-    },
-    "parts": {
-      "description": "The view parts on screen, by canonical id: one layout, one wording, one actions.",
-      "type": "array",
-      "items": {
-        "type": "string",
-        "pattern": "^(layout|wording|actions)\\.[a-z0-9]+(-[a-z0-9]+)*\\.v[1-9][0-9]*$"
-      },
-      "minItems": 3,
-      "maxItems": 3
-    },
-    "control": {
-      "description": "Which control the person used, for view.action.",
-      "type": "string",
-      "pattern": "^[a-z][a-z-]*$"
-    },
-    "field": {
-      "description": "The field's name. Never its value.",
-      "type": "string"
-    },
-    "term": {
-      "description": "The lexicon term of the field.",
-      "type": "string"
-    },
-    "status": {
-      "description": "How a field ended, for field.filled.",
-      "enum": [
-        "confirmed",
-        "changed",
-        "entered",
-        "skipped"
-      ]
-    },
-    "session": {
-      "description": "A random id for one run of one task, so steps can be paired and timed. It is made fresh each run and is not tied to a person or a device.",
-      "type": "string",
-      "maxLength": 64
-    },
     "audience": {
-      "description": "Who the action or view is for: user or staff.",
+      "description": "MCPL extension attribute. Who the action or view is for: user or staff.",
       "enum": [
         "user",
         "staff"
       ]
     },
-    "flag_reasons": {
-      "description": "Why each flag had its value. Without this a flag that was off by default cannot be told from one that expired.",
+    "session": {
+      "description": "MCPL extension attribute. A random id for one run of one task, so steps can be paired and timed. It is made fresh each run and is not tied to a person or a device.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "data": {
       "type": "object",
-      "additionalProperties": {
-        "enum": [
-          "not-listed",
-          "expired",
-          "dev-only",
-          "override",
-          "default"
-        ]
+      "required": [
+        "schema"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {
+          "const": 2
+        },
+        "outcome": {
+          "enum": [
+            "accepted",
+            "rejected",
+            "ask",
+            "confirm",
+            "denied",
+            "unavailable"
+          ]
+        },
+        "by": {
+          "enum": [
+            "flag",
+            "access",
+            "schema",
+            "guard"
+          ]
+        },
+        "guard": {
+          "type": "string"
+        },
+        "reason": {
+          "enum": [
+            "flag-off",
+            "no-actor",
+            "no-permission",
+            "not-declared",
+            "schema",
+            "guard-fail",
+            "guard-unknown",
+            "not-staff"
+          ]
+        },
+        "roles": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "flags": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "boolean"
+          }
+        },
+        "flag_reasons": {
+          "description": "Why each flag had its value. Without this a flag that was off by default cannot be told from one that expired.",
+          "type": "object",
+          "additionalProperties": {
+            "enum": [
+              "not-listed",
+              "expired",
+              "dev-only",
+              "override",
+              "default"
+            ]
+          }
+        },
+        "duration_ms": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "number",
+            "minimum": 0
+          }
+        },
+        "parts": {
+          "description": "The view parts on screen, by canonical id: one layout, one wording, one actions.",
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^(layout|wording|actions)\\.[a-z0-9]+(-[a-z0-9]+)*\\.v[1-9][0-9]*$"
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "control": {
+          "description": "Which control the person used, for view.action.",
+          "type": "string",
+          "pattern": "^[a-z][a-z-]*$"
+        },
+        "field": {
+          "description": "The field's name. Never its value.",
+          "type": "string"
+        },
+        "term": {
+          "description": "The lexicon term of the field.",
+          "type": "string"
+        },
+        "status": {
+          "description": "How a field ended, for field.filled.",
+          "enum": [
+            "confirmed",
+            "changed",
+            "entered",
+            "skipped"
+          ]
+        }
       }
     }
   }

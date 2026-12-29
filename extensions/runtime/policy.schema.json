@@ -112,6 +112,11 @@
         "type": "string"
       },
       "uniqueItems": true
+    },
+    "source": {
+      "description": "The CloudEvents `source` for every event this deployment writes: a URI-reference that names the application and deployment, for example /apps/storefront/dev. An absolute URI is recommended upstream.",
+      "type": "string",
+      "minLength": 1
     }
   }
 }

@@ -4,7 +4,7 @@
 # module: path of the optional git submodule that tracks the source repository, if any.
 # A missing submodule must never break anything; the pin below is the source of truth.
 schema: 1
-updated: 2026-12-28
+updated: 2026-12-29
 sources:
   - id: mcp-tools
     need: Describe an application's inputs and actions
@@ -148,12 +148,14 @@ sources:
     read: 2026-12-28
   - id: cloudevents
     need: A common envelope for measurement events
-    spec: CloudEvents, required attributes id, source, specversion, type
-    pin: "1.0 (main branch reads 1.0.3-wip)"
+    spec: CloudEvents core specification and JSON event format (required attributes id, source, specversion, type; scalar context attributes; structured JSON)
+    pin: "specversion 1.0 (document reads 1.0.3-wip; stored copies retrieved 2026-10-19 and 2026-10-02)"
     url: https://github.com/cloudevents/spec/blob/main/cloudevents/spec.md
-    alignment: optional
+    repo: https://github.com/cloudevents/spec
+    alignment: align
     status: research
-    read: 2026-12-28
+    read: 2026-12-29
+    mapping: extensions/runtime/README.md
   - id: wcag-target-size
     need: Controls a person can reliably tap
     spec: W3C WCAG 2.2, SC 2.5.8 Target Size (Minimum, AA, 24 by 24 CSS pixels) and SC 2.5.5 (Enhanced, AAA, 44 by 44)

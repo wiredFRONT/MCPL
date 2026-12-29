@@ -4,7 +4,7 @@
 
 ## What it reads
 
-**MCPL:** Measurement events as defined in `../runtime/event.schema.json`: decisions, view events and field events. They carry names, outcomes, reason codes, part ids, lexicon terms and times. They carry no proposal value, no message text, nothing a person typed and no person identifier. `session` is a random id made fresh for each run so that steps can be paired and timed.
+**MCPL:** Measurement events as defined in `../runtime/event.schema.json`: CloudEvents (specversion 1.0) for decisions, view steps and field steps. A line that is not a CloudEvent of a known MCPL type is counted and ignored. They carry names, outcomes, reason codes, part ids, lexicon terms and times. They carry no proposal value, no message text, nothing a person typed and no person identifier. `session` is a random id made fresh for each run so that steps can be paired and timed.
 
 ## What it shows
 
