@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "flags": {
+    "dev.staff-measurements": {
+      "stage": "dev",
+      "default": true,
+      "owner": "example-owner",
+      "expires": "2027-06-30",
+      "description": "The staff measurement view. On in a dev environment; cannot be on in prod until it is changed to a release flag."
+    }
+  },
+  "roles": {
+    "staff": ["measurements.read"],
+    "member": []
+  },
+  "staff_roles": ["staff"],
+  "actions": {
+    "read_measurements": { "flag": "dev.staff-measurements", "permission": "measurements.read", "audience": "staff" }
+  }
+}

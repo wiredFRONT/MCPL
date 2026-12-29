@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { parse, summarize } from "./lib/summarize.js";
+import { MIN_N, parse, share, summarize } from "./lib/summarize.js";
 
 const base = { schema: 1, environment: "dev", action: "a", session: "s1" };
 const at = (seconds) => new Date(Date.UTC(2026, 11, 28, 12, 0, seconds)).toISOString();
@@ -16,8 +16,9 @@ test("decisions: refused share, reasons and backed-out share", () => {
     { ...base, time: at(3), event: "proposal.decided", outcome: "rejected", by: "guard", reason: "guard-fail", duration_ms: { total: 9 } },
     { ...base, time: at(4), event: "delivery.undone" },
   ]);
-  assert.equal(out.totals.refused_share, 0.5);
-  assert.equal(out.totals.backed_out_share, 0.5);
+  assert.equal(out.totals.refused_share.value, 0.5);
+  assert.deepEqual([out.totals.refused_share.n, out.totals.refused_share.of, out.totals.refused_share.low], [2, 4, true]);
+  assert.equal(out.totals.backed_out_share.value, 0.5);
   assert.deepEqual(out.actions[0].reasons, { "no-permission": 1, "guard-fail": 1 });
   assert.equal(out.actions[0].median_decide_ms, 3);
 });
@@ -32,8 +33,8 @@ test("experiences: time from shown to action is paired inside a session", () => 
   ]);
   const row = out.experiences[0];
   assert.equal(row.parts, parts.join(" + "));
-  assert.deepEqual([row.shown, row.acted, row.went_ahead_share, row.cancel_share, row.median_ms_to_action], [3, 2, 0.5, 0.5, 4000]);
-  assert.equal(row.no_action_share, 1 / 3);
+  assert.deepEqual([row.shown, row.acted, row.went_ahead_share.value, row.cancel_share.value, row.median_ms_to_action], [3, 2, 0.5, 0.5, 4000]);
+  assert.equal(row.no_action_share.value, 1 / 3);
   assert.equal(out.sessions, 3);
 });
 
@@ -44,7 +45,7 @@ test("experiences: dismissing a refusal does not count against going ahead", () 
     { ...base, session: "s2", time: at(2), event: "view.shown", parts, outcome: "accepted" },
     { ...base, session: "s2", time: at(3), event: "view.action", parts, control: "approve", outcome: "accepted" },
   ]);
-  assert.deepEqual([out.experiences[0].acted, out.experiences[0].choices, out.experiences[0].went_ahead_share], [2, 1, 1]);
+  assert.deepEqual([out.experiences[0].acted, out.experiences[0].choices, out.experiences[0].went_ahead_share.value], [2, 1, 1]);
 });
 
 test("fields: statuses, discards and dwell by lexicon term; a skipped field adds no dwell", () => {
@@ -55,7 +56,7 @@ test("fields: statuses, discards and dwell by lexicon term; a skipped field adds
     f(15, "field.pointed", "pw", "secret"), f(16, "field.filled", "pw", "secret", "skipped"),
   ]);
   const secret = out.terms.find((t) => t.term === "secret");
-  assert.deepEqual([secret.pointed, secret.entered, secret.skipped, secret.discarded, secret.skip_share, secret.median_dwell_ms], [2, 1, 1, 1, 0.5, 10000]);
+  assert.deepEqual([secret.pointed, secret.entered, secret.skipped, secret.discarded, secret.skip_share.value, secret.median_dwell_ms], [2, 1, 1, 1, 0.5, 10000]);
   assert.equal(out.totals.discarded, 1);
 });
 
@@ -64,7 +65,7 @@ test("lines that are not events are counted and ignored; the environment filter 
   const out = summarize(raw, { environment: "dev" });
   assert.deepEqual(out.lines, { read: 4, ignored: 3, used: 0 });
   assert.deepEqual(out.environments, ["prod"]);
-  assert.equal(out.totals.refused_share, null);
+  assert.equal(out.totals.refused_share.value, null);
 });
 
 test("parse reads a JSON array and JSON lines alike", () => {
@@ -80,4 +81,20 @@ test("the generated example file is all valid events and carries no value-like f
   assert.ok(raw.length > 500 && out.lines.ignored === 0);
   assert.ok(out.experiences.length === 8 && out.terms.length >= 6 && out.actions.length === 2);
   for (const e of raw) for (const key of Object.keys(e)) assert.ok(!["value", "message", "proposal", "preview"].includes(key), key);
+});
+
+test("a share carries its counts, a 95% interval, and a low-data mark below the minimum", () => {
+  const few = share(7, 11), many = share(140, 200);
+  assert.deepEqual([few.n, few.of, few.low], [7, 11, true]);
+  assert.ok(few.lo > 0.35 && few.lo < 0.36 && few.hi > 0.84 && few.hi < 0.86, JSON.stringify(few));
+  assert.equal(many.low, false);
+  assert.ok(many.hi - many.lo < few.hi - few.lo);
+  assert.equal(share(MIN_N - 1, MIN_N - 1).low, true);
+  assert.equal(share(MIN_N, MIN_N).low, false);
+  assert.deepEqual(share(0, 0), { n: 0, of: 0, value: null, low: true, lo: null, hi: null });
+});
+
+test("decisions are counted by audience", () => {
+  const d = (audience, i) => ({ ...base, time: at(i), event: "proposal.decided", outcome: "accepted", audience, duration_ms: { total: 1 } });
+  assert.deepEqual(summarize([d("user", 0), d("user", 1), d("staff", 2)]).audiences, { user: 2, staff: 1 });
 });

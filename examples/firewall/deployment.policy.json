@@ -10,10 +10,16 @@
     }
   },
   "roles": {
-    "admin": ["access_rule.create"],
+    "admin": [
+      "access_rule.create"
+    ],
     "viewer": []
   },
   "actions": {
-    "create_access_rule": { "flag": "dev.access-rules-by-ai", "permission": "access_rule.create" }
+    "create_access_rule": {
+      "flag": "dev.access-rules-by-ai",
+      "permission": "access_rule.create",
+      "audience": "user"
+    }
   }
 }

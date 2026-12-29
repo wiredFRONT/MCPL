@@ -14,13 +14,20 @@ export function parse(text) {
 
 const valid = (e) => e && typeof e === "object" && e.schema === 1 && EVENTS.has(e.event) && typeof e.action === "string" && !Number.isNaN(Date.parse(e.time));
 const median = (xs) => { if (!xs.length) return null; const s = [...xs].sort((a, b) => a - b), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
-const share = (n, d) => (d ? n / d : null);
+// A share never travels without what it was counted from. `low` marks a share from fewer than MIN_N cases.
+// The interval is the Wilson score interval at 95%.
+export const MIN_N = 30;
+export function share(n, d) {
+  if (!d) return { n, of: d, value: null, low: true, lo: null, hi: null };
+  const z = 1.96, p = n / d, denom = 1 + (z * z) / d, mid = p + (z * z) / (2 * d), half = z * Math.sqrt((p * (1 - p)) / d + (z * z) / (4 * d * d));
+  return { n, of: d, value: p, low: d < MIN_N, lo: Math.max(0, (mid - half) / denom), hi: Math.min(1, (mid + half) / denom) };
+}
 const bump = (obj, key) => { obj[key] = (obj[key] ?? 0) + 1; };
 
 export function summarize(raw, { environment = "all" } = {}) {
   const good = raw.filter(valid);
   const events = good.filter((e) => environment === "all" || e.environment === environment).sort((a, b) => Date.parse(a.time) - Date.parse(b.time));
-  const actions = {}, experiences = {}, terms = {}, sessions = new Set(), open = {};
+  const actions = {}, experiences = {}, terms = {}, audiences = {}, sessions = new Set(), open = {};
   const totals = { decided: 0, accepted: 0, cancelled: 0, undone: 0, completed: 0, discarded: 0 };
 
   for (const e of events) {
@@ -33,6 +40,7 @@ export function summarize(raw, { environment = "all" } = {}) {
       if (e.outcome === "accepted") totals.accepted += 1;
       if (e.reason) bump(row.reasons, e.reason);
       if (typeof e.duration_ms?.total === "number") row.ms.push(e.duration_ms.total);
+      if (e.audience) bump(audiences, e.audience);
     } else if (e.event.startsWith("view.") && Array.isArray(e.parts)) {
       const key = e.parts.join(" + ");
       const row = (experiences[key] ??= { parts: key, shown: 0, acted: 0, choices: 0, ahead: 0, cancels: 0, controls: {}, ms: [] });
@@ -62,6 +70,7 @@ export function summarize(raw, { environment = "all" } = {}) {
     lines: { read: raw.length, ignored: raw.length - good.length, used: events.length },
     environments: [...new Set(good.map((e) => e.environment))].sort(),
     sessions: sessions.size,
+    audiences,
     totals: { ...totals, refused_share: share(totals.decided - totals.accepted, totals.decided), backed_out_share: share(totals.cancelled + totals.undone, totals.accepted) },
     actions: Object.values(actions).sort((a, b) => b.decided - a.decided).map(({ ms, ...row }) =>
       ({ ...row, refused_share: share(row.decided - (row.outcomes.accepted ?? 0), row.decided), median_decide_ms: median(ms) })),

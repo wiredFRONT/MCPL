@@ -36,19 +36,28 @@
 - With a `roles` block present, access control is on: every action names one `permission` or states `public: true`. Anything else is denied.
 - With no `roles` block, access control does not apply to that deployment.
 - The denial message says nothing about the action.
+
+### User or staff
+
+- Every action states its `audience`: `user` (a person using the application) or `staff` (the people who build and run it). With a `roles` block present it must be stated; it is never assumed.
+- `staff_roles` names the roles that are staff. Every other role is a user role.
+- A staff action needs a staff role as well as its permission. A user role that is wrongly granted the permission is still refused (`not-staff`), and `check_policy()` fails on the grant.
+- A staff action cannot be `public`.
+- Every decision event carries `audience`, so staff activity and user activity are never mixed in a measure.
 - `check_policy()` fails on a permission no role holds and on a grant no action needs.
 
 ## Measurement
 
-**MCPL:** `event.schema.json` defines the record. `decide()` returns one `proposal.decided` event per call and passes it to a sink the application gives it. `measure.py` has a sink that appends to a local file, a `record()` for `delivery.cancelled`, `delivery.undone` and `task.completed`, and a `summarize()`.
+**MCPL:** `event.schema.json` defines the record. `decide()` returns one `proposal.decided` event per call and passes it to a sink the application gives it. `measure.py` has a sink that appends to a local file and a `record()` for the events that follow a decision.
 
-- An event carries the action name, outcome, stage, reason code, roles, flag states and time per stage.
+- An event carries the action name, audience, outcome, stage, reason code, roles, flag states and time per stage.
 - It carries no proposal values, no message text and no person identifier. A test checks this.
 - Nothing is sent anywhere.
+- Summaries are made in one place: `../measure/lib/summarize.js`. There is no second summarizer.
 
 ```
 python3 -m unittest extensions.runtime.test_decide
-python3 extensions/runtime/measure.py path/to/events.jsonl
+node extensions/measure/cli.js path/to/events.jsonl
 ```
 
 ## Precedent not yet read

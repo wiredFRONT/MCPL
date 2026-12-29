@@ -24,7 +24,7 @@ def _fill(template, proposal):
     return re.sub(r"\{([A-Za-z0-9_]+)\}", value, template)
 
 
-def to_display(action, decision, message, proposal):
+def to_display(action, decision, message, proposal, audience="user"):
     """Return the display record for one decision. The proposal is read only for the preview."""
     mcpl, outcome = action["mcpl"], decision["outcome"]
     stopped = STOPPED_AT.get(decision.get("by"), "guards") if outcome != "accepted" else None
@@ -36,6 +36,8 @@ def to_display(action, decision, message, proposal):
     record = {"schema": 1, "action": {"name": action["tool"]["name"], "title": action["tool"].get("title", action["tool"]["name"])},
               "outcome": outcome, "consequence": mcpl["consequence"], "approval": mcpl["approval"],
               "undo": mcpl["undo"]["action"] is not None, "message": message, "trace": trace}
+    if audience == "staff":
+        record["audience"] = "staff"
     for key in ("by", "guard"):
         if key in decision:
             record[key] = decision[key]

@@ -4,40 +4,68 @@
   "title": "MCPL deployment policy",
   "description": "MCPL. One file per deployment of an application: its feature flags, its roles, and what each action needs. It sits beside the action entries and never changes them. Draft 0.1, not accepted.",
   "type": "object",
-  "required": ["schema", "flags", "actions"],
+  "required": [
+    "schema",
+    "flags",
+    "actions"
+  ],
   "additionalProperties": false,
   "properties": {
-    "schema": { "const": 1 },
+    "schema": {
+      "const": 1
+    },
     "flags": {
       "description": "Every flag the deployment knows. A flag that is not listed here does not exist and is off.",
       "type": "object",
-      "propertyNames": { "pattern": "^[a-z0-9][a-z0-9.-]*$" },
+      "propertyNames": {
+        "pattern": "^[a-z0-9][a-z0-9.-]*$"
+      },
       "additionalProperties": {
         "type": "object",
-        "required": ["stage", "default", "owner", "expires", "description"],
+        "required": [
+          "stage",
+          "default",
+          "owner",
+          "expires",
+          "description"
+        ],
         "additionalProperties": false,
         "properties": {
           "stage": {
             "description": "dev: can only be on in a dev environment, whatever anything else says. release: can be on anywhere.",
-            "enum": ["dev", "release"]
+            "enum": [
+              "dev",
+              "release"
+            ]
           },
-          "default": { "type": "boolean" },
-          "owner": { "type": "string", "minLength": 1 },
+          "default": {
+            "type": "boolean"
+          },
+          "owner": {
+            "type": "string",
+            "minLength": 1
+          },
           "expires": {
             "description": "Date after which the flag is off and the policy fails its check. A flag is temporary by definition.",
             "type": "string",
             "format": "date"
           },
-          "description": { "type": "string", "minLength": 1 }
+          "description": {
+            "type": "string",
+            "minLength": 1
+          }
         }
       }
     },
     "roles": {
-      "description": "Role name to the permissions it grants. When this block is present, access control is on and every action must either name a permission or be marked public. When it is absent, access control does not apply to this deployment.",
+      "description": "Role name to the permissions it grants. When this block is present, access control is on and every action must either name a permission or be marked public. When it is absent, access control does not apply to this deployment. Each action must also state its audience.",
       "type": "object",
       "additionalProperties": {
         "type": "array",
-        "items": { "type": "string", "pattern": "^[a-z0-9_]+(\\.[a-z0-9_]+)+$" },
+        "items": {
+          "type": "string",
+          "pattern": "^[a-z0-9_]+(\\.[a-z0-9_]+)+$"
+        },
         "uniqueItems": true
       }
     },
@@ -48,12 +76,42 @@
         "type": "object",
         "additionalProperties": false,
         "properties": {
-          "flag": { "description": "The action exists only while this flag is on.", "type": "string" },
-          "permission": { "description": "The one permission a caller must hold.", "type": "string", "pattern": "^[a-z0-9_]+(\\.[a-z0-9_]+)+$" },
-          "public": { "description": "No permission needed. Must be stated; it is never assumed.", "const": true }
+          "flag": {
+            "description": "The action exists only while this flag is on.",
+            "type": "string"
+          },
+          "permission": {
+            "description": "The one permission a caller must hold.",
+            "type": "string",
+            "pattern": "^[a-z0-9_]+(\\.[a-z0-9_]+)+$"
+          },
+          "public": {
+            "description": "No permission needed. Must be stated; it is never assumed.",
+            "const": true
+          },
+          "audience": {
+            "description": "Who the action is for. user: a person using the application. staff: the people who build and run it. With a `roles` block present this must be stated; it is never assumed.",
+            "enum": [
+              "user",
+              "staff"
+            ]
+          }
         },
-        "not": { "required": ["permission", "public"] }
+        "not": {
+          "required": [
+            "permission",
+            "public"
+          ]
+        }
       }
+    },
+    "staff_roles": {
+      "description": "The roles that are staff. Every other role is a user role. A staff action can be reached only through one of these.",
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "uniqueItems": true
     }
   }
 }

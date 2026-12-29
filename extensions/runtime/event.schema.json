@@ -75,7 +75,8 @@
         "not-declared",
         "schema",
         "guard-fail",
-        "guard-unknown"
+        "guard-unknown",
+        "not-staff"
       ]
     },
     "roles": {
@@ -133,6 +134,13 @@
       "description": "A random id for one run of one task, so steps can be paired and timed. It is made fresh each run and is not tied to a person or a device.",
       "type": "string",
       "maxLength": 64
+    },
+    "audience": {
+      "description": "Who the action or view is for: user or staff.",
+      "enum": [
+        "user",
+        "staff"
+      ]
     }
   }
 }

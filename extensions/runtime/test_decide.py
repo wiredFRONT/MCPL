@@ -61,7 +61,7 @@ class Access(unittest.TestCase):
 
     def policy(self):
         policy = copy.deepcopy(POLICY)
-        policy["flags"], policy["actions"]["create_access_rule"] = {}, {"permission": "access_rule.create"}
+        policy["flags"], policy["actions"]["create_access_rule"] = {}, {"permission": "access_rule.create", "audience": "user"}
         return policy
 
     def test_no_roles_block_means_access_control_does_not_apply(self):
@@ -77,7 +77,7 @@ class Access(unittest.TestCase):
 
     def test_public_must_be_stated_and_then_needs_no_actor(self):
         policy = self.policy()
-        policy["actions"]["create_access_rule"] = {"public": True}
+        policy["actions"]["create_access_rule"] = {"public": True, "audience": "user"}
         self.assertEqual(run({**self.CASE, "actor": None}, policy)[0], {"outcome": "accepted"})
 
     def test_unknown_role_grants_nothing(self):
@@ -115,6 +115,21 @@ class PolicyCheck(unittest.TestCase):
     def test_permission_and_public_together_is_refused(self):
         self.assertTrue(self.problems(lambda p: p["actions"]["create_access_rule"].update(public=True)))
 
+    def test_action_without_audience(self):
+        self.assertIn("user or staff", self.problems(lambda p: p["actions"]["create_access_rule"].pop("audience")))
+
+    def test_staff_action_granted_to_a_user_role(self):
+        self.assertIn("not a staff role", self.problems(lambda p: p["actions"]["create_access_rule"].update(audience="staff")))
+
+    def test_staff_action_cannot_be_public(self):
+        def change(p):
+            p["actions"]["create_access_rule"] = {"public": True, "audience": "staff", "flag": "dev.access-rules-by-ai"}
+            p["roles"] = {"admin": [], "viewer": []}
+        self.assertIn("marked public", self.problems(change))
+
+    def test_staff_role_must_exist(self):
+        self.assertIn("is not in roles", self.problems(lambda p: p.update(staff_roles=["ghost"])))
+
     def test_policy_naming_an_undeclared_action(self):
         self.assertIn("does not declare", self.problems(lambda p: p["actions"].update(delete_everything={"public": True})))
 
@@ -140,10 +155,12 @@ class Measurement(unittest.TestCase):
             events = [json.loads(line) for line in sink.path.read_text(encoding="utf-8").splitlines()]
             for event in events:
                 self.assertEqual(list(EVENT.iter_errors(event)), [])
-            row = measure.summarize(events)["create_access_rule"]
-        self.assertEqual((row["decided"], row["refused_share"], row["backed_out_share"], row["completed"]), (4, 0.5, 0.5, 1))
-        self.assertEqual(row["reasons"], {"no-permission": 1, "schema": 1})
-        self.assertEqual(row["views"], {"layout.sheet.v1 + wording.plain.v1 + actions.buttons.v1": {"shown": 1, "controls": {"approve": 1}}})
+        self.assertEqual([e["event"] for e in events].count("proposal.decided"), 4)
+        self.assertEqual(events[-1]["parts"], parts)
+        self.assertEqual({e.get("audience") for e in events[:4]}, {"user"})
+
+    def test_python_has_no_summarizer(self):
+        self.assertFalse(hasattr(measure, "summarize"))
 
 
 if __name__ == "__main__":

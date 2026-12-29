@@ -36,6 +36,10 @@ python3 extensions/views/check_views.py --add wording.plain.v2 "what this versio
 - A schema error is `technical` text. `wording.plain.v1` does not show it; `wording.detail.v1` does.
 - Every string a view shows is escaped. Text from an AI, a person or an upstream source is shown as text and never run. `samples/samples.json` includes a hostile record that the tests render through every combination.
 
+## User or staff
+
+**MCPL:** A display record may carry `audience: staff`. `lib/compose.js` then wraps the view in a dashed border with a "Staff only" mark, whatever layout was chosen, and returns the audience with the three part ids. A user view carries no mark. The mark is for the eye; who may see a staff view is decided in `../runtime/`.
+
 ## Measuring an experience
 
 **MCPL:** The measurement event schema in `../runtime/event.schema.json` has two view events. `view.shown` and `view.action` carry `parts` (the three ids) and, for an action, `control`. `measure.py` groups by the three ids, so any result can be split by experience.

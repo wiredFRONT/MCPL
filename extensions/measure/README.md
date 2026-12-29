@@ -17,11 +17,39 @@
 - "AI overreach" counts `field.discarded`: an AI suggested a value for a field only the person may fill.
 - Went-ahead and cancelled shares count only views that offered a choice (outcome accepted, ask or confirm). Dismissing a refusal is neither.
 
+## Staff only, enforced
+
+**MCPL:** Measurement events leave the application through one declared action, `read_measurements` (`examples/measurements/`), with audience `staff`, its own permission and a `dev` flag. `gate.py` runs every read through the decision path, so:
+
+| Caller | Result | Reason code |
+|---|---|---|
+| Staff role, dev environment | events returned | |
+| User role | refused, no events sent | `not-staff` |
+| Not signed in | refused | `no-actor` |
+| User role wrongly granted the permission | refused; the policy check also fails | `not-staff` |
+| Staff role, prod | refused while the flag is a `dev` flag | `flag-off` |
+
+- Every read, allowed or refused, is itself recorded as a decision event with audience `staff`.
+- The page shows who the application says you are. That label is information, not the control: a user is never sent the events.
+- `serve.py` is a reference server for a developer's own machine. It has no sign-in; `--role` stands in for one. It binds to this machine only and refuses to start as prod. A real application calls `gate.read_events()` from its own route with the caller it authenticated.
+
+```
+python3 extensions/measure/serve.py --events path/to/events.jsonl --role staff
+python3 extensions/measure/serve.py --events path/to/events.jsonl --role member
+```
+
+## Small numbers
+
+**MCPL:** A share never appears without the counts it came from. A share from fewer than 30 cases is hatched and tagged "few". Hovering shows the 95% range (Wilson score interval). The threshold of 30 is `MIN_N` in `lib/summarize.js` and is MCPL's choice, not a standard.
+
 ## Pieces
 
 | File | What it does |
 |---|---|
-| `lib/summarize.js` | Events in, numbers out. Pure; invalid lines are counted and ignored |
+| `lib/summarize.js` | Events in, numbers out. Pure; invalid lines are counted and ignored. The only summarizer |
+| `cli.js` | The same summary from the command line |
+| `gate.py` | The only way events leave the application: through the decision path |
+| `serve.py` | Reference dev server for the staff view |
 | `index.html` | The view. Opens on the example file; reads a file you open or text you paste. Nothing is sent anywhere |
 | `make_samples.js` | Writes `samples/events.json` from a fixed seed |
 | `samples/events.json` | **Generated example events. They measure nothing and no person.** The view says so while they are loaded |
@@ -29,13 +57,12 @@
 ```
 node --test extensions/measure/summarize.test.js
 node extensions/measure/make_samples.js --check
-python3 -m unittest extensions.measure.test_samples
+python3 -m unittest extensions.measure.test_samples extensions.measure.test_gate
 ```
 
 ## Open
 
-- This page is a static file and enforces no access control. In an application it belongs behind a declared action with its own permission in the deployment policy, and behind a `dev` flag until it is meant for wider staff. That wiring is not built.
-- `../runtime/measure.py` also summarizes events, in Python. Two summarizers will drift; one should go.
-- Small counts are shown as bare percentages with no indication of how little data is behind them.
-- No time range filter, and no comparison of one experience against another with a stated confidence.
+- `serve.py` is not a production server and identifies nobody. Sign-in belongs to the application.
+- Opened as a plain file or a preview, the page has no application behind it, shows example data and says it is not access controlled.
+- No time range filter, and no test of whether one experience differs from another beyond showing both ranges.
 - No real events exist yet. The only real source so far is the guided entry demo's "Copy events" button.

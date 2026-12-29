@@ -23,7 +23,7 @@ for (let s = 0; s < 240; s += 1) {
     const outcome = pick([["accepted", 0.58], ["rejected", 0.2], ["ask", 0.1], ["denied", 0.08], ["unavailable", 0.04]]);
     const reason = { rejected: rand() < 0.6 ? "guard-fail" : "schema", ask: "guard-unknown", denied: "no-permission", unavailable: "flag-off" }[outcome];
     const by = { rejected: reason === "schema" ? "schema" : "guard", denied: "access", unavailable: "flag" }[outcome];
-    emit(session, environment, action, at, { event: "proposal.decided", outcome, ...(by ? { by } : {}), ...(reason ? { reason } : {}), duration_ms: { total: between(2, 40) / 10 } });
+    emit(session, environment, action, at, { event: "proposal.decided", audience: "user", outcome, ...(by ? { by } : {}), ...(reason ? { reason } : {}), duration_ms: { total: between(2, 40) / 10 } });
     const parts = [LAYOUTS[between(0, 1)], WORDINGS[between(0, 1)], ACTIONS[between(0, 1)]];
     emit(session, environment, action, (at += 200), { event: "view.shown", parts, outcome });
     if (rand() < 0.9) {

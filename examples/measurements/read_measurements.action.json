@@ -1,0 +1,20 @@
+{
+  "tool": {
+    "name": "read_measurements",
+    "title": "Read measurement events",
+    "description": "Return the application's measurement events for the staff view. Events hold names, outcomes and times; they hold nothing a person typed.",
+    "inputSchema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {}
+    },
+    "annotations": { "readOnlyHint": true }
+  },
+  "mcpl": {
+    "consequence": "read",
+    "approval": "none",
+    "undo": { "action": null, "reason_if_none": "Reading changes nothing." },
+    "screen": "/staff/measurements",
+    "outside_boundary": "This application has no measurements to show you."
+  }
+}

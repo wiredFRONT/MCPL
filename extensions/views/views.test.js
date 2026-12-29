@@ -62,3 +62,16 @@ test("load refuses a non-canonical id, a missing kind and two of one kind", asyn
   await assert.rejects(load(["layout.card.v1", "wording.plain.v1"]));
   await assert.rejects(load(["layout.card.v1", "layout.sheet.v1", "wording.plain.v1", "actions.buttons.v1"]));
 });
+
+test("a staff record is marked on screen in every combination; a user record never is", async () => {
+  const user = samples.find((s) => s.id === "app-config/accepted-plain-setting").record;
+  for (const ids of combos) {
+    const parts = await load(ids);
+    const staff = compose(parts, { ...user, audience: "staff" });
+    assert.equal(staff.audience, "staff");
+    assert.ok(staff.html.includes("Staff only") && staff.html.includes('data-mcpl-audience="staff"'), ids.join(" "));
+    const plain = compose(parts, user);
+    assert.equal(plain.audience, "user");
+    assert.ok(!plain.html.includes("mcpl-staff"));
+  }
+});

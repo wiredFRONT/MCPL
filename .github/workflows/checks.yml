@@ -47,4 +47,5 @@ jobs:
         run: |
           node --test extensions/measure/summarize.test.js
           node extensions/measure/make_samples.js --check
-          python3 -m unittest extensions.measure.test_samples
+          python3 -m unittest extensions.measure.test_samples extensions.measure.test_gate
+          node extensions/measure/cli.js extensions/measure/samples/events.json > /dev/null

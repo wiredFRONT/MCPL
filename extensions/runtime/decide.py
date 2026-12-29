@@ -74,10 +74,20 @@ def check_policy(policy, actions, today):
     if "roles" in policy:
         granted = {p for perms in policy["roles"].values() for p in perms}
         needed = {e["permission"] for e in policy["actions"].values() if "permission" in e}
+        staff = set(policy.get("staff_roles", []))
+        problems += [f"staff role {role} is not in roles" for role in sorted(staff - set(policy["roles"]))]
         for name in actions:
             entry = policy["actions"].get(name, {})
             if "permission" not in entry and "public" not in entry:
                 problems.append(f"action {name} names no permission and is not marked public")
+            if "audience" not in entry:
+                problems.append(f"action {name} does not say whether it is for user or staff")
+            elif entry["audience"] == "staff":
+                if entry.get("public"):
+                    problems.append(f"staff action {name} is marked public")
+                for role, perms in sorted(policy["roles"].items()):
+                    if entry.get("permission") in perms and role not in staff:
+                        problems.append(f"staff action {name} is granted to {role}, which is not a staff role")
         problems += [f"permission {p} is granted to no role" for p in sorted(needed - granted)]
         problems += [f"permission {p} is granted but no action needs it" for p in sorted(granted - needed)]
     return problems
@@ -94,6 +104,9 @@ def _access(policy, name, actor):
         return None
     if not actor:
         return "no-actor"
+    # A staff action needs a staff role as well as the permission, so a wrong grant alone cannot open it.
+    if entry.get("audience") == "staff" and not set(actor.get("roles", [])) & set(policy.get("staff_roles", [])):
+        return "not-staff"
     held = {p for role in actor.get("roles", []) for p in policy["roles"].get(role, [])}
     return None if entry["permission"] in held else "no-permission"
 
@@ -115,7 +128,7 @@ def decide(action, guards, policy, proposal, *, actor=None, context=None, enviro
         stage("total", started)
         event = {"schema": 1, "event": "proposal.decided", "id": str(uuid.uuid4()),
                  "time": datetime.datetime.now(datetime.timezone.utc).isoformat(),
-                 "environment": environment, "action": name, **decision,
+                 "environment": environment, "action": name, "audience": entry.get("audience", "user"), **decision,
                  "roles": sorted((actor or {}).get("roles", [])), "flags": flags, "duration_ms": timings}
         if reason:
             event["reason"] = reason
