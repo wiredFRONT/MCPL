@@ -4,6 +4,8 @@ One entry per official specification MCPL aligns to. Each entry will become its 
 
 The machine-readable version of this table is `sources.yaml`; it is the source of truth for pins and status. Written mappings so far: `mcp-tools.md` and `mcp-elicitation.md` (3 of 12 sources read first-hand). Every other row was read by research run R2 through a summarizing fetch tool and is not yet cross-checked by a second model.
 
+Research run R4 (2026-12-28) added five sources to `sources.yaml` at status `research` (NIST SP 800-53 access controls, OpenFeature, CloudEvents, WCAG 2.2 target size, HTML form controls) and wrote `hosts.md`, which records what each host's own documentation says about inline views, hooks and remote servers.
+
 | MCPL needs | Aligns to | Pin | Canonical source |
 |---|---|---|---|
 | Ask a multiple-choice question; collect non-secret details | MCP elicitation, form mode | 2026-07-28 (also serve 2025-11-25) | modelcontextprotocol.io/specification/2026-07-28/client/elicitation |

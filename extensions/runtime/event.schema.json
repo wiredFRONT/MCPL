@@ -141,6 +141,19 @@
         "user",
         "staff"
       ]
+    },
+    "flag_reasons": {
+      "description": "Why each flag had its value. Without this a flag that was off by default cannot be told from one that expired.",
+      "type": "object",
+      "additionalProperties": {
+        "enum": [
+          "not-listed",
+          "expired",
+          "dev-only",
+          "override",
+          "default"
+        ]
+      }
     }
   }
 }

@@ -44,16 +44,25 @@ def load_app(app_dir):
     return actions, guards
 
 
-def flag_on(policy, key, environment, today, overrides=None):
-    """A flag is on only if it is listed, not expired, and allowed in this environment."""
+def flag_state(policy, key, environment, today, overrides=None):
+    """Return (on, reason). A flag is on only if it is listed, not expired, and allowed in this environment.
+
+    Reasons: not-listed, expired, dev-only (a dev flag outside dev), override (set by a dev override), default.
+    """
     flag = policy["flags"].get(key)
-    if flag is None or today > datetime.date.fromisoformat(flag["expires"]):
-        return False
+    if flag is None:
+        return False, "not-listed"
+    if today > datetime.date.fromisoformat(flag["expires"]):
+        return False, "expired"
     if flag["stage"] == "dev" and environment != "dev":
-        return False
+        return False, "dev-only"
     if environment == "dev" and overrides and key in overrides:
-        return bool(overrides[key])
-    return flag["default"]
+        return bool(overrides[key]), "override"
+    return flag["default"], "default"
+
+
+def flag_on(policy, key, environment, today, overrides=None):
+    return flag_state(policy, key, environment, today, overrides)[0]
 
 
 def check_policy(policy, actions, today):
@@ -119,7 +128,7 @@ def decide(action, guards, policy, proposal, *, actor=None, context=None, enviro
     today = today or datetime.date.today()
     name = action["tool"]["name"]
     entry = policy["actions"].get(name, {})
-    timings, flags, started = {}, {}, time.perf_counter()
+    timings, flags, flag_reasons, started = {}, {}, {}, time.perf_counter()
 
     def stage(label, since):
         timings[label] = round((time.perf_counter() - since) * 1000, 3)
@@ -129,7 +138,7 @@ def decide(action, guards, policy, proposal, *, actor=None, context=None, enviro
         event = {"schema": 1, "event": "proposal.decided", "id": str(uuid.uuid4()),
                  "time": datetime.datetime.now(datetime.timezone.utc).isoformat(),
                  "environment": environment, "action": name, "audience": entry.get("audience", "user"), **decision,
-                 "roles": sorted((actor or {}).get("roles", [])), "flags": flags, "duration_ms": timings}
+                 "roles": sorted((actor or {}).get("roles", [])), "flags": flags, "flag_reasons": flag_reasons, "duration_ms": timings}
         if reason:
             event["reason"] = reason
         if sink:
@@ -138,7 +147,7 @@ def decide(action, guards, policy, proposal, *, actor=None, context=None, enviro
 
     t = time.perf_counter()
     if "flag" in entry:
-        flags[entry["flag"]] = flag_on(policy, entry["flag"], environment, today, overrides)
+        flags[entry["flag"]], flag_reasons[entry["flag"]] = flag_state(policy, entry["flag"], environment, today, overrides)
     stage("flag", t)
     if not all(flags.values()):
         return finish({"outcome": "unavailable", "by": "flag"}, action["mcpl"]["outside_boundary"], "flag-off")

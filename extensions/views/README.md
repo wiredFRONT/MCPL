@@ -54,19 +54,21 @@ node --test extensions/views/views.test.js
 python3 extensions/views/display.py --check
 ```
 
-## Precedent not yet read
+## Precedent
 
-UNVERIFIED: none of the following was read from its primary source for this draft.
+UPSTREAM (research, read 2026-12-28 by R4; see `upstream/sources.yaml` and `upstream/hosts.md`):
 
-| Part | Likely precedent |
-|---|---|
-| Rendering inside a host | MCP Apps (`status: research` in `upstream/sources.yaml`) |
-| Declarative UI from an agent | A2UI (optional alignment in `upstream/sources.yaml`) |
-| Touch target size, focus, contrast | W3C WCAG 2.2 |
+| Part | Source | What it says | Where MCPL stands |
+|---|---|---|---|
+| Tap targets | W3C WCAG 2.2, SC 2.5.8 and 2.5.5 | At least 24 by 24 CSS pixels at AA; 44 by 44 at AAA | **MCPL:** buttons in both layouts are set to at least 48 CSS pixels high. Set in CSS, not measured inside any host |
+| Rendering inside a host | MCP Apps, stable 2026-01-26 | A `ui://` resource of type `text/html;profile=mcp-app`, linked to a tool | **MCPL:** not built. The parts return HTML and CSS strings, which is what such a resource holds |
+| Phones | Claude design guidelines for MCP Apps | An inline card renders full width in a native WebView; side panel and full screen are not on mobile | **MCPL:** inside a host use `layout.card.v1`. `layout.sheet.v1` is for an application's own pages |
+
+UNVERIFIED, still not read from a primary source: A2UI.
 
 ## Open
 
-- Which hosts render an inline view at all, and on which devices, is unverified. On a host that renders none, the floor is text.
+- Whether ChatGPT's mobile apps render an inline view reliably is unverified; see `upstream/hosts.md`. On a host that renders none, the floor is text.
 - `actions.review-window.v1` applies a reversible change after a countdown. That is a host-attested approval at most, never proof of a human act.
 - The `ask` outcome has no choices to offer: a guard carries one question and no options. Multiple choice needs a field in `core/guard.schema.json`, which is the founder's decision.
 - The firewall example's preview template prints a JSON value to the person. Preview templates need a plain-language rule.

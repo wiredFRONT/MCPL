@@ -6,7 +6,9 @@
 
 UPSTREAM (research): the HTML Living Standard defines autofill field names for a control, among them `new-password`, `current-password`, `one-time-code` and the `cc-*` names (page dated 2026-12-21, read 2026-12-28 through a summarizing fetch).
 
-UNVERIFIED: the HTML input type list was not read from the primary source in this pass.
+UPSTREAM (research): the same standard defines the input type states, among them hidden, text, search, tel, url, email, password, date, month, week, time, datetime-local, number, range and color (read 2026-12-28 by R4 as search-result extracts).
+
+**MCPL:** the lexicon has no term for `color`, so a colour input is classified `unknown` and treated as person-only. That is safe and wrong; it needs a term.
 
 **MCPL:** Whatever framework renders a form, the browser receives `input`, `select` and `textarea` elements with a type, a name, a label and often an autofill name. MCPL classifies from those. Frameworks differ in how a form is submitted, which is the action entry's business (`core/`), not this folder's.
 

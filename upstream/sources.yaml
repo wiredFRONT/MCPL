@@ -1,10 +1,10 @@
 # Tracked upstream sources for MCPL. One entry per official specification.
 # status: verified = read from the primary page on `read` date by the author of this file;
-#         research = read by research run R2 through a summarizing fetch tool, not yet cross-checked.
+#         research = read by a research run (R2, R4) through a search or summarizing fetch tool, not yet cross-checked.
 # module: path of the optional git submodule that tracks the source repository, if any.
 # A missing submodule must never break anything; the pin below is the source of truth.
 schema: 1
-updated: 2026-11-15
+updated: 2026-12-28
 sources:
   - id: mcp-tools
     need: Describe an application's inputs and actions
@@ -129,3 +129,45 @@ sources:
     alignment: optional
     status: research
     mapping: null
+  # Added by research run R4, 2026-12-28. Read as search-result extracts of the primary pages.
+  - id: nist-800-53-access
+    need: Enforce who may use an action; keep staff functions to staff
+    spec: NIST SP 800-53 Rev. 5, AC-3 Access Enforcement and AC-6 Least Privilege
+    pin: "Rev. 5 (update 1 control spreadsheet)"
+    url: https://csrc.nist.gov/files/pubs/sp/800/53/r5/upd1/final/docs/sp800-53r5-controls.xlsx
+    alignment: align
+    status: research
+    read: 2026-12-28
+  - id: openfeature
+    need: Feature flags with a recorded reason for each value
+    spec: OpenFeature specification, evaluation details (flag key, value, reason, variant, error code)
+    pin: "unversioned page; version not confirmed"
+    url: https://openfeature.dev/specification/types/
+    alignment: optional
+    status: research
+    read: 2026-12-28
+  - id: cloudevents
+    need: A common envelope for measurement events
+    spec: CloudEvents, required attributes id, source, specversion, type
+    pin: "1.0 (main branch reads 1.0.3-wip)"
+    url: https://github.com/cloudevents/spec/blob/main/cloudevents/spec.md
+    alignment: optional
+    status: research
+    read: 2026-12-28
+  - id: wcag-target-size
+    need: Controls a person can reliably tap
+    spec: W3C WCAG 2.2, SC 2.5.8 Target Size (Minimum, AA, 24 by 24 CSS pixels) and SC 2.5.5 (Enhanced, AAA, 44 by 44)
+    pin: "WCAG 2.2 Recommendation"
+    url: https://www.w3.org/TR/WCAG22/
+    alignment: align
+    status: research
+    read: 2026-12-28
+  - id: html-forms
+    need: Know what a control is and who may fill it
+    spec: HTML Living Standard, input type states and autofill field names
+    pin: "living standard; pages dated 2026-12-21"
+    url: https://html.spec.whatwg.org/multipage/input.html
+    alignment: align
+    status: research
+    read: 2026-12-28
+

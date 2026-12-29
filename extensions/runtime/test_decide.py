@@ -51,6 +51,14 @@ class Flags(unittest.TestCase):
         case = {**self.CASE, "environment": "prod", "overrides": {"dev.access-rules-by-ai": False}}
         self.assertEqual(run(case, policy)[0], {"outcome": "accepted"})
 
+    def test_the_event_says_why_a_flag_had_its_value(self):
+        key = "dev.access-rules-by-ai"
+        why = lambda case, **more: run(case, **more)[2]["flag_reasons"][key]
+        self.assertEqual(why(self.CASE), "override")
+        self.assertEqual(why({**self.CASE, "overrides": None}), "default")
+        self.assertEqual(why({**self.CASE, "environment": "prod"}), "dev-only")
+        self.assertEqual(why(self.CASE, today=datetime.date(2027, 4, 1)), "expired")
+
     def test_unavailable_answers_like_an_undeclared_action(self):
         _, message, _ = run({**self.CASE, "overrides": None})
         self.assertEqual(message, ACTIONS["create_access_rule"]["mcpl"]["outside_boundary"])

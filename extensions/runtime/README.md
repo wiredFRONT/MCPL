@@ -60,18 +60,18 @@ python3 -m unittest extensions.runtime.test_decide
 node extensions/measure/cli.js path/to/events.jsonl
 ```
 
-## Precedent not yet read
+## Precedent
 
-UNVERIFIED: none of the following was read from its primary source for this draft. Each must be read and pinned in `upstream/sources.yaml` before this is proposed for acceptance.
+UPSTREAM (research, read 2026-12-28 by R4 as search-result extracts; pinned in `upstream/sources.yaml`):
 
-| Part | Likely precedent |
-|---|---|
-| Access enforcement, least privilege | NIST SP 800-53 Rev. 5, AC-3 and AC-6 |
-| Roles and permissions model | INCITS 359 (RBAC) |
-| Caller identity and scopes over MCP | MCP authorization, 2026-07-28 (`status: research` in `sources.yaml`) |
-| Flag evaluation shape | OpenFeature specification |
-| Event envelope | CloudEvents |
-| Timing and counts | OpenTelemetry semantic conventions |
+| Part | Source | What it says | Where MCPL stands |
+|---|---|---|---|
+| Access check | NIST SP 800-53 Rev. 5, AC-3 | Enforce approved authorizations for logical access in accordance with access control policies | **MCPL:** stage 2 of `decide()` |
+| User or staff | NIST SP 800-53 Rev. 5, AC-6 | Allow only the accesses necessary to accomplish assigned tasks | **MCPL:** `audience`, `staff_roles`, deny by default |
+| Flags | OpenFeature, evaluation details | An evaluation returns flag key, value and optionally reason, variant and error code; on error the default value is returned | **MCPL:** `flags` and `flag_reasons` on every event. MCPL's reason names are its own |
+| Event envelope | CloudEvents | Required attributes are `id`, `source`, `specversion` and `type` | **MCPL:** events have `id`, `time` and `event`; no `source` or `specversion`. Not aligned; a decision for the founder |
+
+UNVERIFIED, still not read from a primary source: INCITS 359 (RBAC), OpenTelemetry semantic conventions, MCP authorization scopes.
 
 ## Open
 
