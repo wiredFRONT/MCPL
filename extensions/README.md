@@ -20,3 +20,5 @@ What no upstream specification defines. Everything in this folder is labeled MCP
 `workflows/` contains the first **draft** linear test-scenario subset, a sample workflow and schema/compiler tests. It is not the full workflow/navigation extension and is not accepted MCPL. The draft's precedent review is incomplete; see `workflows/README.md`. Other extensions remain unwritten. Each extension gets its own folder with a specification, examples and tests.
 
 `kit/` contains a **draft** of what an existing application adds to its pages: one custom element (`<mcpl-guide>`), an event sender, and conformance cases that define guided entry as data so that an implementation in another language can be checked against them. See `kit/README.md`.
+
+`contract/` holds every word and default that more than one file must agree on, a generated JavaScript copy, and layered settings. `tools/contract.py --check` fails the build on drift. See `contract/README.md`.

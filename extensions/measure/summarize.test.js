@@ -128,3 +128,10 @@ test("guide steps: reached counts once per run, Back does not count as moving on
   assert.deepEqual([two.left_share.n, two.left_share.of, two.left_share.low], [2, 3, true]);
   assert.equal(two.median_ms_on_step, 5000);
 });
+
+test("the low-data threshold is a setting: the same counts are low under the default and not low when the application lowers it", () => {
+  const g = (session, event, control) => ({ specversion: "1.0", id: `${session}${event}`, source: "/t", type: `${TYPE_PREFIX}guide.${event}`, time: "2026-01-01T00:00:00Z", subject: "a", environment: "dev", session, data: { schema: 2, step: "one", ...(control ? { control } : {}) } });
+  const events = ["a", "b", "c", "d", "e"].flatMap((s) => [g(s, "pointed"), g(s, "acted", "next")]);
+  assert.equal(summarize(events).guides[0].moved_on_share.low, true);
+  assert.equal(summarize(events, { min_n: 5 }).guides[0].moved_on_share.low, false);
+});

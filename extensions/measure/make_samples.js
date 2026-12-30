@@ -1,6 +1,7 @@
 // MCPL. Write samples/events.json: GENERATED example events as a CloudEvents JSON batch, so the staff view opens with something to read.
 // These are made-up numbers from a fixed seed. They measure nothing and no person. Run: node extensions/measure/make_samples.js [--check]
 import { readFileSync, writeFileSync } from "node:fs";
+import { EVENTS, TYPE_PREFIX } from "../contract/contract.js";
 
 let seed = 20261228;
 const rand = () => { seed |= 0; seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
@@ -13,9 +14,8 @@ const DWELL = { text: [2500, 7000], email: [2000, 6000], choice: [1500, 5000], t
 
 const events = [];
 let n = 0, clock = Date.parse("2026-12-01T14:00:00Z");
-const TYPE_PREFIX = "io.github.wiredfront.mcpl.";
 const emit = (session, environment, action, at, { event, audience, ...data }) => events.push({
-  specversion: "1.0", id: `example-${++n}`, source: `/apps/example-store/${environment}`, type: TYPE_PREFIX + event,
+  specversion: EVENTS.specversion, id: `example-${++n}`, source: `/apps/example-store/${environment}`, type: TYPE_PREFIX + event,
   time: new Date(at).toISOString(), subject: action, datacontenttype: "application/json", environment,
   ...(audience ? { audience } : {}), session, data: { schema: 2, ...data } });
 

@@ -10,8 +10,10 @@ import { classifier } from "../fields/lib/classify.js";
 import { fromDoc, guide } from "../fields/lib/guide.js";
 import { scan } from "../fields/lib/scan.js";
 import * as spotlight from "../fields/parts/pointer.spotlight.v1.js";
+import { resolve } from "../contract/config.js";
+import { EVENTS } from "../contract/contract.js";
 
-export { classifier, fromDoc, guide, scan };
+export { classifier, fromDoc, guide, resolve, scan };
 export const VERSION = "0.1.0";
 // Only parts that carry their own words are offered here, so a guide never runs without its text on screen.
 export const PARTS = { [spotlight.id]: spotlight };
@@ -45,13 +47,15 @@ export function checkGuide(doc) {
 
 // Send measurement events to the application's own endpoint as a CloudEvents batch.
 // Measuring must never break the page: a failed send is dropped, not retried, and nothing is thrown.
-export function eventSink(url, { flushMs = 3000, max = 40, send = (u, init) => globalThis.fetch(u, init) } = {}) {
+// flush_ms and max_batch come from the settings (contract defaults.sink) unless the caller passes its own.
+export function eventSink(url, { settings, send = (u, init) => globalThis.fetch(u, init) } = {}) {
+  const { flush_ms: flushMs, max_batch: max } = resolve(settings).sink;
   let queue = [], timer = 0;
   const flush = () => {
     clearTimeout(timer); timer = 0;
     if (!queue.length) return Promise.resolve(0);
     const batch = queue; queue = [];
-    return Promise.resolve().then(() => send(url, { method: "POST", headers: { "Content-Type": "application/cloudevents-batch+json" }, body: JSON.stringify(batch), keepalive: true, credentials: "same-origin" })).then(() => batch.length, () => 0);
+    return Promise.resolve().then(() => send(url, { method: "POST", headers: { "Content-Type": EVENTS.batch_media_type }, body: JSON.stringify(batch), keepalive: true, credentials: "same-origin" })).then(() => batch.length, () => 0);
   };
   return { push(event) { queue.push(event); if (queue.length >= max) flush(); else if (!timer) timer = setTimeout(flush, flushMs); }, flush, get waiting() { return queue.length; } };
 }
@@ -85,6 +89,7 @@ let lexiconCache = null;
 export class McplGuide extends (globalThis.HTMLElement ?? class {}) {
   #pointer = null; #sink = null; #running = null;
   doc = null;       // set this instead of src to pass the guide as an object
+  settings = null;  // the application's settings, layered over the contract's defaults; an unknown key is refused
   lexicon = null;   // set this to use the application's own lexicon
   strings = STRINGS;
   get running() { return this.#running !== null; }
@@ -100,9 +105,9 @@ export class McplGuide extends (globalThis.HTMLElement ?? class {}) {
     try {
       const doc = this.doc ?? await json(this.getAttribute("src"));
       const lexicon = this.lexicon ?? (this.hasAttribute("lexicon") ? await json(this.getAttribute("lexicon")) : (lexiconCache ??= await json(new URL("../fields/lexicon.json", import.meta.url))));
-      const url = this.getAttribute("events");
-      if (url && !this.#sink) { this.#sink = eventSink(url); addEventListener("pagehide", () => this.#sink.flush()); }
-      const out = await runGuide({ doc, lexicon, proposal, strings: this.strings, part: this.getAttribute("pointer") ?? spotlight.id,
+      const settings = resolve(this.settings), url = this.getAttribute("events");
+      if (url && settings.sink.enabled && !this.#sink) { this.#sink = eventSink(url, { settings: this.settings }); addEventListener("pagehide", () => this.#sink.flush()); }
+      const out = await runGuide({ doc, lexicon, proposal, strings: this.strings, part: this.getAttribute("pointer") ?? settings.guide.pointer,
         environment: this.getAttribute("environment") ?? "dev", source: this.getAttribute("source") ?? `/apps/${location.host}`,
         onPointer: (p) => { this.#pointer = p; },
         onEvent: (e) => { this.#sink?.push(e); this.dispatchEvent(new CustomEvent("mcpl-event", { detail: e, bubbles: true })); } });

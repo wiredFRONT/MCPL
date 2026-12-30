@@ -43,6 +43,10 @@ jobs:
         run: |
           python3 extensions/views/check_views.py --folder extensions/fields
           node --test extensions/fields/fields.test.js
+      - name: "Contract: shared words and defaults are written once; schemas and code agree with them"
+        run: |
+          python3 tools/contract.py --check
+          python3 -m pytest -q tools/test_contract.py
       - name: "Token budget: every text MCPL shows a model is counted and within its ceiling"
         run: |
           npm ci --prefix tools/tokens

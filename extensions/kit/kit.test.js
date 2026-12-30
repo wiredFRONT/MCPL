@@ -35,7 +35,7 @@ test("checkGuide: the example guides pass; a guide with no id, a repeated step, 
 
 test("eventSink: sends one CloudEvents batch when full, flushes the rest on demand, and a failed send never throws", async () => {
   const sent = [];
-  const sink = kit.eventSink("/mcpl/events", { max: 2, flushMs: 60000, send: async (url, init) => { sent.push({ url, init }); } });
+  const sink = kit.eventSink("/mcpl/events", { settings: { sink: { max_batch: 2, flush_ms: 60000 } }, send: async (url, init) => { sent.push({ url, init }); } });
   sink.push({ id: "1" }); assert.equal(sent.length, 0);
   sink.push({ id: "2" }); await Promise.resolve(); await Promise.resolve();
   assert.equal(sent.length, 1);
@@ -49,4 +49,16 @@ test("eventSink: sends one CloudEvents batch when full, flushes the rest on dema
 test("runGuide refuses an unknown pointer part and a malformed guide before touching the page", async () => {
   await assert.rejects(kit.runGuide({ doc: read("./example.guide.json"), lexicon, part: "pointer.nope.v1" }), /Unknown pointer part/);
   await assert.rejects(kit.runGuide({ doc: { schema: 2 }, lexicon }), /not an MCPL guide/);
+});
+
+test("settings: layers merge over the contract's defaults, and an unknown key, a wrong type or a zero is refused in plain words", () => {
+  const base = kit.resolve();
+  assert.equal(base.sink.max_batch, 40);
+  const out = kit.resolve({ sink: { max_batch: 500 } }, { sink: { flush_ms: 100 } }, null);
+  assert.deepEqual([out.sink.max_batch, out.sink.flush_ms, out.sink.enabled, out.measure.min_n], [500, 100, true, 30]);
+  assert.equal(kit.resolve().sink.max_batch, 40); // a merge never changes the defaults themselves
+  assert.throws(() => kit.resolve({ sink: { max_bach: 5 } }), /Unknown setting "sink.max_bach"/);
+  assert.throws(() => kit.resolve({ sync: {} }), /Unknown settings group "sync"/);
+  assert.throws(() => kit.resolve({ sink: { max_batch: "5" } }), /must be a number/);
+  assert.throws(() => kit.resolve({ measure: { min_n: 0 } }), /above zero/);
 });

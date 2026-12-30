@@ -10,10 +10,13 @@ else, including every list and map, is in `data`.
 import datetime
 import uuid
 
-SPECVERSION = "1.0"
-TYPE_PREFIX = "io.github.wiredfront.mcpl."
-DEFAULT_SOURCE = "/mcpl/unnamed"
-DATA_SCHEMA = 2
+from extensions.contract import EVENTS
+
+# Read from the contract, so the Python and JavaScript sides cannot disagree.
+SPECVERSION = EVENTS["specversion"]
+TYPE_PREFIX = EVENTS["type_prefix"]
+DEFAULT_SOURCE = EVENTS["default_source"]
+DATA_SCHEMA = EVENTS["data_schema"]
 
 
 def envelope(event, action, environment, *, source=None, audience=None, session=None, data=None):

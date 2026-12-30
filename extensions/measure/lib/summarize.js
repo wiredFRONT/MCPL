@@ -1,10 +1,9 @@
 // MCPL. Turn measurement events (CloudEvents, ../../runtime/event.schema.json) into the numbers a builder needs.
 // Pure: no DOM, no network. Lines that are not valid events are counted and ignored, never guessed at.
 
-const EVENTS = new Set(["proposal.decided", "delivery.cancelled", "delivery.undone", "task.completed", "view.shown", "view.action", "field.pointed", "field.filled", "field.discarded", "guide.pointed", "guide.acted"]);
-export const MOVED_ON = new Set(["next", "pressed", "skip"]);
-export const WENT_AHEAD = new Set(["approve", "apply", "continue", "answer"]);
-export const CHOICE = new Set(["accepted", "ask", "confirm"]);
+// Every shared word and default comes from the contract. Nothing below types an event name list or a threshold.
+import { CHOICE, DEFAULTS, EVENTS as WIRE, EVENT_NAMES as EVENTS, MOVED_ON, TYPE_PREFIX, WENT_AHEAD } from "../../contract/contract.js";
+export { CHOICE, MOVED_ON, TYPE_PREFIX, WENT_AHEAD };
 
 export function parse(text) {
   const trimmed = text.trim();
@@ -13,10 +12,9 @@ export function parse(text) {
   return trimmed.split(/\r?\n/).map((line) => { try { return JSON.parse(line); } catch { return null; } });
 }
 
-export const TYPE_PREFIX = "io.github.wiredfront.mcpl.";
 
 // A line counts only if it is a CloudEvent of a type this view knows.
-const valid = (e) => e && typeof e === "object" && e.specversion === "1.0" && typeof e.id === "string" && e.id && typeof e.source === "string" && e.source
+const valid = (e) => e && typeof e === "object" && e.specversion === WIRE.specversion && typeof e.id === "string" && e.id && typeof e.source === "string" && e.source
   && typeof e.type === "string" && e.type.startsWith(TYPE_PREFIX) && EVENTS.has(e.type.slice(TYPE_PREFIX.length))
   && typeof e.subject === "string" && e.subject && !Number.isNaN(Date.parse(e.time)) && e.data && typeof e.data === "object";
 // One flat record per event: the envelope's attributes under MCPL's names, then the payload.
@@ -25,15 +23,18 @@ const flatten = (e) => ({ ...e.data, event: e.type.slice(TYPE_PREFIX.length), ac
 const median = (xs) => { if (!xs.length) return null; const s = [...xs].sort((a, b) => a - b), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
 // A share never travels without what it was counted from. `low` marks a share from fewer than MIN_N cases.
 // The interval is the Wilson score interval at 95%.
-export const MIN_N = 30;
-export function share(n, d) {
+export const MIN_N = DEFAULTS.measure.min_n;
+export function share(n, d, minN = MIN_N) { return shareOf(n, d, minN); }
+function shareOf(n, d, minN) {
   if (!d) return { n, of: d, value: null, low: true, lo: null, hi: null };
   const z = 1.96, p = n / d, denom = 1 + (z * z) / d, mid = p + (z * z) / (2 * d), half = z * Math.sqrt((p * (1 - p)) / d + (z * z) / (4 * d * d));
-  return { n, of: d, value: p, low: d < MIN_N, lo: Math.max(0, (mid - half) / denom), hi: Math.min(1, (mid + half) / denom) };
+  return { n, of: d, value: p, low: d < minN, lo: Math.max(0, (mid - half) / denom), hi: Math.min(1, (mid + half) / denom) };
 }
 const bump = (obj, key) => { obj[key] = (obj[key] ?? 0) + 1; };
 
-export function summarize(raw, { environment = "all" } = {}) {
+// min_n is the sample size below which a share is marked low. It is a setting (contract defaults.measure), not a fixed number.
+export function summarize(raw, { environment = "all", min_n: minN = MIN_N } = {}) {
+  const share = (n, d) => shareOf(n, d, minN);
   const good = raw.filter(valid).map(flatten);
   const events = good.filter((e) => environment === "all" || e.environment === environment).sort((a, b) => Date.parse(a.time) - Date.parse(b.time));
   const actions = {}, experiences = {}, terms = {}, guides = {}, audiences = {}, sessions = new Set(), open = {};

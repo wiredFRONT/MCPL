@@ -2,7 +2,8 @@
 // assisted field:    the AI's proposed value is put in the control; the person confirms or changes it.
 // person-only field: the person types it. No AI value is ever placed there, and none is ever reported back.
 
-export const TYPE_PREFIX = "io.github.wiredfront.mcpl.";
+import { EVENTS, SKIPPED_BY, TYPE_PREFIX } from "../../contract/contract.js";
+export { SKIPPED_BY, TYPE_PREFIX };
 
 export function plan(fields, proposal = {}) {
   return fields.map((field) => {
@@ -22,7 +23,6 @@ export function plan(fields, proposal = {}) {
 //   stopped    the guide ended before this field was shown; the person never saw it
 //   not-found  the control was not on the screen, so there was nothing to show
 // Only "person" is a choice the person made. The other two say nothing about what the person wants.
-export const SKIPPED_BY = ["person", "stopped", "not-found"];
 export function report(steps, results) {
   return steps.map((step) => {
     const result = results[step.field] ?? { status: "skipped", skipped_by: "stopped" };
@@ -49,9 +49,9 @@ const read = (el) => (el.type === "checkbox" ? el.checked : el.value);
 export function emitter(sink = () => {}, meta = {}) {
   const session = globalThis.crypto.randomUUID();
   return ({ event, ...data }) => sink({
-    specversion: "1.0", id: globalThis.crypto.randomUUID(), source: meta.source ?? "/mcpl/unnamed", type: TYPE_PREFIX + event,
+    specversion: EVENTS.specversion, id: globalThis.crypto.randomUUID(), source: meta.source ?? EVENTS.default_source, type: TYPE_PREFIX + event,
     time: new Date().toISOString(), subject: meta.action ?? "unnamed", datacontenttype: "application/json",
-    environment: meta.environment ?? "dev", audience: "user", session, data: { schema: 2, ...data } });
+    environment: meta.environment ?? "dev", audience: "user", session, data: { schema: EVENTS.data_schema, ...data } });
 }
 
 // Resolves when the person does the thing itself: presses Enter in a one-line field, or clicks the control. off() stops listening.
