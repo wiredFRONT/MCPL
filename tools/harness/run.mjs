@@ -28,13 +28,16 @@ const short = (id) => id.split(".").slice(1, -1).join(".") || id;
 export async function runArea(dir, { mode = "run", impl } = {}) {
   const { area } = await import(pathToFileURL(join(dir, "harness.mjs")));
   const variantIds = Object.keys(area.variants), results = [];
+  await area.start?.(); // an area that needs a browser opens it once for all its cases
+  try {
   for (const id of readdirSync(join(dir, "cases")).sort()) {
     const home = join(dir, "cases", id), c = JSON.parse(readFileSync(join(home, "case.json"), "utf8"));
     const result = { area: area.id, case: id, name: c.name, counter: COUNTER, problems: [], setups: {} };
     if (!existsSync(join(home, "README.md"))) result.problems.push("the case folder has no README.md saying what it proves");
     for (const [setupId, setup] of Object.entries(setups)) {
       let ran;
-      try { ran = await area.run(c, setup, impl); } catch (error) { result.problems.push(`${setupId}: ${error.message}`); continue; }
+      try { ran = await area.run(c, setup, impl, home); } catch (error) { result.problems.push(`${setupId}: ${error.message}`); continue; }
+      if (ran.skipped) { (result.skipped ??= {})[setupId] = ran.skipped; continue; } // the adapter says this setup does not apply to it
       if (setup.check) result.problems.push(...ran.problems); else result.problems.push(...ran.problems.map((p) => `${setupId}: ${p}`));
       const row = { what: setup.what, facts: ran.facts, variants: {}, arms: {} };
       for (const v of variantIds) {
@@ -49,7 +52,7 @@ export async function runArea(dir, { mode = "run", impl } = {}) {
           else if (!existsSync(golden)) result.problems.push(`no golden for variant ${v}: run with --write and review it`);
           else if (readFileSync(golden, "utf8") !== `${text}\n`) result.problems.push(`variant ${v} no longer matches its golden (${shown(golden)})`);
         }
-        const ctx = area.context(c, setup, ran.output, v);
+        const ctx = area.context(c, setup, ran.output, v, home);
         row.arms[v] = { with_mcpl: tokens(ctx.with_mcpl), without_mcpl: tokens(ctx.without_mcpl) };
       }
       result.setups[setupId] = row;
@@ -69,6 +72,7 @@ export async function runArea(dir, { mode = "run", impl } = {}) {
     }
     results.push(result);
   }
+  } finally { await area.stop?.(); }
   // The area's summary: totals across cases, per setup and variant, and the two arms.
   const total = {};
   for (const r of results) for (const [s, row] of Object.entries(r.setups)) for (const v of variantIds) {

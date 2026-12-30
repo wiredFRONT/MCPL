@@ -1,0 +1,9 @@
+<div role="tablist" id="tabs" aria-label="Account">
+  <button role="tab" id="tab-profile" aria-selected="true">Profile</button>
+  <button role="tab" id="tab-billing" aria-selected="false">Billing</button>
+</div>
+<div role="tabpanel" id="panel-profile">Your profile.</div>
+<div role="tabpanel" id="panel-billing" hidden>Your invoices.</div>
+<script>
+document.getElementById("tab-billing").addEventListener("click", () => { document.getElementById("panel-profile").hidden = true; document.getElementById("panel-billing").hidden = false; document.getElementById("tab-billing").setAttribute("aria-selected", "true"); });
+</script>

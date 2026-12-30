@@ -1,0 +1,1 @@
+{"confirmed":{"newsletter":true},"entered":{"terms":true}}

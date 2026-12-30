@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>MCPL harness host page</title>
+<style>body{font:16px/1.5 system-ui,sans-serif;margin:24px;max-width:560px}label,fieldset{display:block;margin:12px 0}[hidden]{display:none}</style></head>
+<body>
+<!-- A case's page.html is placed in <main>. This page adds only the kit's element; everything under test is the case's own HTML. -->
+<main id="screen"></main>
+<mcpl-guide id="guide"></mcpl-guide>
+<script type="module">
+import "/extensions/kit/mcpl.js";
+// What the runner reads: every event, and which step is lit now (with a count, so returning to a step is seen as new).
+window.__events = []; window.__pointed = { step: null, n: 0 };
+document.addEventListener("mcpl-event", (e) => { window.__events.push(e.detail); if (e.detail.type.endsWith("guide.pointed")) window.__pointed = { step: e.detail.data.step, n: window.__pointed.n + 1 }; });
+window.__ready = true;
+</script>
+</body>
+</html>

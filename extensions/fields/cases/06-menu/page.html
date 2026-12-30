@@ -1,0 +1,7 @@
+<button id="more" aria-haspopup="menu" aria-expanded="false">More</button>
+<div role="menu" id="more-menu" hidden><button role="menuitem" id="item-export">Export as CSV</button><button role="menuitem" id="item-archive">Archive</button></div>
+<p id="status">Nothing exported.</p>
+<script>
+document.getElementById("more").addEventListener("click", () => { document.getElementById("more-menu").hidden = false; });
+document.getElementById("item-export").addEventListener("click", () => { document.getElementById("status").textContent = "Exported."; document.getElementById("more-menu").hidden = true; });
+</script>

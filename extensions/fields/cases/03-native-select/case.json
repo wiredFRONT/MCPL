@@ -1,0 +1,58 @@
+{
+  "name": "03 a native select: a suggested option is chosen and confirmed; the person may choose another",
+  "about": "Proves the choice term on a real select, and that a change made by the person is reported as changed with the new value.",
+  "guide": {
+    "schema": 1,
+    "id": "guide.set-region.v1",
+    "action": "set_region",
+    "title": "Set your region",
+    "steps": [
+      {
+        "id": "details",
+        "kind": "fields",
+        "form": {
+          "selector": "#address"
+        }
+      }
+    ]
+  },
+  "proposal": {
+    "country": "ca",
+    "language": "en"
+  },
+  "person": [
+    {
+      "step": "field:country",
+      "do": "next"
+    },
+    {
+      "step": "field:language",
+      "on": "#language",
+      "select": "fr",
+      "do": "next"
+    }
+  ],
+  "expect": {
+    "stoppedAt": null,
+    "report": [
+      {
+        "field": "country",
+        "status": "confirmed",
+        "value": "ca"
+      },
+      {
+        "field": "language",
+        "status": "changed",
+        "value": "fr"
+      }
+    ],
+    "dom": {
+      "#country": {
+        "value": "ca"
+      },
+      "#language": {
+        "value": "fr"
+      }
+    }
+  }
+}

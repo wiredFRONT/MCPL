@@ -1,0 +1,6 @@
+<nav><a href="/settings" id="go-settings">Settings</a></nav>
+<div id="view"><p>Home.</p></div>
+<script>
+document.getElementById("go-settings").addEventListener("click", (e) => { e.preventDefault(); history.pushState({}, "", "/settings");
+  document.getElementById("view").innerHTML = '<form id="settings"><label>Display name <input id="display_name" name="display_name"></label></form>'; });
+</script>

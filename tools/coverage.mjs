@@ -15,7 +15,8 @@ export function check(coverage = json("extensions/fields/coverage.json"), aria =
   for (const row of [...coverage.widgets, ...coverage.needs]) {
     if (!(row.state in coverage.states)) problems.push(`"${row.need}" has unknown state "${row.state}"`);
     if (row.state === "proven" && !(row.evidence && exists(row.evidence))) problems.push(`"${row.need}" says proven but names no evidence that exists`);
-    if (row.state !== "proven" && row.evidence) problems.push(`"${row.need}" names evidence but does not say proven`);
+    if (row.evidence && !["proven", "partial"].includes(row.state)) problems.push(`"${row.need}" names evidence but is neither proven nor partial`);
+    if (row.evidence && !exists(row.evidence)) problems.push(`"${row.need}" names evidence that does not exist (${row.evidence})`);
     if (!row.note) problems.push(`"${row.need}" has no note`);
   }
   const count = (rows) => Object.fromEntries(Object.keys(coverage.states).map((s) => [s, rows.filter((r) => r.state === s).length]));

@@ -7,13 +7,16 @@ export { SKIPPED_BY, TYPE_PREFIX };
 
 export function plan(fields, proposal = {}) {
   return fields.map((field) => {
-    const offered = Object.hasOwn(proposal, field.name);
+    // A suggestion that is not one of a choice's options cannot be placed. It is treated as no suggestion, never forced in.
+    const fits = !field.options || field.options.includes(String(proposal[field.name]));
+    const offered = Object.hasOwn(proposal, field.name) && fits;
     const assisted = field.fill === "assisted";
     return { field: field.name, label: field.label, term: field.term, fill: field.fill, target: field.target,
+             ...(field.group ? { group: field.group } : {}),
              mode: assisted && offered ? "confirm" : "enter",
              ...(assisted && offered ? { value: proposal[field.name] } : {}),
              // An AI that proposes a value for a person-only field made a mistake worth counting. The value is dropped here.
-             discarded: !assisted && offered };
+             discarded: !assisted && Object.hasOwn(proposal, field.name) };
   });
 }
 
@@ -34,7 +37,10 @@ export function report(steps, results) {
 }
 
 // Put a value in a control so that frameworks which track input state see it as typed.
-export function setValue(el, value) {
+// `group` is a radio group's name: the value is set by pressing the button that carries it, and read from the pressed one.
+const radios = (el, group) => [...(el.ownerDocument ?? el.getRootNode()).querySelectorAll(`input[type="radio"][name="${CSS.escape(group)}"]`)];
+export function setValue(el, value, group) {
+  if (group) { const match = radios(el, group).find((r) => r.value === String(value)); if (match && !match.checked) match.click(); return; }
   if (el.type === "checkbox") { if (el.checked !== Boolean(value)) el.click(); return; }
   const proto = el.tagName === "TEXTAREA" ? HTMLTextAreaElement.prototype : el.tagName === "SELECT" ? HTMLSelectElement.prototype : HTMLInputElement.prototype;
   Object.getOwnPropertyDescriptor(proto, "value").set.call(el, value);
@@ -42,7 +48,9 @@ export function setValue(el, value) {
   el.dispatchEvent(new Event("change", { bubbles: true }));
 }
 
-const read = (el) => (el.type === "checkbox" ? el.checked : el.value);
+// A control gives its value back as text ("7"); a suggestion may be a number (7). They are the same answer. A tick stays a boolean.
+const same = (got, offered) => (typeof got === "boolean" ? got === Boolean(offered) : String(got) === String(offered));
+const read = (el, group) => (group ? radios(el, group).find((r) => r.checked)?.value ?? "" : el.type === "checkbox" ? el.checked : el.value);
 
 // One CloudEvent per step (../../runtime/event.schema.json). Scalars that a router filters on are attributes; the rest is data.
 // meta: { action, environment, source } from the application. A fresh session id is made for each run. Events never carry a value.
@@ -71,16 +79,17 @@ export function acted(el, kind) {
 export async function fillStep(step, el, { pointer, ask, emit, results, info = {}, parts }) {
   const extra = parts ? { parts } : {};
   if (step.discarded) emit({ event: "field.discarded", field: step.field, term: step.term, ...extra });
-  if (step.mode === "confirm") setValue(el, step.value);
+  if (step.mode === "confirm") setValue(el, step.value, step.group);
   pointer.point(el, step.label, { lock: step.fill === "person-only" });
-  el.focus({ preventScroll: true });
+  const group = step.group ? radios(el, step.group) : [];
+  (group.find((r) => r.checked) ?? group[0] ?? el).focus({ preventScroll: true });
   emit({ event: "field.pointed", field: step.field, term: step.term, ...extra });
   const enter = acted(el, "enter");
   const answer = await Promise.race([ask(step, info), enter.done]);
   enter.off();
   if (answer === "back" || answer === "stop") return answer;
-  const value = read(el);
-  const status = answer === "skip" ? "skipped" : step.fill === "person-only" ? "entered" : step.mode === "confirm" && value === step.value ? "confirmed" : step.mode === "confirm" ? "changed" : "entered";
+  const value = read(el, step.group);
+  const status = answer === "skip" ? "skipped" : step.fill === "person-only" ? "entered" : step.mode === "confirm" && same(value, step.value) ? "confirmed" : step.mode === "confirm" ? "changed" : "entered";
   results[step.field] = step.fill === "assisted" ? { status, value } : { status };
   emit({ event: "field.filled", field: step.field, term: step.term, status, ...extra });
   return answer;

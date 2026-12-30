@@ -1,0 +1,7 @@
+{
+  "name": "mcpl-harness",
+  "private": true,
+  "type": "module",
+  "description": "Runs every case folder of an area under every setup and variant. The browser is used only by areas whose cases need a real page.",
+  "devDependencies": { "playwright": "1.63.0" }
+}

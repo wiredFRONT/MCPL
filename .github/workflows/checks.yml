@@ -54,9 +54,12 @@ jobs:
           node --test tools/tokens/tokens.test.mjs
       - name: "Draft kit: element module loads outside a browser, guide check, event sink, settings"
         run: node --test extensions/kit/kit.test.js
-      - name: "Harness: every case folder, under every setup and variant, against its goldens"
+      - name: "Harness: every case folder, under every setup and variant, against its goldens (kit with stand-ins, fields in a real browser)"
         run: |
+          npm ci --prefix tools/harness
+          (cd tools/harness && npx playwright install --with-deps chromium)
           node tools/harness/run.mjs extensions/kit --check
+          node tools/harness/run.mjs extensions/fields --check
           node --test tools/harness/harness.test.mjs
       - name: "Coverage: every WAI-ARIA widget role is accounted for; nothing is called proven without evidence"
         run: |

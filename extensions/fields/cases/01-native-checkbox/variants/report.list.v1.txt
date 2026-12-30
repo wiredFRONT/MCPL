@@ -1,0 +1,1 @@
+[{"field":"newsletter","status":"confirmed","value":true},{"field":"terms","status":"entered","value":true}]

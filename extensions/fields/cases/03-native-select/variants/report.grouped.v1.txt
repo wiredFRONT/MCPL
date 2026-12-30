@@ -1,0 +1,1 @@
+{"confirmed":{"country":"ca"},"changed":{"language":"fr"}}

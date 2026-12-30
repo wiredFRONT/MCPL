@@ -1,0 +1,55 @@
+{
+  "name": "06 a menu: the person presses the button that opens it, then the item inside it",
+  "about": "The item is not on the page until the menu is open. Two press steps, in order.",
+  "guide": {
+    "schema": 1,
+    "id": "guide.export-data.v1",
+    "action": "export_data",
+    "title": "Export your data",
+    "steps": [
+      {
+        "id": "open-menu",
+        "kind": "press",
+        "target": {
+          "selector": "#more"
+        },
+        "title": "Press More"
+      },
+      {
+        "id": "export",
+        "kind": "press",
+        "target": {
+          "selector": "#item-export"
+        },
+        "title": "Press Export as CSV"
+      }
+    ]
+  },
+  "person": [
+    {
+      "step": "open-menu",
+      "on": "#more",
+      "do": "press"
+    },
+    {
+      "step": "export",
+      "on": "#item-export",
+      "do": "press"
+    }
+  ],
+  "expect": {
+    "stoppedAt": null,
+    "report": [],
+    "dom": {
+      "#status": {
+        "text": "Exported."
+      }
+    },
+    "events": [
+      "guide.pointed open-menu",
+      "guide.acted open-menu pressed",
+      "guide.pointed export",
+      "guide.acted export pressed"
+    ]
+  }
+}

@@ -53,3 +53,27 @@ test("a card escapes what it is given and marks a failure with its count", () =>
   const svg = card({ title: "a <b> & c", subtitle: "s", passed: false, problems: 2, headline: "h", series: ["x"], unit: "u", groups: [{ label: "g", bars: [{ value: 3 }] }], footer: "f" });
   assert.ok(svg.includes("A &lt;b&gt; &amp; c") && svg.includes("FAIL (2)") && !svg.includes("<b>"));
 });
+
+// --- an area whose cases run in a real page ---
+const FIELDS = new URL("../../extensions/fields", import.meta.url).pathname;
+
+test("the fields area passes in a real browser, and says the large setup does not apply to it", async () => {
+  const { results, summary } = await runArea(FIELDS, { mode: "check" });
+  assert.ok(summary.cases >= 8);
+  assert.equal(summary.passed, summary.cases);
+  for (const r of results) { assert.ok(r.setups.small); assert.match(r.skipped.large, /run as written/); }
+});
+
+test("a real-page case fails when the page ends in the wrong state, even if the report is right", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "mcpl-fields-"));
+  try {
+    cpSync(new URL("../../extensions", import.meta.url).pathname, join(dir, "extensions"), { recursive: true });
+    cpSync(new URL("../../tools", import.meta.url).pathname, join(dir, "tools"), { recursive: true });
+    const path = join(dir, "extensions/fields/cases/02-radio-group/case.json"), c = JSON.parse(readFileSync(path, "utf8"));
+    c.expect.dom["#plan-starter"].checked = true; // claim the wrong button ends up chosen
+    writeFileSync(path, JSON.stringify(c));
+    const { results } = await runArea(join(dir, "extensions/fields"), { mode: "check" });
+    assert.ok(results[1].problems.some((p) => p.includes('"#plan-starter" checked')));
+    assert.equal(results[0].passed, true);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});

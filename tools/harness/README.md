@@ -31,6 +31,15 @@ Rules, each enforced by the runner or by git:
 6. A variant must give back what went in. The runner rebuilds the input from each variant's text and fails on a difference.
 7. The runner knows folders, setups, variants, goldens, tokens and cards. It knows nothing about any area. An area's knowledge lives in its `harness.mjs`.
 
+## Areas whose cases need a real page
+
+An adapter may export `start()` and `stop()`; the runner calls them once around all the area's cases. `browser.mjs` gives such an adapter a static server over the repository and one headless Chromium with motion turned off. `host.html` is the page a case's `page.html` is placed in. An adapter may answer `{ skipped: "why" }` for a setup that does not apply to it; the reason is written to the case's result. `extensions/fields` is the first such area.
+
+```
+cd tools/harness && npm ci && npx playwright install chromium     once
+node tools/harness/run.mjs extensions/fields --check
+```
+
 ## What gets compared, on every case
 
 | Comparison | Where it is defined | State |
@@ -65,7 +74,8 @@ export const area = {
 
 ## Not established
 
-- Only one area (`extensions/kit`) follows the layout. `examples/firewall/runtime-cases/` and the tests in `views`, `fields` and `measure` are still flat files.
+- Two areas follow the layout: `extensions/kit` (stand-in controls, fast) and `extensions/fields` (a real page). `examples/firewall/runtime-cases/` and the tests in `views` and `measure` are still flat files.
+- Real-page cases run in Chromium only.
 - The cards are drawn for a light background only, and their text is English.
 - The "without MCPL" arm is a size of input, not a run. A model may need far more than the bare form, or may fail the task; neither is measured.
 - The large setup repeats a form. A real large application differs in other ways (many actions, many screens) that this does not model.

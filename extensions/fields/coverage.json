@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "about": "MCPL. What a guide can and cannot lead a person through today. `widgets` has one row for every widget role in WAI-ARIA 1.2 (upstream/aria-widget-roles.json), so no kind of control is left out by forgetting it. `needs` is MCPL's own list of things real applications require beyond single controls. tools/coverage.mjs fails if a role is missing or listed twice, or if a row says proven without naming evidence that exists.",
+  "about": "MCPL. What a guide can and cannot lead a person through today. `widgets` has one row for every widget role in WAI-ARIA 1.2 (upstream/aria-widget-roles.json), so no kind of control is left out by forgetting it. `needs` is MCPL's own list of things real applications require beyond single controls. tools/coverage.mjs fails if a role is missing or listed twice, or if a row says proven without naming evidence that exists. A partial row may name evidence for the part that works.",
   "states": {
     "proven": "a committed case or test shows it working",
     "built-unproven": "code handles it; nothing committed proves it",
@@ -32,15 +32,17 @@
     },
     {
       "need": "searchbox",
-      "state": "built-unproven",
+      "state": "proven",
       "how": "fields",
-      "note": "input type=search is read as text. No case."
+      "note": "input type=search is read as text; Enter moves on.",
+      "evidence": "extensions/fields/cases/04-range-number-search"
     },
     {
       "need": "checkbox",
-      "state": "built-unproven",
+      "state": "partial",
       "how": "fields",
-      "note": "A native checkbox is read as a toggle and set by a click. No case. An element with role=checkbox that is not an input is not seen at all."
+      "note": "A native checkbox is set by a click and reported; proven in a real page. An element with role=checkbox that is not an input is not seen at all.",
+      "evidence": "extensions/fields/cases/01-native-checkbox"
     },
     {
       "need": "switch",
@@ -50,69 +52,80 @@
     },
     {
       "need": "radio",
-      "state": "broken",
+      "state": "partial",
       "how": "fields",
-      "note": "A native radio group is read once, by its first button, and a suggestion is written into that button's value instead of selecting the matching button. This changes the form's data wrongly."
+      "note": "A native radio group is one field: the suggestion selects the matching button and no button's value changes; proven in a real page. Buttons with role=radio that are not inputs are not seen.",
+      "evidence": "extensions/fields/cases/02-radio-group"
     },
     {
       "need": "radiogroup",
-      "state": "broken",
+      "state": "partial",
       "how": "fields",
-      "note": "See radio."
+      "note": "See radio. The group is lit as a whole when its fieldset or radiogroup has an id.",
+      "evidence": "extensions/fields/cases/02-radio-group"
     },
     {
       "need": "combobox",
       "state": "partial",
       "how": "fields",
-      "note": "A native select is read as a choice and set. No case. A custom combobox (a button that opens a list) is not seen."
+      "note": "A native select is set and reported; proven in a real page. A custom combobox (a button that opens a list) is not seen.",
+      "evidence": "extensions/fields/cases/03-native-select"
     },
     {
       "need": "listbox",
       "state": "partial",
       "how": "fields",
-      "note": "As combobox: native select only."
+      "note": "As combobox: native select only.",
+      "evidence": "extensions/fields/cases/03-native-select"
     },
     {
       "need": "option",
       "state": "partial",
       "how": "fields",
-      "note": "As combobox: an option of a native select only."
+      "note": "As combobox: an option of a native select only. A suggestion that is not one of the options is not placed.",
+      "evidence": "extensions/fields/cases/03-native-select"
     },
     {
       "need": "slider",
-      "state": "built-unproven",
+      "state": "partial",
       "how": "fields",
-      "note": "input type=range is read as a number. No case. A custom slider is not seen."
+      "note": "input type=range is set and reported; proven in a real page. A custom slider is not seen.",
+      "evidence": "extensions/fields/cases/04-range-number-search"
     },
     {
       "need": "spinbutton",
-      "state": "built-unproven",
+      "state": "proven",
       "how": "fields",
-      "note": "input type=number is read as a number. No case."
+      "note": "input type=number is set and reported. A numeric suggestion that is kept is reported as confirmed.",
+      "evidence": "extensions/fields/cases/04-range-number-search"
     },
     {
       "need": "tab",
-      "state": "built-unproven",
+      "state": "proven",
       "how": "press",
-      "note": "A show or press step can target a tab. Used in the demo page; no case."
+      "note": "A press step ends when the person presses the tab.",
+      "evidence": "extensions/fields/cases/05-tabs"
     },
     {
       "need": "tablist",
-      "state": "built-unproven",
+      "state": "proven",
       "how": "show",
-      "note": "A show step can light the whole list. No case."
+      "note": "A show step lights the whole list.",
+      "evidence": "extensions/fields/cases/05-tabs"
     },
     {
       "need": "tabpanel",
-      "state": "built-unproven",
+      "state": "proven",
       "how": "show",
-      "note": "A show step can light a panel. No case."
+      "note": "A show step lights a panel that an earlier press made visible.",
+      "evidence": "extensions/fields/cases/05-tabs"
     },
     {
       "need": "menu",
-      "state": "built-unproven",
+      "state": "proven",
       "how": "press",
-      "note": "Two press steps: the control that opens the menu, then the item. The item is looked up only when its step is reached. No case."
+      "note": "Two press steps: the control that opens the menu, then the item. The item is looked up only when its step is reached.",
+      "evidence": "extensions/fields/cases/06-menu"
     },
     {
       "need": "menubar",
@@ -122,9 +135,10 @@
     },
     {
       "need": "menuitem",
-      "state": "built-unproven",
+      "state": "proven",
       "how": "press",
-      "note": "As menu."
+      "note": "As menu.",
+      "evidence": "extensions/fields/cases/06-menu"
     },
     {
       "need": "menuitemcheckbox",
@@ -202,9 +216,10 @@
     },
     {
       "need": "continue after a route change with no page load",
-      "state": "built-unproven",
+      "state": "proven",
       "how": "press",
-      "note": "Later steps look their controls up when reached, so a single-page route change should work. No case and not run in a framework."
+      "note": "A link that changes the address with the History API and swaps the view: the next step finds its form in the new view. Proven in a plain page, not inside a framework's router.",
+      "evidence": "extensions/fields/cases/07-route-change"
     },
     {
       "need": "sign in or approve on another site and come back",
@@ -214,9 +229,10 @@
     },
     {
       "need": "pick a file",
-      "state": "partial",
+      "state": "proven",
       "how": "fields",
-      "note": "A file input is the person's only: it is lit and nothing is suggested. What was picked is not reported beyond that it was entered. No case."
+      "note": "A file input is the person's only. A suggested file name is dropped; the report says entered and carries no name.",
+      "evidence": "extensions/fields/cases/08-file-input"
     },
     {
       "need": "the application shows a validation error",
