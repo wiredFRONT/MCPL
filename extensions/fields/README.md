@@ -52,6 +52,12 @@ node --test extensions/fields/fields.test.js
 python3 extensions/views/check_views.py --folder extensions/fields
 ```
 
+## What a guide can and cannot lead a person through
+
+`coverage.json` answers this row by row, and `tools/coverage.mjs --check` keeps it honest. `widgets` has one row for each of the 29 widget roles in WAI-ARIA 1.2 (UPSTREAM, `upstream/aria-widget-roles.json`), so no kind of control is left out by forgetting it. `needs` is MCPL's own list of what applications require beyond single controls. A row may say `proven` only if it names a committed case that exists.
+
+On 2026-12-30: of 49 rows, 5 are proven, 11 are built with nothing committed to prove them, 12 are partial, 2 are broken (a radio group is set wrongly), 18 are not supported and 1 needs nothing.
+
 ## Open
 
 - The guide loop and the card's placement have tests that run without a browser. The pointers themselves are exercised in a browser by scripted runs outside continuous integration.

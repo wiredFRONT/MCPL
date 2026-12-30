@@ -1,0 +1,315 @@
+{
+  "schema": 1,
+  "about": "MCPL. What a guide can and cannot lead a person through today. `widgets` has one row for every widget role in WAI-ARIA 1.2 (upstream/aria-widget-roles.json), so no kind of control is left out by forgetting it. `needs` is MCPL's own list of things real applications require beyond single controls. tools/coverage.mjs fails if a role is missing or listed twice, or if a row says proven without naming evidence that exists.",
+  "states": {
+    "proven": "a committed case or test shows it working",
+    "built-unproven": "code handles it; nothing committed proves it",
+    "partial": "some of it works; the note says what does not",
+    "broken": "it does the wrong thing",
+    "none": "not supported",
+    "not-needed": "nothing to support"
+  },
+  "widgets": [
+    {
+      "need": "button",
+      "state": "proven",
+      "how": "press",
+      "note": "A press step ends when the person presses the control itself.",
+      "evidence": "extensions/kit/cases/01-a-full-run"
+    },
+    {
+      "need": "textbox",
+      "state": "proven",
+      "how": "fields",
+      "note": "A native input or textarea inside a form. Suggested, confirmed, changed or typed by the person.",
+      "evidence": "extensions/kit/cases/01-a-full-run"
+    },
+    {
+      "need": "link",
+      "state": "partial",
+      "how": "press",
+      "note": "Works while the page stays. A link that loads a new page ends the guide: nothing carries it across a page load."
+    },
+    {
+      "need": "searchbox",
+      "state": "built-unproven",
+      "how": "fields",
+      "note": "input type=search is read as text. No case."
+    },
+    {
+      "need": "checkbox",
+      "state": "built-unproven",
+      "how": "fields",
+      "note": "A native checkbox is read as a toggle and set by a click. No case. An element with role=checkbox that is not an input is not seen at all."
+    },
+    {
+      "need": "switch",
+      "state": "none",
+      "how": null,
+      "note": "Only a native checkbox is seen. An element with role=switch, which is how most component libraries build one, is not."
+    },
+    {
+      "need": "radio",
+      "state": "broken",
+      "how": "fields",
+      "note": "A native radio group is read once, by its first button, and a suggestion is written into that button's value instead of selecting the matching button. This changes the form's data wrongly."
+    },
+    {
+      "need": "radiogroup",
+      "state": "broken",
+      "how": "fields",
+      "note": "See radio."
+    },
+    {
+      "need": "combobox",
+      "state": "partial",
+      "how": "fields",
+      "note": "A native select is read as a choice and set. No case. A custom combobox (a button that opens a list) is not seen."
+    },
+    {
+      "need": "listbox",
+      "state": "partial",
+      "how": "fields",
+      "note": "As combobox: native select only."
+    },
+    {
+      "need": "option",
+      "state": "partial",
+      "how": "fields",
+      "note": "As combobox: an option of a native select only."
+    },
+    {
+      "need": "slider",
+      "state": "built-unproven",
+      "how": "fields",
+      "note": "input type=range is read as a number. No case. A custom slider is not seen."
+    },
+    {
+      "need": "spinbutton",
+      "state": "built-unproven",
+      "how": "fields",
+      "note": "input type=number is read as a number. No case."
+    },
+    {
+      "need": "tab",
+      "state": "built-unproven",
+      "how": "press",
+      "note": "A show or press step can target a tab. Used in the demo page; no case."
+    },
+    {
+      "need": "tablist",
+      "state": "built-unproven",
+      "how": "show",
+      "note": "A show step can light the whole list. No case."
+    },
+    {
+      "need": "tabpanel",
+      "state": "built-unproven",
+      "how": "show",
+      "note": "A show step can light a panel. No case."
+    },
+    {
+      "need": "menu",
+      "state": "built-unproven",
+      "how": "press",
+      "note": "Two press steps: the control that opens the menu, then the item. The item is looked up only when its step is reached. No case."
+    },
+    {
+      "need": "menubar",
+      "state": "built-unproven",
+      "how": "press",
+      "note": "As menu."
+    },
+    {
+      "need": "menuitem",
+      "state": "built-unproven",
+      "how": "press",
+      "note": "As menu."
+    },
+    {
+      "need": "menuitemcheckbox",
+      "state": "none",
+      "how": null,
+      "note": "Could be pressed, but its checked state is not read or reported."
+    },
+    {
+      "need": "menuitemradio",
+      "state": "none",
+      "how": null,
+      "note": "Could be pressed, but which item is chosen is not read or reported."
+    },
+    {
+      "need": "grid",
+      "state": "partial",
+      "how": "show",
+      "note": "A cell can be lit or pressed by selector. Editing a cell's value is not supported."
+    },
+    {
+      "need": "gridcell",
+      "state": "partial",
+      "how": "show",
+      "note": "See grid."
+    },
+    {
+      "need": "tree",
+      "state": "partial",
+      "how": "press",
+      "note": "An item can be pressed by selector. Expanding to reach a hidden item is the guide author's job, step by step."
+    },
+    {
+      "need": "treeitem",
+      "state": "partial",
+      "how": "press",
+      "note": "See tree."
+    },
+    {
+      "need": "treegrid",
+      "state": "partial",
+      "how": "show",
+      "note": "See grid and tree."
+    },
+    {
+      "need": "progressbar",
+      "state": "none",
+      "how": null,
+      "note": "Nothing waits. A guide cannot hold on a step until an upload or a save finishes."
+    },
+    {
+      "need": "separator",
+      "state": "none",
+      "how": null,
+      "note": "A focusable separator is a splitter the person drags. Dragging is not supported."
+    },
+    {
+      "need": "scrollbar",
+      "state": "not-needed",
+      "how": null,
+      "note": "The pointer scrolls its target into view. No step needs to operate a scrollbar."
+    }
+  ],
+  "needs": [
+    {
+      "need": "wait for something to finish or appear",
+      "state": "none",
+      "how": null,
+      "note": "The first thing a real application needs: a step that holds until a control exists, a request finishes or a message shows."
+    },
+    {
+      "need": "continue on another page",
+      "state": "none",
+      "how": null,
+      "note": "A full page load ends the guide. Nothing stores where it was."
+    },
+    {
+      "need": "continue after a route change with no page load",
+      "state": "built-unproven",
+      "how": "press",
+      "note": "Later steps look their controls up when reached, so a single-page route change should work. No case and not run in a framework."
+    },
+    {
+      "need": "sign in or approve on another site and come back",
+      "state": "none",
+      "how": null,
+      "note": "The guide cannot leave and return."
+    },
+    {
+      "need": "pick a file",
+      "state": "partial",
+      "how": "fields",
+      "note": "A file input is the person's only: it is lit and nothing is suggested. What was picked is not reported beyond that it was entered. No case."
+    },
+    {
+      "need": "the application shows a validation error",
+      "state": "none",
+      "how": null,
+      "note": "The guide does not read the application's error state. It moves on when the person presses Next."
+    },
+    {
+      "need": "different steps for different states or roles",
+      "state": "none",
+      "how": null,
+      "note": "A guide is one straight line. No branch, no condition."
+    },
+    {
+      "need": "repeat steps for each of several items",
+      "state": "none",
+      "how": null,
+      "note": "No loop."
+    },
+    {
+      "need": "confirm before something that cannot be undone",
+      "state": "partial",
+      "how": null,
+      "note": "The decision path returns confirm on the server. Inside a guide there is no confirm step."
+    },
+    {
+      "need": "undo what the guide just did",
+      "state": "none",
+      "how": null,
+      "note": "The action entry declares undo. A guide has no step for it."
+    },
+    {
+      "need": "drag and drop",
+      "state": "none",
+      "how": null,
+      "note": "Not supported."
+    },
+    {
+      "need": "a control that appears only on hover",
+      "state": "none",
+      "how": null,
+      "note": "Not supported. Also unreachable by keyboard and touch in most applications."
+    },
+    {
+      "need": "keyboard shortcut",
+      "state": "none",
+      "how": null,
+      "note": "A step cannot ask for or detect a key combination."
+    },
+    {
+      "need": "a control inside an iframe or a shadow root",
+      "state": "none",
+      "how": null,
+      "note": "Controls are found with querySelector on the page, which reaches neither."
+    },
+    {
+      "need": "a control built by a component library, not a native input",
+      "state": "none",
+      "how": null,
+      "note": "The scanner reads input, select and textarea only. Buttons with role=combobox, role=switch or role=checkbox are not seen. If the applications MCPL is added to are built with such libraries, this is the largest gap for real use. Which libraries those applications use was not checked."
+    },
+    {
+      "need": "explain a result to the person",
+      "state": "proven",
+      "how": "show",
+      "note": "A show step lights anything and says what it is.",
+      "evidence": "extensions/kit/cases/01-a-full-run"
+    },
+    {
+      "need": "stop part-way and tell the AI exactly what was and was not done",
+      "state": "proven",
+      "how": "fields",
+      "note": "Three kinds of skipped and the step the guide stopped at.",
+      "evidence": "extensions/kit/cases/03-three-kinds-of-skipped"
+    },
+    {
+      "need": "keep a secret out of the AI's hands",
+      "state": "proven",
+      "how": "fields",
+      "note": "A suggestion for a person-only field is dropped; the report carries no value for it.",
+      "evidence": "extensions/kit/cases/02-an-ai-proposes-a-value"
+    },
+    {
+      "need": "words in the person's language",
+      "state": "partial",
+      "how": null,
+      "note": "The kit's own sentences can be replaced. A guide file is one language."
+    },
+    {
+      "need": "use with a screen reader",
+      "state": "none",
+      "how": null,
+      "note": "The card is a live region and the buttons are real buttons. Not tried with any screen reader."
+    }
+  ]
+}

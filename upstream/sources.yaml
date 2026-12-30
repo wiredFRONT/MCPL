@@ -4,7 +4,7 @@
 # module: path of the optional git submodule that tracks the source repository, if any.
 # A missing submodule must never break anything; the pin below is the source of truth.
 schema: 1
-updated: 2026-12-29
+updated: 2026-12-30
 sources:
   - id: mcp-tools
     need: Describe an application's inputs and actions
@@ -164,6 +164,15 @@ sources:
     alignment: align
     status: research
     read: 2026-12-28
+  - id: aria-widget-roles
+    need: A complete list of the kinds of control a person operates, so coverage is checked against a standard and not a memory
+    spec: W3C WAI-ARIA 1.2, section 5.3.2 Widget Roles (20 standalone, 9 composite)
+    pin: "WAI-ARIA 1.2 Recommendation, 2023-06-06"
+    url: https://www.w3.org/TR/2023/REC-wai-aria-1.2-20230606/
+    alignment: align
+    status: research
+    read: 2026-12-30
+    mapping: upstream/aria-widget-roles.json
   - id: html-forms
     need: Know what a control is and who may fill it
     spec: HTML Living Standard, input type states and autofill field names

@@ -1,0 +1,10 @@
+{
+  "label": "UPSTREAM",
+  "spec": "W3C WAI-ARIA 1.2, section 5.3.2 Widget Roles",
+  "status": "W3C Recommendation, 06 June 2023",
+  "url": "https://www.w3.org/TR/2023/REC-wai-aria-1.2-20230606/",
+  "read": "2026-12-30",
+  "how_read": "research: through a summarizing fetch of the Recommendation, not the raw text. Re-read first-hand before this list is treated as verified.",
+  "standalone": ["button", "checkbox", "gridcell", "link", "menuitem", "menuitemcheckbox", "menuitemradio", "option", "progressbar", "radio", "scrollbar", "searchbox", "separator", "slider", "spinbutton", "switch", "tab", "tabpanel", "textbox", "treeitem"],
+  "composite": ["combobox", "grid", "listbox", "menu", "menubar", "radiogroup", "tablist", "tree", "treegrid"]
+}

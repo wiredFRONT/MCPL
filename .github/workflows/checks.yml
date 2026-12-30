@@ -58,6 +58,10 @@ jobs:
         run: |
           node tools/harness/run.mjs extensions/kit --check
           node --test tools/harness/harness.test.mjs
+      - name: "Coverage: every WAI-ARIA widget role is accounted for; nothing is called proven without evidence"
+        run: |
+          node tools/coverage.mjs --check
+          node --test tools/coverage.test.mjs
       - name: "Harness: keep the generated cards"
         if: always()
         uses: actions/upload-artifact@v4
