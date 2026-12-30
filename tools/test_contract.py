@@ -1,4 +1,4 @@
-"""The contract check must catch drift, or it protects nothing. Run: python3 -m pytest tools/test_contract.py"""
+"""The contract check must catch drift, or it protects nothing. Run: python3 -m unittest tools.test_contract"""
 import importlib.util
 import json
 import pathlib
