@@ -52,10 +52,20 @@ jobs:
           npm ci --prefix tools/tokens
           node tools/tokens/count.mjs --check
           node --test tools/tokens/tokens.test.mjs
-      - name: "Draft kit: element module loads outside a browser, guide check, event sink, conformance cases"
+      - name: "Draft kit: element module loads outside a browser, guide check, event sink, settings"
+        run: node --test extensions/kit/kit.test.js
+      - name: "Harness: every case folder, under every setup and variant, against its goldens"
         run: |
-          node --test extensions/kit/kit.test.js
-          node extensions/kit/conformance/run.mjs
+          node tools/harness/run.mjs extensions/kit --check
+          node --test tools/harness/harness.test.mjs
+      - name: "Harness: keep the generated cards"
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mcpl-cards
+          path: |
+            extensions/*/cases/*/out/
+            extensions/*/out/
       - name: "Draft measure: summarizer tests, example events current and valid"
         run: |
           node --test extensions/measure/summarize.test.js
@@ -64,3 +74,8 @@ jobs:
           node extensions/measure/cli.js extensions/measure/samples/events.json > /dev/null
       - name: "Fabric plugin: gate, ledger, rules record, full-access switch"
         run: node --test .ai/fabric/test/*.mjs
+      - name: "Python tests under the second runner too (pytest), so both are supported"
+        run: |
+          python3 -m pip install --quiet pytest
+          python3 -m pytest -q
+

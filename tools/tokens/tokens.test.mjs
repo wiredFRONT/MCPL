@@ -4,19 +4,10 @@ import { readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import { REPORT_FORMS, surfaces, tokens } from "./count.mjs";
 
-const dir = new URL("../../extensions/kit/conformance/cases/", import.meta.url);
-const reports = readdirSync(dir).filter((f) => f.endsWith(".json")).map((f) => JSON.parse(readFileSync(new URL(f, dir), "utf8")).expect.report);
-
-// A shorter form is only worth having if nothing is lost. Rebuild the report from the grouped form and compare.
-function ungroup(text) {
-  const out = [];
-  for (const [status, body] of Object.entries(JSON.parse(text))) {
-    if (status === "skipped") for (const [by, fields] of Object.entries(body)) for (const field of fields) out.push({ field, status, skipped_by: by });
-    else if (Array.isArray(body)) for (const field of body) out.push({ field, status });
-    else for (const [field, value] of Object.entries(body)) out.push({ field, status, value });
-  }
-  return out;
-}
+import { REPORT_FORMS as PUBLISHED } from "../../extensions/fields/lib/report-forms.js";
+const dir = new URL("../../extensions/kit/cases/", import.meta.url);
+const reports = readdirSync(dir).map((f) => JSON.parse(readFileSync(new URL(`${f}/case.json`, dir), "utf8")).expect.report);
+const ungroup = PUBLISHED["report.grouped.v1"].back;
 const sorted = (lines) => [...lines].sort((a, b) => a.field.localeCompare(b.field));
 
 test("the grouped report form loses nothing but field order, and is smaller on every conformance case", () => {

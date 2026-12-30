@@ -3,23 +3,31 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import * as kit from "./mcpl.js";
-import { loadCases, runCase } from "./conformance/run.mjs";
+import { readdirSync } from "node:fs";
+import { area } from "./harness.mjs";
 
 const read = (p) => JSON.parse(readFileSync(new URL(p, import.meta.url), "utf8"));
 const lexicon = read("../fields/lexicon.json");
+const cases = readdirSync(new URL("./cases/", import.meta.url)).sort().map((id) => read(`./cases/${id}/case.json`));
+const small = { scale: 1 };
 
-test("conformance: this implementation passes every case", async () => {
-  const cases = loadCases();
+test("conformance: this implementation passes every case folder", async () => {
   assert.ok(cases.length >= 4);
-  for (const c of cases) assert.deepEqual(await runCase(kit, c, lexicon), [], c.name);
+  for (const c of cases) assert.deepEqual((await area.run(c, small, kit)).problems, [], c.name);
 });
 
-test("conformance: the runner catches a wrong report, a wrong event order and a leaked value", async () => {
-  const [c] = loadCases();
+test("conformance: the adapter catches a wrong report, a wrong event order and a leaked value", async () => {
+  const [c] = cases;
   const wrongReport = structuredClone(c); wrongReport.expect.report[2].value = "x";
   const wrongOrder = structuredClone(c); wrongOrder.expect.events.reverse();
   const leak = structuredClone(c); leak.never = ["connect_store"]; // the action name is in every event, so this must be caught
-  for (const bad of [wrongReport, wrongOrder, leak]) assert.notDeepEqual(await runCase(kit, bad, lexicon), []);
+  for (const bad of [wrongReport, wrongOrder, leak]) assert.notDeepEqual((await area.run(bad, small, kit)).problems, []);
+});
+
+test("a larger setup repeats the form: eight times the fields, and still no leaked value", async () => {
+  const out = await area.run(cases[0], { scale: 8 }, kit);
+  assert.equal(out.facts.fields, cases[0].expect.report.length * 8);
+  assert.deepEqual(out.problems, []);
 });
 
 test("checkGuide: the example guides pass; a guide with no id, a repeated step, an unknown kind or a value is refused in plain words", () => {

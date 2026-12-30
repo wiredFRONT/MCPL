@@ -42,6 +42,6 @@ There are no named profiles ("small", "large"). A profile is a named set of over
 | `.ai/fabric/` | Keeps its own copy of the type prefix, and fixed numbers for rows shown and refresh time | It is installed on its own, without `extensions/`. The check confirms its prefix extends the contract's. Its numbers are not settings |
 | `tools/tokens/count.mjs` | The list of surfaces is written in the tool | A surface needs code to produce its text. A new one that is forgotten is not caught |
 | `.github/workflows/checks.yml` | Every test command is listed by hand | A new test file that nobody adds to the list never runs |
-| The guided-entry report | Its shape is defined by code and by the conformance cases, with no schema | A report schema is a new definition; proposed, not written |
+| The guided-entry report | Its shape is defined by code, by the conformance cases and by two published forms (`fields/lib/report-forms.js`), with no schema | A report schema is a new definition; proposed, not written |
 | `extensions/runtime/decide.py` | The decision path exists in Python only, with its reason words typed in the function | The check confirms its outcomes are in the contract. Reasons are checked through the event schema by the existing tests |
 | The two demo artifacts | Library files now import from `../../contract/`, outside each page's own folder | The artifacts were not updated. They still run their earlier files. Updating them needs a step that packs a page with what it imports |

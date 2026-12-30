@@ -4,3 +4,7 @@ incram-umbrella/
 # What .ai tools record while they run on your machine
 .ai/state/
 node_modules/
+
+# harness output: generated per case and per area, never hand-edited
+**/cases/*/out/
+extensions/*/out/

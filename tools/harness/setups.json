@@ -1,0 +1,7 @@
+{
+  "about": "The setups every case is run under. `check` setups judge correctness against the case's own expectations. The others only measure: they show how a number moves when the same case is larger.",
+  "setups": {
+    "small": { "scale": 1, "check": true, "what": "the case as written" },
+    "large": { "scale": 8, "check": false, "what": "every form repeated 8 times" }
+  }
+}

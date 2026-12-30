@@ -1,0 +1,1 @@
+[{"field":"store_name","status":"skipped","skipped_by":"stopped"},{"field":"support_email","status":"skipped","skipped_by":"stopped"},{"field":"account_password","status":"skipped","skipped_by":"stopped"}]

@@ -11,29 +11,21 @@
 import { execFileSync } from "node:child_process";
 import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { encode } from "gpt-tokenizer/encoding/o200k_base";
+import { REPORT_FORMS as FORMS } from "../../extensions/fields/lib/report-forms.js";
+import { tokens } from "./counter.mjs";
+export { tokens };
 
 const ROOT = new URL("../../", import.meta.url);
 const read = (p) => readFileSync(new URL(p, ROOT), "utf8");
 const json = (p) => JSON.parse(read(p));
-export const tokens = (text) => encode(text).length;
 const min = (v) => JSON.stringify(v);
 
-// --- alternative forms of the guided-entry report, to compare. "current" is what collect.js returns today. ---
+// The report's forms live with the code that owns the report. Two more are compared here only, to show what indentation
+// and a line format cost; neither is a published form.
 export const REPORT_FORMS = {
-  current: (lines) => min(lines),
+  current: FORMS["report.list.v1"].write,
   pretty: (lines) => JSON.stringify(lines, null, 2),
-  // One key per outcome; a field name is written once and no word is repeated per field.
-  grouped: (lines) => {
-    const out = {};
-    for (const l of lines) {
-      if (l.status === "skipped") ((out.skipped ??= {})[l.skipped_by] ??= []).push(l.field);
-      else if ("value" in l) (out[l.status] ??= {})[l.field] = l.value;
-      else (out[l.status] ??= []).push(l.field);
-    }
-    return min(out);
-  },
-  // One line per field, no JSON punctuation.
+  grouped: FORMS["report.grouped.v1"].write,
   lines: (lines) => lines.map((l) => [l.field, l.status === "skipped" ? `skipped:${l.skipped_by}` : l.status, "value" in l ? JSON.stringify(l.value) : ""].join(" ").trim()).join("\n"),
 };
 
@@ -45,9 +37,9 @@ export function surfaces() {
   add("tool.create_access_rule.description", "That tool's description alone", action.tool.description);
   const decisions = JSON.parse(execFileSync("python3", [fileURLToPath(new URL("./surfaces.py", import.meta.url))], { cwd: fileURLToPath(ROOT), encoding: "utf8" }));
   for (const [name, d] of Object.entries(decisions)) add(`decision.${name}`, "What the model reads back after proposing: the outcome and the message", min(d));
-  const dir = "extensions/kit/conformance/cases/";
-  for (const f of readdirSync(new URL(dir, ROOT)).filter((x) => x.endsWith(".json")).sort()) {
-    const c = json(dir + f);
+  const dir = "extensions/kit/cases/";
+  for (const f of readdirSync(new URL(dir, ROOT)).sort()) {
+    const c = json(`${dir}${f}/case.json`);
     add(`report.${f.slice(0, 2)}`, `Guided-entry report: ${c.name.slice(3)}`, REPORT_FORMS.current(c.expect.report));
   }
   for (const p of ["extensions/fields/samples/connect-store.guide.json", "extensions/kit/example.guide.json"]) {
@@ -78,8 +70,8 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   for (const name of Object.keys(ceilings)) if (!rows.some((r) => r.name === name)) { console.log(`     -        -      -  ${name}   <-- ceiling for a surface that no longer exists`); failed += 1; }
   if (mode === "--forms") {
     console.log("\nReport forms, same content, tokens:");
-    const dir = "extensions/kit/conformance/cases/";
-    const sets = readdirSync(new URL(dir, ROOT)).filter((x) => x.endsWith(".json")).sort().map((f) => [f.slice(0, 2), json(dir + f).expect.report]);
+    const dir = "extensions/kit/cases/";
+    const sets = readdirSync(new URL(dir, ROOT)).sort().map((f) => [f.slice(0, 2), json(`${dir}${f}/case.json`).expect.report]);
     sets.push(["7-field demo", [["store_name", "confirmed", "Harbor Lane Candles"], ["support_email", "confirmed", "help@harborlane.example"], ["plan", "changed", "growth"], ["weekly_summary", "confirmed", true], ["api_key", "entered"], ["account_password", "entered"], ["code", "skipped", null, "person"]].map(([field, status, value, by]) => ({ field, status, ...(by ? { skipped_by: by } : value !== undefined ? { value } : {}) }))]);
     console.log(`${"case".padEnd(14)}${Object.keys(REPORT_FORMS).map((k) => k.padStart(9)).join("")}`);
     for (const [name, lines] of sets) console.log(`${name.padEnd(14)}${Object.values(REPORT_FORMS).map((f) => String(tokens(f(lines))).padStart(9)).join("")}`);

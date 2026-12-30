@@ -1,0 +1,1 @@
+{"skipped":{"person":["store_name"],"not-found":["vat_number"],"stopped":["support_email","account_password"]}}

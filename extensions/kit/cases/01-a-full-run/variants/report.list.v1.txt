@@ -1,0 +1,1 @@
+[{"field":"store_name","status":"confirmed","value":"Harbor Lane"},{"field":"support_email","status":"changed","value":"me@harborlane.example"},{"field":"account_password","status":"entered"}]

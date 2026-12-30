@@ -36,10 +36,10 @@ Attributes: `src`, `events`, `source`, `environment` (`dev` by default), `lexico
 
 ## Conformance
 
-`conformance/cases/*.json` say what guided entry must do, as data: a guide, the controls on a screen, what an AI proposed, what the person does, and the exact report, stop point and event sequence that must result, plus strings that must never appear in an event. `conformance/run.mjs` runs them against this implementation. A second implementation (a native Svelte one, a Rust one compiled to WebAssembly) is correct when it passes the same files. The cases are the definition; the JavaScript is one implementation of it.
+`cases/<case-id>/case.json` say what guided entry must do, as data: a guide, the controls on a screen, what an AI proposed, what the person does, and the exact report, stop point and event sequence that must result, plus strings that must never appear in an event. Each case is a folder in the golden layout (`../../tools/harness/README.md`). `harness.mjs` is this area's adapter. A second implementation is correct when it passes the same folders. The cases are the definition; the JavaScript is one implementation of it.
 
 ```
-node extensions/kit/conformance/run.mjs
+node tools/harness/run.mjs extensions/kit --check
 node --test extensions/kit/kit.test.js
 ```
 
