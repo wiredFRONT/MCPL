@@ -1,0 +1,149 @@
+{
+  "name": "02 an AI proposes a value for a secret field: it is dropped, counted, and never placed or reported",
+  "about": "field.discarded is recorded before the field is shown. The proposed secret appears nowhere.",
+  "guide": {
+    "schema": 1,
+    "id": "guide.connect-store.v1",
+    "action": "connect_store",
+    "title": "Connect payments to your store",
+    "steps": [
+      {
+        "id": "settings-tab",
+        "kind": "show",
+        "target": {
+          "selector": "#tab"
+        },
+        "title": "You are in Settings"
+      },
+      {
+        "id": "open-form",
+        "kind": "press",
+        "target": {
+          "selector": "#connect"
+        },
+        "title": "Press Connect payments"
+      },
+      {
+        "id": "details",
+        "kind": "fields",
+        "form": {
+          "selector": "#form"
+        }
+      },
+      {
+        "id": "save",
+        "kind": "press",
+        "target": {
+          "selector": "#save"
+        },
+        "title": "Press Save"
+      }
+    ]
+  },
+  "screen": {
+    "controls": {
+      "#tab": {
+        "tag": "button"
+      },
+      "#connect": {
+        "tag": "button"
+      },
+      "#save": {
+        "tag": "button"
+      }
+    },
+    "forms": {
+      "#form": [
+        {
+          "name": "store_name",
+          "label": "Store name"
+        },
+        {
+          "name": "support_email",
+          "label": "Support email",
+          "type": "email"
+        },
+        {
+          "name": "account_password",
+          "label": "Account password",
+          "type": "password"
+        }
+      ]
+    }
+  },
+  "proposal": {
+    "store_name": "Harbor Lane",
+    "account_password": "ai-invented-password"
+  },
+  "person": [
+    {
+      "step": "settings-tab",
+      "do": "next"
+    },
+    {
+      "step": "open-form",
+      "do": "press"
+    },
+    {
+      "step": "field:store_name",
+      "do": "next"
+    },
+    {
+      "step": "field:support_email",
+      "type": "a@b.example",
+      "do": "next"
+    },
+    {
+      "step": "field:account_password",
+      "do": "skip"
+    },
+    {
+      "step": "save",
+      "do": "press"
+    }
+  ],
+  "never": [
+    "ai-invented-password"
+  ],
+  "expect": {
+    "stoppedAt": null,
+    "report": [
+      {
+        "field": "store_name",
+        "status": "confirmed",
+        "value": "Harbor Lane"
+      },
+      {
+        "field": "support_email",
+        "status": "entered",
+        "value": "a@b.example"
+      },
+      {
+        "field": "account_password",
+        "status": "skipped",
+        "skipped_by": "person"
+      }
+    ],
+    "events": [
+      "guide.pointed settings-tab",
+      "guide.acted settings-tab next",
+      "guide.pointed open-form",
+      "guide.acted open-form pressed",
+      "guide.pointed field:store_name",
+      "field.pointed store_name",
+      "field.filled store_name confirmed",
+      "guide.acted field:store_name next",
+      "guide.pointed field:support_email",
+      "field.pointed support_email",
+      "field.filled support_email entered",
+      "guide.acted field:support_email next",
+      "guide.pointed field:account_password",
+      "field.discarded account_password",
+      "field.pointed account_password",
+      "field.filled account_password skipped",
+      "guide.acted field:account_password skip",
+      "guide.pointed save",
+      "guide.acted save pressed"
+    ]
+  }
+}

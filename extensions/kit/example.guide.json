@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "id": "guide.invite-teammate.v1",
+  "action": "invite_teammate",
+  "title": "Invite a teammate",
+  "steps": [
+    { "id": "open-form", "kind": "press", "target": { "selector": "#open" }, "title": "Press Invite someone", "say": "Press the lit button. The form opens below it." },
+    { "id": "details", "kind": "fields", "form": { "selector": "#invite" } },
+    { "id": "send", "kind": "press", "target": { "selector": "#send" }, "title": "Press Send invite", "say": "Press the lit button to finish." }
+  ]
+}

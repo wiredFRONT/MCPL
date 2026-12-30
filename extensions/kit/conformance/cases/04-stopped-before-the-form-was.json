@@ -1,0 +1,107 @@
+{
+  "name": "04 stopped before the form was opened: every field of the form is still reported, none as the person's choice",
+  "about": "An AI must not read a stop before the form as the person declining the fields.",
+  "guide": {
+    "schema": 1,
+    "id": "guide.connect-store.v1",
+    "action": "connect_store",
+    "title": "Connect payments to your store",
+    "steps": [
+      {
+        "id": "settings-tab",
+        "kind": "show",
+        "target": {
+          "selector": "#tab"
+        },
+        "title": "You are in Settings"
+      },
+      {
+        "id": "open-form",
+        "kind": "press",
+        "target": {
+          "selector": "#connect"
+        },
+        "title": "Press Connect payments"
+      },
+      {
+        "id": "details",
+        "kind": "fields",
+        "form": {
+          "selector": "#form"
+        }
+      },
+      {
+        "id": "save",
+        "kind": "press",
+        "target": {
+          "selector": "#save"
+        },
+        "title": "Press Save"
+      }
+    ]
+  },
+  "screen": {
+    "controls": {
+      "#tab": {
+        "tag": "button"
+      },
+      "#connect": {
+        "tag": "button"
+      },
+      "#save": {
+        "tag": "button"
+      }
+    },
+    "forms": {
+      "#form": [
+        {
+          "name": "store_name",
+          "label": "Store name"
+        },
+        {
+          "name": "support_email",
+          "label": "Support email",
+          "type": "email"
+        },
+        {
+          "name": "account_password",
+          "label": "Account password",
+          "type": "password"
+        }
+      ]
+    }
+  },
+  "proposal": {
+    "store_name": "Harbor Lane"
+  },
+  "person": [
+    {
+      "step": "settings-tab",
+      "do": "stop"
+    }
+  ],
+  "expect": {
+    "stoppedAt": "settings-tab",
+    "report": [
+      {
+        "field": "store_name",
+        "status": "skipped",
+        "skipped_by": "stopped"
+      },
+      {
+        "field": "support_email",
+        "status": "skipped",
+        "skipped_by": "stopped"
+      },
+      {
+        "field": "account_password",
+        "status": "skipped",
+        "skipped_by": "stopped"
+      }
+    ],
+    "events": [
+      "guide.pointed settings-tab",
+      "guide.acted settings-tab stop"
+    ]
+  }
+}

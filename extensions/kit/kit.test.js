@@ -1,0 +1,52 @@
+// Run: node --test extensions/kit/kit.test.js
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { test } from "node:test";
+import * as kit from "./mcpl.js";
+import { loadCases, runCase } from "./conformance/run.mjs";
+
+const read = (p) => JSON.parse(readFileSync(new URL(p, import.meta.url), "utf8"));
+const lexicon = read("../fields/lexicon.json");
+
+test("conformance: this implementation passes every case", async () => {
+  const cases = loadCases();
+  assert.ok(cases.length >= 4);
+  for (const c of cases) assert.deepEqual(await runCase(kit, c, lexicon), [], c.name);
+});
+
+test("conformance: the runner catches a wrong report, a wrong event order and a leaked value", async () => {
+  const [c] = loadCases();
+  const wrongReport = structuredClone(c); wrongReport.expect.report[2].value = "x";
+  const wrongOrder = structuredClone(c); wrongOrder.expect.events.reverse();
+  const leak = structuredClone(c); leak.never = ["connect_store"]; // the action name is in every event, so this must be caught
+  for (const bad of [wrongReport, wrongOrder, leak]) assert.notDeepEqual(await runCase(kit, bad, lexicon), []);
+});
+
+test("checkGuide: the example guides pass; a guide with no id, a repeated step, an unknown kind or a value is refused in plain words", () => {
+  assert.equal(kit.checkGuide(read("./example.guide.json")), null);
+  assert.equal(kit.checkGuide(read("../fields/samples/connect-store.guide.json")), null);
+  const g = () => read("./example.guide.json");
+  assert.match(kit.checkGuide({ ...g(), id: "invite" }), /guide\.name\.v1/);
+  assert.match(kit.checkGuide({ ...g(), steps: [g().steps[0], g().steps[0]] }), /own id/);
+  assert.match(kit.checkGuide({ ...g(), steps: [{ id: "x", kind: "type", target: { selector: "#a" }, title: "t" }] }), /not a show, press or fields/);
+  assert.match(kit.checkGuide({ ...g(), steps: [{ ...g().steps[0], value: "typed by an AI" }] }), /never carries values/);
+  assert.match(kit.checkGuide(null), /not an MCPL guide/);
+});
+
+test("eventSink: sends one CloudEvents batch when full, flushes the rest on demand, and a failed send never throws", async () => {
+  const sent = [];
+  const sink = kit.eventSink("/mcpl/events", { max: 2, flushMs: 60000, send: async (url, init) => { sent.push({ url, init }); } });
+  sink.push({ id: "1" }); assert.equal(sent.length, 0);
+  sink.push({ id: "2" }); await Promise.resolve(); await Promise.resolve();
+  assert.equal(sent.length, 1);
+  assert.equal(sent[0].init.headers["Content-Type"], "application/cloudevents-batch+json");
+  assert.deepEqual(JSON.parse(sent[0].init.body).map((e) => e.id), ["1", "2"]);
+  sink.push({ id: "3" }); assert.equal(await sink.flush(), 1); assert.equal(sink.waiting, 0);
+  const broken = kit.eventSink("/x", { send: () => { throw new Error("offline"); } });
+  broken.push({ id: "4" }); assert.equal(await broken.flush(), 0);
+});
+
+test("runGuide refuses an unknown pointer part and a malformed guide before touching the page", async () => {
+  await assert.rejects(kit.runGuide({ doc: read("./example.guide.json"), lexicon, part: "pointer.nope.v1" }), /Unknown pointer part/);
+  await assert.rejects(kit.runGuide({ doc: { schema: 2 }, lexicon }), /not an MCPL guide/);
+});

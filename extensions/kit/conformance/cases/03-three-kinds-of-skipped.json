@@ -1,0 +1,153 @@
+{
+  "name": "03 three kinds of skipped: the person's choice, a control that is not there, and a guide stopped before the rest",
+  "about": "Back returns to the step before and is recorded. After Stop, fields never shown are reported with skipped_by stopped.",
+  "guide": {
+    "schema": 1,
+    "id": "guide.connect-store.v1",
+    "action": "connect_store",
+    "title": "Connect payments to your store",
+    "steps": [
+      {
+        "id": "settings-tab",
+        "kind": "show",
+        "target": {
+          "selector": "#tab"
+        },
+        "title": "You are in Settings"
+      },
+      {
+        "id": "open-form",
+        "kind": "press",
+        "target": {
+          "selector": "#connect"
+        },
+        "title": "Press Connect payments"
+      },
+      {
+        "id": "details",
+        "kind": "fields",
+        "form": {
+          "selector": "#form"
+        }
+      },
+      {
+        "id": "save",
+        "kind": "press",
+        "target": {
+          "selector": "#save"
+        },
+        "title": "Press Save"
+      }
+    ]
+  },
+  "screen": {
+    "controls": {
+      "#tab": {
+        "tag": "button"
+      },
+      "#connect": {
+        "tag": "button"
+      },
+      "#save": {
+        "tag": "button"
+      }
+    },
+    "forms": {
+      "#form": [
+        {
+          "name": "store_name",
+          "label": "Store name"
+        },
+        {
+          "name": "vat_number",
+          "label": "VAT number",
+          "missing": true
+        },
+        {
+          "name": "support_email",
+          "label": "Support email",
+          "type": "email"
+        },
+        {
+          "name": "account_password",
+          "label": "Account password",
+          "type": "password"
+        }
+      ]
+    }
+  },
+  "proposal": {
+    "store_name": "Harbor Lane"
+  },
+  "person": [
+    {
+      "step": "settings-tab",
+      "do": "next"
+    },
+    {
+      "step": "open-form",
+      "do": "back"
+    },
+    {
+      "step": "settings-tab",
+      "do": "next"
+    },
+    {
+      "step": "open-form",
+      "do": "press"
+    },
+    {
+      "step": "field:store_name",
+      "do": "skip"
+    },
+    {
+      "step": "field:support_email",
+      "do": "stop"
+    }
+  ],
+  "never": [
+    "Harbor Lane"
+  ],
+  "expect": {
+    "stoppedAt": "field:support_email",
+    "report": [
+      {
+        "field": "store_name",
+        "status": "skipped",
+        "skipped_by": "person"
+      },
+      {
+        "field": "vat_number",
+        "status": "skipped",
+        "skipped_by": "not-found"
+      },
+      {
+        "field": "support_email",
+        "status": "skipped",
+        "skipped_by": "stopped"
+      },
+      {
+        "field": "account_password",
+        "status": "skipped",
+        "skipped_by": "stopped"
+      }
+    ],
+    "events": [
+      "guide.pointed settings-tab",
+      "guide.acted settings-tab next",
+      "guide.pointed open-form",
+      "guide.acted open-form back",
+      "guide.pointed settings-tab",
+      "guide.acted settings-tab next",
+      "guide.pointed open-form",
+      "guide.acted open-form pressed",
+      "guide.pointed field:store_name",
+      "field.pointed store_name",
+      "field.filled store_name skipped",
+      "guide.acted field:store_name skip",
+      "guide.pointed field:support_email",
+      "field.pointed support_email",
+      "guide.acted field:support_email stop"
+    ]
+  }
+}

@@ -18,3 +18,5 @@ What no upstream specification defines. Everything in this folder is labeled MCP
 `measure/` contains a **draft** internal staff view of measurement events: decisions by reason, view experiences by part ids, fields by lexicon term. It opens on generated example data. Not accepted MCPL; see `measure/README.md`.
 
 `workflows/` contains the first **draft** linear test-scenario subset, a sample workflow and schema/compiler tests. It is not the full workflow/navigation extension and is not accepted MCPL. The draft's precedent review is incomplete; see `workflows/README.md`. Other extensions remain unwritten. Each extension gets its own folder with a specification, examples and tests.
+
+`kit/` contains a **draft** of what an existing application adds to its pages: one custom element (`<mcpl-guide>`), an event sender, and conformance cases that define guided entry as data so that an implementation in another language can be checked against them. See `kit/README.md`.

@@ -43,6 +43,10 @@ jobs:
         run: |
           python3 extensions/views/check_views.py --folder extensions/fields
           node --test extensions/fields/fields.test.js
+      - name: "Draft kit: element module loads outside a browser, guide check, event sink, conformance cases"
+        run: |
+          node --test extensions/kit/kit.test.js
+          node extensions/kit/conformance/run.mjs
       - name: "Draft measure: summarizer tests, example events current and valid"
         run: |
           node --test extensions/measure/summarize.test.js
