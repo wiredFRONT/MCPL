@@ -1,8 +1,52 @@
 {
-  "description": "MCPL Fabric: approval gate before governed writes, ledger after file tools, record of loaded rules.",
+  "description": "MCPL Fabric: approval gate before governed writes, ledger after file tools, record of loaded rules. In-app panel (mod) in register.js.",
+  "modules": [
+    "./register.js"
+  ],
   "hooks": {
-    "PreToolUse": [ { "matcher": "Write|Edit|NotebookEdit|Bash", "hooks": [ { "type": "command", "command": "node", "args": ["${CLAUDE_PLUGIN_ROOT}/scripts/gate.mjs"], "timeout": 10 } ] } ],
-    "PostToolUse": [ { "matcher": "Read|Write|Edit|NotebookEdit", "hooks": [ { "type": "command", "command": "node", "args": ["${CLAUDE_PLUGIN_ROOT}/scripts/ledger.mjs"], "timeout": 10 } ] } ],
-    "InstructionsLoaded": [ { "hooks": [ { "type": "command", "command": "node", "args": ["${CLAUDE_PLUGIN_ROOT}/scripts/rules.mjs"], "timeout": 10 } ] } ]
+    "PreToolUse": [
+      {
+        "matcher": "Write|Edit|NotebookEdit|Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/scripts/gate.mjs"
+            ],
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Read|Write|Edit|NotebookEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/scripts/ledger.mjs"
+            ],
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "InstructionsLoaded": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/scripts/rules.mjs"
+            ],
+            "timeout": 10
+          }
+        ]
+      }
+    ]
   }
 }

@@ -14,7 +14,7 @@ Inside a tool: `scripts/lib/` holds logic with no input or output of its own, `s
 
 ## Fabric
 
-**MCPL:** A Claude Code plugin with three hooks, a status skill and a set of browser views. It needs Node 18 or later on the machine.
+**MCPL:** A Claude Code plugin with three hooks, an in-app panel, a status skill and a set of browser views. It needs Node 18 or later on the machine.
 
 | You want | Fabric does | Host mechanism (UPSTREAM, research, read 2026-12-29) |
 |---|---|---|
@@ -30,8 +30,29 @@ claude --plugin-dir .ai/fabric                                  try it in this r
 /plugin install mcpl-fabric --marketplace wiredfront/mcpl       install it from the marketplace entry
 node .ai/fabric/scripts/fabric.mjs status                       what is in effect, as text
 node .ai/fabric/scripts/fabric.mjs view                         the views, at http://127.0.0.1:8790/
-node --test .ai/fabric/test/fabric.test.mjs
+node --test .ai/fabric/test/*.mjs
 claude plugin validate ./.ai/fabric
+```
+
+### The panel (a Claude Code mod)
+
+**MCPL:** `hooks/register.js` draws Fabric inside the host. It is declared under `modules` in `hooks/hooks.json`, beside the three settings hooks. It reads the record and writes nothing to it. It never approves or refuses a tool call: it passes every call on and returns the result unchanged.
+
+| You see | When | Host mechanism (UPSTREAM, Claude Code mods docs and type declarations, read 2026-12-29) |
+|---|---|---|
+| A pane with five cards: Now, Rules, Asked, Files, Side sessions. Each record card has Copy and Copy as Markdown | You type `/fabric` (or `/fabric rules`, `asked`, `files`, `sessions`) | `ui.render` on `Pane`, `$.ui.open`, `$.ui.copy`; Pane draws in terminal, Desktop and VS Code |
+| The pane opens by itself on the Asked card, without taking your keyboard | The AI is about to write a rule, memory or constraint file. `/fabric quiet` stops this, `/fabric auto` restores it | `tool.call` hook, which runs before the settings hooks and the permission check |
+| A line above the prompt: "Waiting for you: ..." | While that write is waiting for your answer | `ui.render` on `AbovePrompt` |
+| A line above the prompt and in the pane: "FULL ACCESS ON until ..." | For as long as full access is on. Stated in words, not colour alone | same; re-read every 30 seconds with `$.clock.every` |
+| A side session: a fork of this chat that works apart; only its answer comes back | You type `/tangent <question>`, or use the box on the Side sessions card | `$.agent.spawn` with `subagentType: "fork"`. The host's own command for the same thing is `/subtask` |
+
+The click that approves a governed write is still the host's permission prompt, raised by `gate.mjs`. The panel shows the wait; it is not a second approver. A mod could hold the call with `$.ui.ask`, but that would ask twice unless the settings hook is removed, and which of the two is the better single gate is a decision that has not been made.
+
+The summarizing is in `scripts/lib/summary.mjs` and nowhere else: the terminal `status`, the browser view and the panel all call it.
+
+```
+node --test .ai/fabric/test/*.mjs        the panel's logic against a stand-in host (runs anywhere, runs in CI)
+claude plugin test                       the host's own test kit, from .ai/fabric (tests/panel.test.ts)
 ```
 
 ### Full access (experimental)
@@ -51,11 +72,16 @@ claude plugin validate ./.ai/fabric
 - The shell-command check is a heuristic on the command's text. It can ask needlessly, and a command written to hide a file name gets past it.
 - If a hook script fails, the tool call proceeds. The gate fails open.
 - The hooks have been run by tests that feed them the documented input. They have not been run inside a live session.
+- The panel has not been drawn by a host. `claude plugin validate` reads it and passes; `claude plugin test` refused to run where this was built ("hooks modules are turned off here"), so `tests/panel.test.ts` has never been executed. The Node tests check the module's logic against a stand-in, not the host.
+- Whether `$.agent.spawn({ subagentType: "fork" })` with no parent forks the main conversation. The type declarations say a spawn with no `parentAgentId` "is main's" and show a fork only with a parent. UNVERIFIED. If it is refused, `/tangent` says so and gives the `/subtask` line to type.
+- Whether the `PostToolUse` record is written before the panel re-reads it after a tool call. The panel also re-reads at the end of each turn and every 30 seconds.
+- Mods need Claude Code v2.1.287 or later, and an organization can turn them off. Without them the three settings hooks still work and the panel is absent.
 
 ### Not built
 
-- A panel inside the host (a "mod"). It can only be built and tried in Claude Code or the Desktop app's Code tab.
-- Sub-sessions for tangents. The hooks reference lists a `fork` session start and subagent start and stop events; how a plugin starts one was not read.
+- A component library chosen per tool action beyond the five cards in the panel (a plan card, a diff card).
+- A click inside the panel that approves a write. The click stays in the host's own permission prompt; see the note under "The panel" for why.
+- The panel in hosts other than Claude Code. Codex and others have no equivalent that was read.
 
 ## Design basis: what the sources say about saving tokens
 

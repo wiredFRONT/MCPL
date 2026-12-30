@@ -50,4 +50,4 @@ jobs:
           python3 -m unittest extensions.measure.test_samples extensions.measure.test_gate
           node extensions/measure/cli.js extensions/measure/samples/events.json > /dev/null
       - name: "Fabric plugin: gate, ledger, rules record, full-access switch"
-        run: node --test .ai/fabric/test/fabric.test.mjs
+        run: node --test .ai/fabric/test/*.mjs

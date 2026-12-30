@@ -9,21 +9,15 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createInterface } from "node:readline/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { mode, record, stateDir, summary } from "./lib/state.mjs";
+import { record, stateDir, summary } from "./lib/state.mjs";
+import { statusText } from "./lib/summary.mjs";
+export { statusText };
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const [cmd, sub, ...rest] = process.argv.slice(2);
 const flag = (name, fallback) => { const i = process.argv.indexOf(`--${name}`); return i > -1 ? process.argv[i + 1] : fallback; };
 const project = flag("project", process.env.CLAUDE_PROJECT_DIR || process.cwd());
 const MAX_MINUTES = 240;
-
-export function statusText(s) {
-  const out = [s.mode.full_access ? `!! FULL ACCESS IS ON until ${s.mode.until}. Rule, memory and constraint writes are NOT being asked about.` : "Approval gate: ON. Rule, memory and constraint writes ask you first.", ""];
-  out.push(`Rules in effect (${s.rules.length}):`, ...(s.rules.length ? s.rules.map((r) => `  ${r.path}  [${r.scope}, ${r.why}]`) : ["  none recorded yet"]), "");
-  out.push(`Asked about (${s.asked.length} most recent):`, ...(s.asked.length ? s.asked.map((a) => `  ${a.time}  ${a.result}  ${a.kind}  ${a.target}`) : ["  nothing yet"]), "");
-  out.push(`Files touched (${s.touched.length} most recent):`, ...(s.touched.length ? s.touched.map((t) => `  ${t.time}  ${t.op.padEnd(5)} ${t.path}${t.kind ? `  <${t.kind}>` : ""}${t.full_access ? "  (full access)" : ""}`) : ["  nothing yet"]));
-  return out.join("\n");
-}
 
 async function fullAccess() {
   const dir = stateDir(project), file = join(dir, "mode.json");
