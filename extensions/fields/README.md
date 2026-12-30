@@ -33,12 +33,15 @@ UPSTREAM (research): the same standard defines the input type states, among them
 | `lib/classify.js` | Term and fill from a plain description of a control. No DOM, so it runs anywhere |
 | `lib/scan.js` | Reads a form on the page and returns its field entries: the work list for that screen |
 | `lib/collect.js` | `plan()` pairs fields with an AI's suggestions and drops any suggestion for a `person-only` field. `fillStep()` handles one field. `run()` walks the fields in order. `report()` is what goes back to the AI |
-| `lib/guide.js` | `guide()` leads a person across a whole screen in one line of steps: `show` (look here, press Next), `press` (the step ends when the person presses the lit control itself), and field steps, which go through the same `fillStep()`. Back, Skip and Stop are answers |
+| `guide.schema.json` | How an application declares a guide as data: an id (`guide.name.vN`, never edited, only superseded), the action it serves, and steps of kind `show`, `press` or `fields`. The words are the application's; an AI does not write steps. `samples/connect-store.guide.json` is the demo's |
+| `lib/guide.js` | `fromDoc()` turns a declared guide into steps; a `fields` step reads its form only when it is reached. `guide()` leads a person across a whole screen in one line of steps: `show` (look here, press Next), `press` (the step ends when the person presses the lit control itself), and field steps, which go through the same `fillStep()`. Back, Skip and Stop are answers |
 | `parts/pointer.box.v1.js` | One box around the control, the rest dimmed, a short label above it |
 | `parts/pointer.spotlight.v1.js` | The spotlight: the page dims, one control stays lit, the light glides to the next and pulses twice. A card beside it carries the step count, the words, Back, Skip, Next and Stop; on a screen under 600px wide the card is a sheet on the bottom edge, or the top when the control is low. A `person-only` field is lit in the stop colour with a line saying the AI never sees it. Esc stops the guide |
 | `index.html` | A demo on an example app screen. It plays by itself when opened (not when the device asks for less motion, or with `?still`), and `Guide me` hands it to the person. The pointer part is chosen from a list, so the two can be compared on the same steps |
 
 **MCPL:** A pointer part exports `pointer(doc)` with `point(el, label, { lock })`, `clear()` and `remove()`. A part that carries its own words also exports `say()` and `answer()`; the demo falls back to a bar on the bottom edge for a part that does not. Each pointer is moved with `transform`. It re-measures on scroll, resize and when the control changes size, and does nothing while the page is still. It never intercepts typing or clicks. It is a registered part (`registry.json`) under the same rule as view parts: never edited, only superseded.
+
+**MCPL:** Every step of a guide records `guide.pointed` when it is lit and `guide.acted` with `control` set to how it ended: `next`, `pressed`, `skip`, `back` or `stop`. Both carry the guide's id and the step's id (`field:<name>` for a field). The staff view turns these into one row per step: reached, moved on, left here, went back, median time.
 
 **MCPL:** Events are CloudEvents (`../runtime/event.schema.json`): `field.pointed`, `field.filled` with a status, and `field.discarded` when an AI suggested a value for a `person-only` field. Events carry the field's name and term, never a value, and now `parts` with the pointer part's id, so two pointers can be compared on the same form.
 
@@ -55,7 +58,9 @@ python3 extensions/views/check_views.py --folder extensions/fields
 - A `person-only` value typed into the page is still in the page. This draft keeps it from the AI; it does not protect it from other scripts on the page.
 - The scanner reads only native controls. Custom widgets built from `div`s are not seen and need a declared field entry.
 - `pointer.box.v1`'s label can cover the control's own label. `pointer.spotlight.v1` puts its words in a card clear of the control.
-- `show` and `press` steps record no events. Only field steps are measured, so where people stop in the non-field part of a guide is not yet known.
-- The steps of the demo's guide are written in the page. An application declaring its own guide (a screen's steps as data, next to its actions) is not specified.
+- After Stop, fields that were never reached are reported to the AI as `skipped`, the same word as a field the person chose to skip. The report cannot tell the two apart yet.
+- A guide's `target` is a CSS selector, so a guide breaks when the application renames an id. Nothing checks a guide against the screen it is for.
+- How an AI is offered the declared guides, and how it picks one, is not specified. The demo runs the one guide it has.
+- `guide.schema.json` is a draft and is not referenced from `core/`. Whether a guide belongs beside the action entry it serves is the founder's decision.
 - The dimmed page stays clickable by design. A step that must hold the person to one control is not offered.
 - The spotlight was run in headless Chromium at 1180 and 390 pixels wide. It has not been tried in Safari or Firefox, with a screen reader, or on a real phone.

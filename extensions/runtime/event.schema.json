@@ -39,7 +39,9 @@
         "io.github.wiredfront.mcpl.view.action",
         "io.github.wiredfront.mcpl.field.pointed",
         "io.github.wiredfront.mcpl.field.filled",
-        "io.github.wiredfront.mcpl.field.discarded"
+        "io.github.wiredfront.mcpl.field.discarded",
+        "io.github.wiredfront.mcpl.guide.pointed",
+        "io.github.wiredfront.mcpl.guide.acted"
       ]
     },
     "time": {
@@ -150,17 +152,17 @@
           }
         },
         "parts": {
-          "description": "The view parts on screen, by canonical id: one layout, one wording, one actions.",
+          "description": "The parts on screen, by canonical id. For a view: one layout, one wording, one actions. For guided entry and guides: the pointer.",
           "type": "array",
           "items": {
             "type": "string",
-            "pattern": "^(layout|wording|actions)\\.[a-z0-9]+(-[a-z0-9]+)*\\.v[1-9][0-9]*$"
+            "pattern": "^(layout|wording|actions|pointer)\\.[a-z0-9]+(-[a-z0-9]+)*\\.v[1-9][0-9]*$"
           },
-          "minItems": 3,
+          "minItems": 1,
           "maxItems": 3
         },
         "control": {
-          "description": "Which control the person used, for view.action.",
+          "description": "Which control the person used, for view.action and guide.acted (next, pressed, skip, back, stop).",
           "type": "string",
           "pattern": "^[a-z][a-z-]*$"
         },
@@ -180,6 +182,16 @@
             "entered",
             "skipped"
           ]
+        },
+        "step": {
+          "description": "For guide.pointed and guide.acted: the step's id in its guide. A field inside a fields step is field:<name>.",
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_:-]*$"
+        },
+        "guide": {
+          "description": "For guide.pointed and guide.acted: the guide's canonical id.",
+          "type": "string",
+          "pattern": "^guide\\.[a-z0-9]+(-[a-z0-9]+)*\\.v[1-9][0-9]*$"
         }
       }
     }

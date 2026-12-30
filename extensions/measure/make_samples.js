@@ -40,14 +40,28 @@ for (let s = 0; s < 240; s += 1) {
       } else if (control === "cancel" && outcome === "accepted") emit(session, environment, action, at, { event: "delivery.cancelled" });
     }
   } else {
-    for (const [field, term] of FIELDS) {
-      if (field === "api_key" && rand() < 0.15) emit(session, environment, "connect_store", at, { event: "field.discarded", field, term });
-      emit(session, environment, "connect_store", (at += 300), { event: "field.pointed", field, term });
-      const personOnly = term === "secret" || term === "one-time-code";
-      const status = personOnly ? pick([["entered", term === "one-time-code" ? 0.72 : 0.9], ["skipped", 1]]) : pick([["confirmed", 0.74], ["changed", 0.2], ["skipped", 0.06]]);
-      emit(session, environment, "connect_store", (at += between(...DWELL[term])), { event: "field.filled", field, term, status });
-      if (status === "skipped" && personOnly && rand() < 0.5) break;
+    // A run of guide.connect-store.v1 on one of two pointer parts. People leave at different steps; the generated numbers favour none.
+    const parts = [rand() < 0.5 ? "pointer.spotlight.v1" : "pointer.box.v1"], tag = { parts, guide: "guide.connect-store.v1" };
+    const step = (id, lo, hi, control) => { emit(session, environment, "connect_store", (at += 300), { event: "guide.pointed", step: id, ...tag }); if (control) emit(session, environment, "connect_store", (at += between(lo, hi)), { event: "guide.acted", step: id, control, ...tag }); return control; };
+    const leave = (p) => (rand() < p ? pick([["stop", 0.5], [null, 1]]) : undefined);
+    let gone = false;
+    for (const [id, control, p] of [["settings-tab", "next", 0.04], ["payments-card", "next", 0.03], ["open-form", "pressed", 0.1]]) {
+      const left = leave(p);
+      if (left !== undefined) { step(id, 1500, 6000, left); gone = true; break; }
+      step(id, 1200, 5000, control);
     }
+    for (const [field, term] of gone ? [] : FIELDS) {
+      const personOnly = term === "secret" || term === "one-time-code";
+      const left = leave(personOnly ? 0.08 : 0.02);
+      emit(session, environment, "connect_store", (at += 300), { event: "guide.pointed", step: `field:${field}`, ...tag });
+      if (field === "api_key" && rand() < 0.15) emit(session, environment, "connect_store", at, { event: "field.discarded", field, term, parts });
+      emit(session, environment, "connect_store", at, { event: "field.pointed", field, term, parts });
+      if (left !== undefined) { if (left) emit(session, environment, "connect_store", (at += between(2000, 9000)), { event: "guide.acted", step: `field:${field}`, control: left, ...tag }); gone = true; break; }
+      const status = personOnly ? pick([["entered", term === "one-time-code" ? 0.72 : 0.9], ["skipped", 1]]) : pick([["confirmed", 0.74], ["changed", 0.2], ["skipped", 0.06]]);
+      emit(session, environment, "connect_store", (at += between(...DWELL[term])), { event: "field.filled", field, term, status, parts });
+      emit(session, environment, "connect_store", at, { event: "guide.acted", step: `field:${field}`, control: status === "skipped" ? "skip" : "next", ...tag });
+    }
+    if (!gone) step("save", 1000, 5000, rand() < 0.93 ? "pressed" : null);
   }
 }
 

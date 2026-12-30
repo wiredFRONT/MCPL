@@ -1,7 +1,8 @@
 // MCPL. Turn measurement events (CloudEvents, ../../runtime/event.schema.json) into the numbers a builder needs.
 // Pure: no DOM, no network. Lines that are not valid events are counted and ignored, never guessed at.
 
-const EVENTS = new Set(["proposal.decided", "delivery.cancelled", "delivery.undone", "task.completed", "view.shown", "view.action", "field.pointed", "field.filled", "field.discarded"]);
+const EVENTS = new Set(["proposal.decided", "delivery.cancelled", "delivery.undone", "task.completed", "view.shown", "view.action", "field.pointed", "field.filled", "field.discarded", "guide.pointed", "guide.acted"]);
+export const MOVED_ON = new Set(["next", "pressed", "skip"]);
 export const WENT_AHEAD = new Set(["approve", "apply", "continue", "answer"]);
 export const CHOICE = new Set(["accepted", "ask", "confirm"]);
 
@@ -35,7 +36,7 @@ const bump = (obj, key) => { obj[key] = (obj[key] ?? 0) + 1; };
 export function summarize(raw, { environment = "all" } = {}) {
   const good = raw.filter(valid).map(flatten);
   const events = good.filter((e) => environment === "all" || e.environment === environment).sort((a, b) => Date.parse(a.time) - Date.parse(b.time));
-  const actions = {}, experiences = {}, terms = {}, audiences = {}, sessions = new Set(), open = {};
+  const actions = {}, experiences = {}, terms = {}, guides = {}, audiences = {}, sessions = new Set(), open = {};
   const totals = { decided: 0, accepted: 0, cancelled: 0, undone: 0, completed: 0, discarded: 0 };
 
   for (const e of events) {
@@ -69,6 +70,17 @@ export function summarize(raw, { environment = "all" } = {}) {
         if (e.status in row) row[e.status] += 1;
         if (e.session && open[slot] !== undefined) { if (e.status !== "skipped") row.ms.push(at - open[slot]); delete open[slot]; }
       }
+    } else if (e.event.startsWith("guide.") && e.step) {
+      // One row per step of a guide, in the order steps were first reached. A step counts once per run, however often Back returned to it.
+      const g = e.guide ?? e.action, key = `${g}|${e.step}`, slot = `g|${e.session}|${key}`, once = `r|${e.session}|${key}`;
+      const row = (guides[key] ??= { guide: g, step: e.step, reached: 0, moved_on: 0, stopped: 0, back: 0, ms: [] });
+      if (e.event === "guide.pointed") { if (!open[once]) { open[once] = true; row.reached += 1; } open[slot] = at; }
+      else {
+        if (e.control === "back") row.back += 1;
+        else if (e.control === "stop") row.stopped += 1;
+        else if (MOVED_ON.has(e.control) && open[once] !== "done") { open[once] = "done"; row.moved_on += 1; }
+        if (e.session && typeof open[slot] === "number") { if (MOVED_ON.has(e.control)) row.ms.push(at - open[slot]); delete open[slot]; }
+      }
     } else if (e.event === "delivery.cancelled") totals.cancelled += 1;
     else if (e.event === "delivery.undone") totals.undone += 1;
     else if (e.event === "task.completed") totals.completed += 1;
@@ -85,6 +97,9 @@ export function summarize(raw, { environment = "all" } = {}) {
       ({ ...row, refused_share: share(row.decided - (row.outcomes.accepted ?? 0), row.decided), median_decide_ms: median(ms) })),
     experiences: Object.values(experiences).sort((a, b) => b.shown - a.shown).map(({ ms, ahead, cancels, ...row }) =>
       ({ ...row, went_ahead_share: share(ahead, row.choices), cancel_share: share(cancels, row.choices), no_action_share: share(row.shown - row.acted, row.shown), median_ms_to_action: median(ms) })),
+    // left = reached and never moved on: pressed Stop, or closed the page without an answer.
+    guides: Object.values(guides).map(({ ms, ...row }) =>
+      ({ ...row, moved_on_share: share(row.moved_on, row.reached), left_share: share(row.reached - row.moved_on, row.reached), median_ms_on_step: median(ms) })),
     terms: Object.values(terms).sort((a, b) => b.pointed - a.pointed).map(({ ms, ...row }) =>
       ({ ...row, skip_share: share(row.skipped, row.pointed), changed_share: share(row.changed, row.confirmed + row.changed), median_dwell_ms: median(ms) })),
   };

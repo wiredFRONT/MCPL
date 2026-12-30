@@ -16,6 +16,14 @@ class Samples(unittest.TestCase):
         for event in events:
             self.assertEqual([e.message for e in validator.iter_errors(event)], [], event["id"])
 
+    def test_the_sample_guide_matches_the_guide_schema(self):
+        fields = HERE.parent / "fields"
+        validator = Draft202012Validator(json.loads((fields / "guide.schema.json").read_text()))
+        doc = json.loads((fields / "samples" / "connect-store.guide.json").read_text())
+        self.assertEqual([e.message for e in validator.iter_errors(doc)], [])
+        doc["steps"].append({"id": "x", "kind": "show", "target": {"selector": "#a"}, "title": "t", "value": "an AI-written extra"})
+        self.assertNotEqual(list(validator.iter_errors(doc)), [])
+
 
 if __name__ == "__main__":
     unittest.main()

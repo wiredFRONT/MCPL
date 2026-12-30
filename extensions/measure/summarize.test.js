@@ -113,3 +113,18 @@ test("decisions are counted by audience", () => {
   const d = (audience, i) => ({ ...base, time: at(i), event: "proposal.decided", outcome: "accepted", audience, duration_ms: { total: 1 } });
   assert.deepEqual(summarize(wrap([d("user", 0), d("user", 1), d("staff", 2)])).audiences, { user: 2, staff: 1 });
 });
+
+test("guide steps: reached counts once per run, Back does not count as moving on, and the step people leave at shows it", () => {
+  const g = (session, sec, event, step, control) => ({ specversion: "1.0", id: `${session}-${sec}-${event}`, source: "/t", type: `io.github.wiredfront.mcpl.guide.${event}`, time: new Date(Date.UTC(2026, 0, 1, 0, 0, sec)).toISOString(), subject: "connect_store", environment: "dev", session, data: { schema: 2, guide: "guide.connect-store.v1", step, ...(control ? { control } : {}) } });
+  const out = summarize([
+    g("a", 0, "pointed", "one"), g("a", 2, "acted", "one", "next"), g("a", 2, "pointed", "two"), g("a", 3, "acted", "two", "back"),
+    g("a", 3, "pointed", "one"), g("a", 4, "acted", "one", "next"), g("a", 4, "pointed", "two"), g("a", 9, "acted", "two", "pressed"),
+    g("b", 0, "pointed", "one"), g("b", 4, "acted", "one", "next"), g("b", 4, "pointed", "two"), g("b", 6, "acted", "two", "stop"),
+    g("c", 0, "pointed", "one"), g("c", 1, "acted", "one", "next"), g("c", 1, "pointed", "two"),
+  ]);
+  const [one, two] = out.guides;
+  assert.deepEqual([one.step, one.reached, one.moved_on, one.back], ["one", 3, 3, 0]);
+  assert.deepEqual([two.step, two.reached, two.moved_on, two.stopped, two.back], ["two", 3, 1, 1, 1]);
+  assert.deepEqual([two.left_share.n, two.left_share.of, two.left_share.low], [2, 3, true]);
+  assert.equal(two.median_ms_on_step, 5000);
+});

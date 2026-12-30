@@ -41,6 +41,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--sans);--
   <div class="start">
     <button type="button" class="btn primary" id="watch">Watch it run</button>
     <button type="button" class="btn" id="start">Guide me</button>
+    <span class="pick">Guide <code id="guide-id" style="font:14px var(--mono)"></code></span>
     <label class="pick">Pointer <select id="part"><option value="pointer.spotlight.v1">pointer.spotlight.v1</option><option value="pointer.box.v1">pointer.box.v1</option></select></label>
   </div>
 </header>
@@ -127,7 +128,7 @@ td code,.mono{font-family:var(--mono);font-size:13px}
 <section class="panel">
   <h2>Events recorded</h2>
   <ul class="lines" id="events"><li>Nothing yet.</li></ul>
-  <p class="note">Events carry field names and outcomes, never values.</p>
+  <p class="note">Events carry step and field names and outcomes, never values.</p>
   <button type="button" class="btn" id="copy" hidden>Copy events for the staff view</button>
   <textarea id="copy-out" hidden readonly rows="4" aria-label="Events as text" style="width:100%;font:13px var(--mono)"></textarea>
 </section>
@@ -155,16 +156,13 @@ td code,.mono{font-family:var(--mono);font-size:13px}
 const $ = (id) => document.getElementById(id);
 const PROPOSAL = { store_name: "Harbor Lane Candles", support_email: "help@harborlane.example", plan: "starter", weekly_summary: true, api_key: "sk_live_EXAMPLE_the_ai_should_never_send_this" };
 const item = (text, bad) => Object.assign(document.createElement("li"), { textContent: text, className: bad ? "bad" : "" });
-const BEFORE = [
-  { kind: "show", target: { selector: "#tab-settings" }, title: "You are in Settings", say: "Payments are set up from this tab." },
-  { kind: "show", target: { selector: "#pay-card" }, title: "Payments are not connected yet", say: "This card shows the state. We will connect it now." },
-  { kind: "press", target: { selector: "#connect" }, title: "Press Connect payments", say: "Press the lit button. The form opens below it." },
-];
-const AFTER = [{ kind: "press", target: { selector: "#save" }, title: "Press Save connection", say: "Press the lit button to finish. This is an example: nothing is sent." }];
-
 try {
-  const [{ scan }, { plan }, { guide }, spot, box, lexicon] = await Promise.all([
-    import("./lib/scan.js"), import("./lib/collect.js"), import("./lib/guide.js"), import("./parts/pointer.spotlight.v1.js"), import("./parts/pointer.box.v1.js"), fetch("./lexicon.json").then((r) => r.json())]);
+  const [{ scan }, { plan }, { guide, fromDoc }, spot, box, lexicon, doc] = await Promise.all([
+    import("./lib/scan.js"), import("./lib/collect.js"), import("./lib/guide.js"), import("./parts/pointer.spotlight.v1.js"), import("./parts/pointer.box.v1.js"),
+    fetch("./lexicon.json").then((r) => r.json()), fetch("./samples/connect-store.guide.json").then((r) => r.json())]);
+  // The steps are data the application declares (guide.schema.json), not code in this page.
+  const made = fromDoc(doc, { scan, lexicon, proposal: PROPOSAL });
+  $("guide-id").textContent = doc.id;
   const PARTS = { [spot.id]: spot, [box.id]: box };
   $("part-css").textContent = spot.css + box.css;
   const fields = scan($("form"), lexicon);
@@ -179,7 +177,7 @@ try {
     $("worklist").append(row);
   }
   const fieldSteps = plan(fields, PROPOSAL);
-  const steps = [...BEFORE, ...fieldSteps, ...AFTER];
+  const total = made.steps.length - 1 + fieldSteps.length;
   $("proposal").replaceChildren(...fieldSteps.filter((s) => s.mode === "confirm" || s.discarded).map((s) =>
     s.discarded ? item(`${s.field}: thrown away before use (this field is yours only)`, true) : item(`${s.field} = ${JSON.stringify(s.value)}`)));
 
@@ -214,7 +212,7 @@ try {
       const w = words(step);
       if (isAuto && step.fill === "person-only") w.text = "Your turn. The demo does not type here, so it will skip.";
       play(step, isAuto, (v) => (pointer.answer ? pointer.answer(v) : barAnswer(v)));
-      if (pointer.say) return pointer.say({ ...w, count: `Step ${info.index + 1} of ${info.total}`, canBack: info.canBack && !isAuto, canSkip: Boolean(step.field), canNext: step.kind !== "press" });
+      if (pointer.say) return pointer.say({ ...w, count: `Step ${info.index + 1} of ${total}`, canBack: info.canBack && !isAuto, canSkip: Boolean(step.field), canNext: step.kind !== "press" });
       $("bar").hidden = false;
       $("bar-title").textContent = w.title; $("bar-text").textContent = w.lock || w.text; $("next").textContent = w.next;
       $("next").hidden = step.kind === "press"; $("skip").hidden = !step.field;
@@ -230,10 +228,10 @@ try {
     $("report").replaceChildren(item("In progress."));
     const part = PARTS[$("part").value];
     pointer = part.pointer();
-    const out = await guide(steps, { root: document, pointer, ask: asker(isAuto), parts: [part.id], meta: { action: "connect_store", environment: "dev", source: "/apps/guided-entry-demo/dev" }, onEvent: (e) => {
+    const out = await guide(made.steps, { root: document, pointer, ask: asker(isAuto), parts: [part.id], guideId: made.id, meta: { action: made.action, environment: "dev", source: "/apps/guided-entry-demo/dev" }, onEvent: (e) => {
       all.push(e); $("copy").hidden = false; $("copy").textContent = `Copy ${all.length} events for the staff view`;
       events.push(e);
-      $("events").replaceChildren(...events.map((x) => item(`${x.type.split(".").slice(-2).join(".")}  ${x.data.field}  term=${x.data.term}${x.data.status ? `  status=${x.data.status}` : ""}`, x.type.endsWith("field.discarded"))));
+      $("events").replaceChildren(...events.map((x) => item(`${x.type.split(".").slice(-2).join(".")}  ${x.data.field ?? x.data.step}${x.data.term ? `  term=${x.data.term}` : ""}${x.data.status ? `  status=${x.data.status}` : ""}${x.data.control ? `  control=${x.data.control}` : ""}`, x.type.endsWith("field.discarded"))));
     } });
     clearTimeout(timer);
     pointer.remove(); pointer = null;

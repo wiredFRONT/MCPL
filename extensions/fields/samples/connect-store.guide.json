@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "id": "guide.connect-store.v1",
+  "action": "connect_store",
+  "title": "Connect payments to your store",
+  "steps": [
+    { "id": "settings-tab", "kind": "show", "target": { "selector": "#tab-settings" }, "title": "You are in Settings", "say": "Payments are set up from this tab." },
+    { "id": "payments-card", "kind": "show", "target": { "selector": "#pay-card" }, "title": "Payments are not connected yet", "say": "This card shows the state. We will connect it now." },
+    { "id": "open-form", "kind": "press", "target": { "selector": "#connect" }, "title": "Press Connect payments", "say": "Press the lit button. The form opens below it." },
+    { "id": "details", "kind": "fields", "form": { "selector": "#form" } },
+    { "id": "save", "kind": "press", "target": { "selector": "#save" }, "title": "Press Save connection", "say": "Press the lit button to finish. This is an example: nothing is sent." }
+  ]
+}

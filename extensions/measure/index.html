@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MCPL staff measurements</title>
-<meta name="claude:search" content="An internal staff view for MCPL measurement events. Load or paste an events file and see how decisions ended, how each view experience performed, and how each kind of field went during guided entry. Opens on generated example data. A plain dashboard of tiles and tables with inline bars.">
+<meta name="claude:search" content="An internal staff view for MCPL measurement events. Load or paste an events file and see how decisions ended, how each view experience performed, where people stop in a guide, and how each kind of field went during guided entry. Opens on generated example data. A plain dashboard of tiles and tables with inline bars.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-/* Layout idea: source and filters in one row, headline tiles, then three tables. One hue for every bar; red only for a warning with its label. */
+/* Layout idea: source and filters in one row, headline tiles, then four tables. One hue for every bar; red only for a warning with its label. */
 :root{--bg:#eef2f3;--surface:#fff;--ink:#14202a;--muted:#5a6872;--line:#c9d1d6;--accent:#0b6e69;--on-accent:#fff;--track:#e1e7ea;--warn:#a15c00;--staff:#7a3db8;
 --sans:"IBM Plex Sans",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,monospace}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0f171b;--surface:#18242a;--ink:#e6eef0;--muted:#9bacb4;--line:#33464f;--accent:#3fc1b6;--on-accent:#06201e;--track:#24343b;--warn:#f0b25a;--staff:#c9a3f5}}
@@ -115,6 +115,11 @@ td.r,th.r{text-align:right}
     <div class="scroll"><table><thead><tr><th>Experience</th><th class="r">Shown</th><th>Went ahead</th><th>Cancelled</th><th>No action</th><th class="r">Median time to act</th></tr></thead><tbody id="experiences"></tbody></table></div>
   </section>
   <section class="panel">
+    <h2>Where people stop in a guide</h2>
+    <p class="note">One row per step, in the order people reach them. Left means the step was reached and the person never moved on from it: they pressed Stop or closed the page.</p>
+    <div class="scroll"><table><thead><tr><th>Step</th><th class="r">Reached</th><th>Moved on</th><th>Left here</th><th class="r">Went back</th><th class="r">Median time</th></tr></thead><tbody id="guides"></tbody></table></div>
+  </section>
+  <section class="panel">
     <h2>How each kind of field went</h2>
     <p class="note">By lexicon term, during guided entry. Discarded counts the times an AI suggested a value for a field only the person may fill.</p>
     <div class="scroll"><table><thead><tr><th>Term</th><th class="r">Pointed at</th><th>Skipped</th><th>Suggestion changed</th><th class="r">Discarded</th><th class="r">Median time on field</th></tr></thead><tbody id="terms"></tbody></table></div>
@@ -160,6 +165,10 @@ function draw() {
     meter(a.refused_share, "decisions refused"), chips(a.reasons), td(secs(a.median_decide_ms), "r num"))), 5);
   fillBody("experiences", out.experiences.map((x) => el("tr", {}, td(x.parts, "mono"), td(String(x.shown), "r num"),
     meter(x.went_ahead_share, "choices went ahead"), meter(x.cancel_share, "choices cancelled"), meter(x.no_action_share, "views got no action"), td(secs(x.median_ms_to_action), "r num"))), 6);
+  // The guide's id is a heading row above its steps, not a column repeated on every row.
+  fillBody("guides", out.guides.flatMap((g, i) => [
+    ...(i === 0 || out.guides[i - 1].guide !== g.guide ? [el("tr", {}, el("th", { colSpan: 6, scope: "colgroup", className: "mono", textContent: g.guide }))] : []),
+    el("tr", {}, td(g.step, "mono"), td(String(g.reached), "r num"), meter(g.moved_on_share, "runs moved on"), meter(g.left_share, "runs left here"), td(String(g.back), "r num"), td(secs(g.median_ms_on_step), "r num"))]), 6);
   fillBody("terms", out.terms.map((f) => el("tr", {}, td(f.term, "mono"), td(String(f.pointed), "r num"),
     meter(f.skip_share, "fields skipped"), meter(f.changed_share, "suggestions changed"),
     f.discarded ? el("td", { className: "r" }, el("span", { className: "flag", textContent: `Warning: ${f.discarded}` })) : td("0", "r num"), td(secs(f.median_dwell_ms), "r num"))), 6);

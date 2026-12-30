@@ -90,14 +90,14 @@ test("spotlight card: below when there is room, above when there is not, a sheet
 // A stand-in control: enough of an element for the guide loop, with no browser.
 function control(extra = {}) {
   const on = {};
-  return { tagName: "INPUT", type: "text", value: "", focus() {}, addEventListener: (k, f) => { on[k] = f; }, removeEventListener: (k) => { delete on[k]; }, click() { on.click?.({}); }, on, ...extra };
+  return { tagName: "INPUT", type: "text", _v: "", get value() { return this._v; }, set value(v) { this._v = v; }, dispatchEvent() {}, focus() {}, addEventListener: (k, f) => { on[k] = f; }, removeEventListener: (k) => { delete on[k]; }, click() { on.click?.({}); }, on, ...extra };
 }
 function screen(els) { return { querySelector: (s) => els[s] ?? null }; }
 const quiet = () => ({ pointed: [], point(el, t, o) { this.pointed.push([t, o?.lock ?? false]); }, clear() {} });
 
 test("guide: a press step ends only when the control itself is pressed; fields keep their rules; secrets report no value", async () => {
   const els = { "#go": control({ tagName: "BUTTON" }), "#name": control(), "#pw": control({ type: "password" }) };
-  const steps = [{ kind: "show", target: { selector: "#go" }, title: "Look" }, { kind: "press", target: { selector: "#go" }, title: "Press" },
+  const steps = [{ id: "look", kind: "show", target: { selector: "#go" }, title: "Look" }, { id: "go", kind: "press", target: { selector: "#go" }, title: "Press" },
     ...plan([{ name: "name", label: "Name", term: "text", fill: "assisted", target: { selector: "#name" } }, { name: "pw", label: "Password", term: "secret", fill: "person-only", target: { selector: "#pw" } }], { name: "Ada", pw: "leak" })];
   const events = [], p = quiet(), asked = [];
   const ask = (step) => { asked.push(step.kind ?? step.field);
@@ -108,7 +108,7 @@ test("guide: a press step ends only when the control itself is pressed; fields k
   els["#name"].dispatchEvent = () => {}; Object.defineProperty(els["#name"], "value", { get() { return this._v ?? ""; }, set(v) { this._v = v; }, configurable: true });
   Object.defineProperty(HTMLInputElement.prototype, "value", { set(v) { this._v = v; }, configurable: true });
   globalThis.Event ??= class { constructor(t) { this.type = t; } };
-  const out = await guide(steps, { root: screen(els), pointer: p, ask, onEvent: (e) => events.push(e), parts: ["pointer.spotlight.v1"], meta: { action: "t" } });
+  const out = await guide(steps, { root: screen(els), pointer: p, ask, onEvent: (e) => events.push(e), parts: ["pointer.spotlight.v1"], guideId: "guide.t.v1", meta: { action: "t" } });
   assert.deepEqual(asked, ["show", "press", "name", "pw"]);
   assert.equal(out.isStopped, false);
   assert.deepEqual(out.report, [{ field: "name", status: "confirmed", value: "Ada" }, { field: "pw", status: "entered" }]);
@@ -116,7 +116,13 @@ test("guide: a press step ends only when the control itself is pressed; fields k
   const text = JSON.stringify(events);
   assert.ok(!text.includes("typed-secret") && !text.includes("leak") && !text.includes("Ada"));
   assert.ok(events.every((e) => e.data.parts[0] === "pointer.spotlight.v1" && e.specversion === "1.0"));
-  assert.deepEqual(events.map((e) => e.type.split(".").slice(-2).join(".")), ["field.pointed", "field.filled", "field.discarded", "field.pointed", "field.filled"]);
+  const names = events.map((e) => e.type.split(".").slice(-2).join("."));
+  assert.deepEqual(names.filter((n) => n.startsWith("field.")), ["field.pointed", "field.filled", "field.discarded", "field.pointed", "field.filled"]);
+  // Every step, field or not, is recorded as reached and as how it ended, under the guide's id.
+  const g = events.filter((e) => e.type.includes(".guide."));
+  assert.deepEqual(g.map((e) => `${e.type.split(".").pop()} ${e.data.step} ${e.data.control ?? ""}`.trim()),
+    ["pointed look", "acted look next", "pointed go", "acted go pressed", "pointed field:name", "acted field:name next", "pointed field:pw", "acted field:pw next"]);
+  assert.ok(g.every((e) => e.data.guide === "guide.t.v1"));
 });
 
 test("guide: Back returns to the step before, Stop ends it and says so, a missing control is skipped", async () => {
@@ -127,4 +133,23 @@ test("guide: Back returns to the step before, Stop ends it and says so, a missin
   assert.deepEqual(seen, ["A", "B", "A", "B"]); // Back from B goes to A, not to the missing step between them
   assert.equal(out.isStopped, true);
   assert.ok(!seen.includes("Gone"));
+});
+
+import { fromDoc } from "./lib/guide.js";
+
+test("a declared guide: the sample matches its schema's shape, and a fields step is read only when it is reached", async () => {
+  const doc = read("./samples/connect-store.guide.json"), gs = read("./guide.schema.json");
+  assert.match(doc.id, new RegExp(gs.properties.id.pattern));
+  assert.equal(new Set(doc.steps.map((s) => s.id)).size, doc.steps.length);
+  let scans = 0;
+  const made = fromDoc(doc, { lexicon, proposal: { store_name: "X" }, scan: () => { scans += 1; return [{ name: "store_name", label: "Store name", term: "text", fill: "assisted", target: { selector: "#n" } }]; } });
+  assert.equal(scans, 0);
+  assert.deepEqual(made.steps.map((s) => s.kind), ["show", "show", "press", "fields", "press"]);
+  const els = { "#tab-settings": control(), "#pay-card": control(), "#connect": control({ tagName: "BUTTON" }), "#form": control(), "#n": control({ dispatchEvent() {} }), "#save": control({ tagName: "BUTTON" }) };
+  const seen = [];
+  const out = await guide(made.steps, { root: screen(els), pointer: quiet(), guideId: made.id, meta: { action: made.action },
+    ask: (step) => { seen.push(step.id ?? step.field); if (step.kind === "press") queueMicrotask(() => els[step.target.selector].click()); return step.kind === "press" ? new Promise(() => {}) : Promise.resolve("next"); } });
+  assert.equal(scans, 1);
+  assert.deepEqual(seen, ["settings-tab", "payments-card", "open-form", "store_name", "save"]);
+  assert.deepEqual(out.report, [{ field: "store_name", status: "confirmed", value: "X" }]);
 });

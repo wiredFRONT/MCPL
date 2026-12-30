@@ -4,7 +4,7 @@
 
 ## What it reads
 
-**MCPL:** Measurement events as defined in `../runtime/event.schema.json`: CloudEvents (specversion 1.0) for decisions, view steps and field steps. A line that is not a CloudEvent of a known MCPL type is counted and ignored. They carry names, outcomes, reason codes, part ids, lexicon terms and times. They carry no proposal value, no message text, nothing a person typed and no person identifier. `session` is a random id made fresh for each run so that steps can be paired and timed.
+**MCPL:** Measurement events as defined in `../runtime/event.schema.json`: CloudEvents (specversion 1.0) for decisions, view steps, guide steps and field steps. A line that is not a CloudEvent of a known MCPL type is counted and ignored. They carry names, outcomes, reason codes, part ids, lexicon terms and times. They carry no proposal value, no message text, nothing a person typed and no person identifier. `session` is a random id made fresh for each run so that steps can be paired and timed.
 
 ## What it shows
 
@@ -12,6 +12,7 @@
 |---|---|---|
 | How decisions ended | Where do proposals get refused, and why? | action, reason code |
 | How each experience performed | Which combination of parts do people go ahead with, cancel, or ignore? | the three part ids |
+| Where people stop in a guide | At which step of a declared guide do people leave, go back, or take long? | guide id, then step |
 | How each kind of field went | Which kinds of field get skipped, corrected, or take long? | lexicon term |
 
 - "AI overreach" counts `field.discarded`: an AI suggested a value for a field only the person may fill.
