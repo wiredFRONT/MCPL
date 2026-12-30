@@ -32,13 +32,15 @@ UPSTREAM (research): the same standard defines the input type states, among them
 | `field.schema.json` | One field entry: name, label, term, fill, where it is on the page |
 | `lib/classify.js` | Term and fill from a plain description of a control. No DOM, so it runs anywhere |
 | `lib/scan.js` | Reads a form on the page and returns its field entries: the work list for that screen |
-| `lib/collect.js` | `plan()` pairs fields with an AI's suggestions and drops any suggestion for a `person-only` field. `run()` walks the person through. `report()` is what goes back to the AI |
-| `parts/pointer.box.v1.js` | The spotlight: one box around the control, the rest dimmed, a short label |
-| `index.html` | A demo on an example form |
+| `lib/collect.js` | `plan()` pairs fields with an AI's suggestions and drops any suggestion for a `person-only` field. `fillStep()` handles one field. `run()` walks the fields in order. `report()` is what goes back to the AI |
+| `lib/guide.js` | `guide()` leads a person across a whole screen in one line of steps: `show` (look here, press Next), `press` (the step ends when the person presses the lit control itself), and field steps, which go through the same `fillStep()`. Back, Skip and Stop are answers |
+| `parts/pointer.box.v1.js` | One box around the control, the rest dimmed, a short label above it |
+| `parts/pointer.spotlight.v1.js` | The spotlight: the page dims, one control stays lit, the light glides to the next and pulses twice. A card beside it carries the step count, the words, Back, Skip, Next and Stop; on a screen under 600px wide the card is a sheet on the bottom edge, or the top when the control is low. A `person-only` field is lit in the stop colour with a line saying the AI never sees it. Esc stops the guide |
+| `index.html` | A demo on an example app screen. It plays by itself when opened (not when the device asks for less motion, or with `?still`), and `Guide me` hands it to the person. The pointer part is chosen from a list, so the two can be compared on the same steps |
 
-**MCPL:** The pointer is one element moved with `transform`. It re-measures on scroll, resize and when the control changes size, and does nothing while the page is still. It never intercepts typing or clicks. It is a registered part (`registry.json`) under the same rule as view parts: never edited, only superseded.
+**MCPL:** A pointer part exports `pointer(doc)` with `point(el, label, { lock })`, `clear()` and `remove()`. A part that carries its own words also exports `say()` and `answer()`; the demo falls back to a bar on the bottom edge for a part that does not. Each pointer is moved with `transform`. It re-measures on scroll, resize and when the control changes size, and does nothing while the page is still. It never intercepts typing or clicks. It is a registered part (`registry.json`) under the same rule as view parts: never edited, only superseded.
 
-**MCPL:** Events are CloudEvents (`../runtime/event.schema.json`): `field.pointed`, `field.filled` with a status, and `field.discarded` when an AI suggested a value for a `person-only` field. Events carry the field's name and term, never a value.
+**MCPL:** Events are CloudEvents (`../runtime/event.schema.json`): `field.pointed`, `field.filled` with a status, and `field.discarded` when an AI suggested a value for a `person-only` field. Events carry the field's name and term, never a value, and now `parts` with the pointer part's id, so two pointers can be compared on the same form.
 
 ```
 node --test extensions/fields/fields.test.js
@@ -47,9 +49,13 @@ python3 extensions/views/check_views.py --folder extensions/fields
 
 ## Open
 
-- `lib/collect.js` and the pointer are exercised in a browser by hand and by one scripted run; they have no automated browser test in continuous integration.
+- The guide loop and the card's placement have tests that run without a browser. The pointers themselves are exercised in a browser by scripted runs outside continuous integration.
 - `setValue()` sets a control's value through the element prototype and fires `input` and `change`, so a framework that tracks input state sees it. UNVERIFIED against any specific framework version.
 - Filling the page's controls is the "show" route. The "do" route sends the collected values to the application's own action handler through `../runtime/decide.py`. The two are not connected yet.
 - A `person-only` value typed into the page is still in the page. This draft keeps it from the AI; it does not protect it from other scripts on the page.
 - The scanner reads only native controls. Custom widgets built from `div`s are not seen and need a declared field entry.
-- The pointer's label can cover the control's own label. A second version should place it clear of it.
+- `pointer.box.v1`'s label can cover the control's own label. `pointer.spotlight.v1` puts its words in a card clear of the control.
+- `show` and `press` steps record no events. Only field steps are measured, so where people stop in the non-field part of a guide is not yet known.
+- The steps of the demo's guide are written in the page. An application declaring its own guide (a screen's steps as data, next to its actions) is not specified.
+- The dimmed page stays clickable by design. A step that must hold the person to one control is not offered.
+- The spotlight was run in headless Chromium at 1180 and 390 pixels wide. It has not been tried in Safari or Firefox, with a screen reader, or on a real phone.

@@ -37,31 +37,56 @@ export function setValue(el, value) {
 
 const read = (el) => (el.type === "checkbox" ? el.checked : el.value);
 
-// ask(step) resolves to "next" or "skip" when the person presses a button.
-// onEvent receives complete measurement events (../../runtime/event.schema.json). They never carry a value.
-// meta: { action, environment, source } from the application. A fresh session id is made for each run.
-export async function run(steps, { root, pointer, ask, onEvent: sink = () => {}, meta = {} }) {
+// One CloudEvent per step (../../runtime/event.schema.json). Scalars that a router filters on are attributes; the rest is data.
+// meta: { action, environment, source } from the application. A fresh session id is made for each run. Events never carry a value.
+export function emitter(sink = () => {}, meta = {}) {
   const session = globalThis.crypto.randomUUID();
-  const environment = meta.environment ?? "dev";
-  // One CloudEvent per step. Scalars that a router filters on are attributes; the rest is data.
-  const onEvent = ({ event, ...data }) => sink({
+  return ({ event, ...data }) => sink({
     specversion: "1.0", id: globalThis.crypto.randomUUID(), source: meta.source ?? "/mcpl/unnamed", type: TYPE_PREFIX + event,
     time: new Date().toISOString(), subject: meta.action ?? "unnamed", datacontenttype: "application/json",
-    environment, audience: "user", session, data: { schema: 2, ...data } });
-  const results = {};
+    environment: meta.environment ?? "dev", audience: "user", session, data: { schema: 2, ...data } });
+}
+
+// Resolves when the person does the thing itself: presses Enter in a one-line field, or clicks the control. off() stops listening.
+export function acted(el, kind) {
+  let off = () => {};
+  const done = new Promise((resolve) => {
+    const isLine = kind === "enter" && el.tagName === "INPUT" && el.type !== "checkbox";
+    const on = kind === "press" ? ["click", () => resolve("pressed")] : ["keydown", (e) => { if (isLine && e.key === "Enter") { e.preventDefault(); resolve("next"); } }];
+    el.addEventListener(...on);
+    off = () => el.removeEventListener(...on);
+  });
+  return { done, off };
+}
+
+// One field: put the suggestion in (assisted only), light it, wait, record how it ended.
+// ask(step, info) resolves to "next", "skip", "back" or "stop". Returns that answer. Nothing is recorded for "back" or "stop".
+export async function fillStep(step, el, { pointer, ask, emit, results, info = {}, parts }) {
+  const extra = parts ? { parts } : {};
+  if (step.discarded) emit({ event: "field.discarded", field: step.field, term: step.term, ...extra });
+  if (step.mode === "confirm") setValue(el, step.value);
+  pointer.point(el, step.label, { lock: step.fill === "person-only" });
+  el.focus({ preventScroll: true });
+  emit({ event: "field.pointed", field: step.field, term: step.term, ...extra });
+  const enter = acted(el, "enter");
+  const answer = await Promise.race([ask(step, info), enter.done]);
+  enter.off();
+  if (answer === "back" || answer === "stop") return answer;
+  const value = read(el);
+  const status = answer === "skip" ? "skipped" : step.fill === "person-only" ? "entered" : step.mode === "confirm" && value === step.value ? "confirmed" : step.mode === "confirm" ? "changed" : "entered";
+  results[step.field] = step.fill === "assisted" ? { status, value } : { status };
+  emit({ event: "field.filled", field: step.field, term: step.term, status, ...extra });
+  return answer;
+}
+
+// Fields only, in order, no going back. ask(step) resolves to "next" or "skip" when the person presses a button.
+// onEvent receives complete measurement events.
+export async function run(steps, { root, pointer, ask, onEvent, meta = {}, parts }) {
+  const emit = emitter(onEvent, meta), results = {};
   for (const step of steps) {
     const el = root.querySelector(step.target.selector);
     if (!el) { results[step.field] = { status: "skipped" }; continue; }
-    if (step.discarded) onEvent({ event: "field.discarded", field: step.field, term: step.term });
-    if (step.mode === "confirm") setValue(el, step.value);
-    pointer.point(el, step.label);
-    el.focus({ preventScroll: true });
-    onEvent({ event: "field.pointed", field: step.field, term: step.term });
-    const answer = await ask(step);
-    const value = read(el);
-    const status = answer === "skip" ? "skipped" : step.fill === "person-only" ? "entered" : step.mode === "confirm" && value === step.value ? "confirmed" : step.mode === "confirm" ? "changed" : "entered";
-    results[step.field] = step.fill === "assisted" ? { status, value } : { status };
-    onEvent({ event: "field.filled", field: step.field, term: step.term, status });
+    if (await fillStep(step, el, { pointer, ask, emit, results, parts }) === "stop") break;
   }
   pointer.clear();
   return report(steps, results);

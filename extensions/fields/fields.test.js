@@ -68,3 +68,63 @@ test("the report back to the AI never carries a person-only value", () => {
   const out = report(steps, { store: { status: "confirmed", value: "Harbor Lane" }, key: { status: "entered", value: "typed-by-person" } });
   assert.deepEqual(out, [{ field: "store", status: "confirmed", value: "Harbor Lane" }, { field: "key", status: "entered" }, { field: "plan", status: "skipped" }]);
 });
+
+// --- the spotlight card's position, and the guide loop ---
+import { placeCard } from "./parts/pointer.spotlight.v1.js";
+import { guide } from "./lib/guide.js";
+
+test("spotlight card: below when there is room, above when there is not, a sheet on a narrow screen, never off the screen", () => {
+  const card = { width: 360, height: 180 }, desk = { width: 1200, height: 800 };
+  assert.equal(placeCard({ left: 100, top: 100, width: 200, height: 48 }, card, desk).side, "below");
+  const above = placeCard({ left: 100, top: 700, width: 200, height: 48 }, card, desk);
+  assert.equal(above.side, "above");
+  assert.ok(above.y >= 8 && above.y + card.height <= 700);
+  const right = placeCard({ left: 1150, top: 100, width: 40, height: 40 }, card, desk);
+  assert.ok(right.x + card.width <= desk.width - 8 && right.ax <= card.width - 20);
+  assert.equal(placeCard({ left: 0, top: 0, width: 1200, height: 800 }, card, desk).side, "free");
+  const phone = { width: 390, height: 760 };
+  assert.equal(placeCard({ left: 20, top: 100, width: 350, height: 48 }, card, phone).side, "sheet-bottom");
+  assert.equal(placeCard({ left: 20, top: 600, width: 350, height: 48 }, card, phone).side, "sheet-top");
+});
+
+// A stand-in control: enough of an element for the guide loop, with no browser.
+function control(extra = {}) {
+  const on = {};
+  return { tagName: "INPUT", type: "text", value: "", focus() {}, addEventListener: (k, f) => { on[k] = f; }, removeEventListener: (k) => { delete on[k]; }, click() { on.click?.({}); }, on, ...extra };
+}
+function screen(els) { return { querySelector: (s) => els[s] ?? null }; }
+const quiet = () => ({ pointed: [], point(el, t, o) { this.pointed.push([t, o?.lock ?? false]); }, clear() {} });
+
+test("guide: a press step ends only when the control itself is pressed; fields keep their rules; secrets report no value", async () => {
+  const els = { "#go": control({ tagName: "BUTTON" }), "#name": control(), "#pw": control({ type: "password" }) };
+  const steps = [{ kind: "show", target: { selector: "#go" }, title: "Look" }, { kind: "press", target: { selector: "#go" }, title: "Press" },
+    ...plan([{ name: "name", label: "Name", term: "text", fill: "assisted", target: { selector: "#name" } }, { name: "pw", label: "Password", term: "secret", fill: "person-only", target: { selector: "#pw" } }], { name: "Ada", pw: "leak" })];
+  const events = [], p = quiet(), asked = [];
+  const ask = (step) => { asked.push(step.kind ?? step.field);
+    if (step.kind === "press") { queueMicrotask(() => els["#go"].click()); return new Promise(() => {}); } // Next is never pressed
+    if (step.field === "pw") els["#pw"].value = "typed-secret";
+    return Promise.resolve("next"); };
+  Object.defineProperty(globalThis, "HTMLInputElement", { value: class { set value(v) { this._v = v; } }, configurable: true });
+  els["#name"].dispatchEvent = () => {}; Object.defineProperty(els["#name"], "value", { get() { return this._v ?? ""; }, set(v) { this._v = v; }, configurable: true });
+  Object.defineProperty(HTMLInputElement.prototype, "value", { set(v) { this._v = v; }, configurable: true });
+  globalThis.Event ??= class { constructor(t) { this.type = t; } };
+  const out = await guide(steps, { root: screen(els), pointer: p, ask, onEvent: (e) => events.push(e), parts: ["pointer.spotlight.v1"], meta: { action: "t" } });
+  assert.deepEqual(asked, ["show", "press", "name", "pw"]);
+  assert.equal(out.isStopped, false);
+  assert.deepEqual(out.report, [{ field: "name", status: "confirmed", value: "Ada" }, { field: "pw", status: "entered" }]);
+  assert.deepEqual(p.pointed.map((x) => x[1]), [false, false, false, true]); // only the secret is lit as locked
+  const text = JSON.stringify(events);
+  assert.ok(!text.includes("typed-secret") && !text.includes("leak") && !text.includes("Ada"));
+  assert.ok(events.every((e) => e.data.parts[0] === "pointer.spotlight.v1" && e.specversion === "1.0"));
+  assert.deepEqual(events.map((e) => e.type.split(".").slice(-2).join(".")), ["field.pointed", "field.filled", "field.discarded", "field.pointed", "field.filled"]);
+});
+
+test("guide: Back returns to the step before, Stop ends it and says so, a missing control is skipped", async () => {
+  const els = { "#a": control(), "#b": control() };
+  const steps = [{ kind: "show", target: { selector: "#a" }, title: "A" }, { kind: "show", target: { selector: "#gone" }, title: "Gone" }, { kind: "show", target: { selector: "#b" }, title: "B" }];
+  const answers = ["next", "back", "next", "stop"], seen = [];
+  const out = await guide(steps, { root: screen(els), pointer: quiet(), ask: (s) => { seen.push(s.title); return Promise.resolve(answers.shift()); } });
+  assert.deepEqual(seen, ["A", "B", "A", "B"]); // Back from B goes to A, not to the missing step between them
+  assert.equal(out.isStopped, true);
+  assert.ok(!seen.includes("Gone"));
+});

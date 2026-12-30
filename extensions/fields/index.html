@@ -4,17 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MCPL guided entry demo</title>
-<meta name="claude:search" content="A demo of MCPL guided entry. It reads an example form, lists each field with its lexicon term and who may fill it, then walks through the fields one at a time with a spotlight box. Ordinary fields are filled with a suggested value to confirm; passwords and codes are typed by the person and never reported. Side panels show what an AI would receive and the events recorded.">
+<meta name="claude:search" content="A demo of MCPL guided entry. A spotlight leads a person through an example store settings screen: what to look at, which button to press, then each field of a form, one at a time. Ordinary fields are filled with a suggested value to confirm; passwords and codes are typed by the person and never reported. Side panels show what an AI would receive and the events recorded.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-/* Layout idea: the example form on the left, what the machine sees on the right, one step bar pinned to the bottom edge. */
+/* Layout idea: an example app screen on the left that the spotlight walks across, what the machine sees on the right. */
 :root{--bg:#eef2f3;--surface:#fff;--ink:#14202a;--muted:#5a6872;--line:#c9d1d6;--accent:#0b6e69;--on-accent:#fff;--stop:#b3261e;--ask:#a15c00;
 --sans:"IBM Plex Sans",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,monospace}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0f171b;--surface:#18242a;--ink:#e6eef0;--muted:#9bacb4;--line:#33464f;--accent:#3fc1b6;--on-accent:#06201e;--stop:#ff8a80;--ask:#f0b25a}}
 :root[data-theme="dark"]{color-scheme:dark;--bg:#0f171b;--surface:#18242a;--ink:#e6eef0;--muted:#9bacb4;--line:#33464f;--accent:#3fc1b6;--on-accent:#06201e;--stop:#ff8a80;--ask:#f0b25a}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--sans);--mcpl-accent:var(--accent);--mcpl-on-accent:var(--on-accent)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--sans);--mcpl-accent:var(--accent);--mcpl-on-accent:var(--on-accent);--mcpl-card:var(--surface);--mcpl-ink:var(--ink);--mcpl-muted:var(--muted);--mcpl-line:var(--line);--mcpl-lock:var(--stop);--mcpl-font:var(--sans)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .panel{border:1px solid var(--line);border-radius:14px;background:var(--surface);padding:14px 16px;min-width:0}
@@ -37,7 +37,12 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--sans);--
 </style>
 <header class="top">
   <h1>MCPL guided entry demo <span style="font:700 12px var(--sans);letter-spacing:.04em;text-transform:uppercase;padding:2px 10px;border-radius:99px;border:1px solid var(--accent);color:var(--accent);vertical-align:middle;white-space:nowrap">User view</span></h1>
-  <p>The page reads the example form, decides what each field is and who may fill it, then walks through it. An AI's suggestion fills ordinary fields for you to confirm. Passwords and codes are yours to type, and the AI is told only that you did.</p>
+  <p>A spotlight leads you across an example app: where to look, which button to press, then each field. An AI's suggestion fills ordinary fields for you to confirm. Passwords and codes are yours to type, and the AI is told only that you did.</p>
+  <div class="start">
+    <button type="button" class="btn primary" id="watch">Watch it run</button>
+    <button type="button" class="btn" id="start">Guide me</button>
+    <label class="pick">Pointer <select id="part"><option value="pointer.spotlight.v1">pointer.spotlight.v1</option><option value="pointer.box.v1">pointer.box.v1</option></select></label>
+  </div>
 </header>
 
 <main class="grid">
@@ -50,24 +55,44 @@ form{display:flex;flex-direction:column;gap:14px}
 .row input:not([type=checkbox]),.row select{min-height:48px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:16px var(--sans);padding:0 12px;width:100%}
 .check{flex-direction:row;align-items:center;gap:10px;min-height:48px}
 .check input{width:22px;height:22px;accent-color:var(--accent)}
-.start{display:flex;gap:10px;flex-wrap:wrap}
+.start{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.pick{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--muted)}
+.pick select{min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:14px var(--mono);padding:0 10px}
+.app{border:1px solid var(--line);border-radius:14px;background:var(--surface);overflow:hidden;min-width:0}
+.app-bar{display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid var(--line);font-weight:700}
+.app-bar small{font-weight:400;color:var(--muted)}
+.tabs{display:flex;gap:4px;padding:6px 10px 0;border-bottom:1px solid var(--line);overflow-x:auto}
+.tabs button{min-height:44px;padding:0 14px;border:0;border-bottom:3px solid transparent;background:none;color:var(--muted);font:600 15px var(--sans);cursor:pointer;white-space:nowrap}
+.tabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent)}
+.app-body{padding:16px;display:flex;flex-direction:column;gap:16px}
+.pay{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:14px;border:1px solid var(--line);border-radius:12px}
+.pay div{flex:1 1 200px;min-width:0}
+.pay strong{display:block}
+#pay-state{color:var(--ask);font-weight:600}
+#pay-state[data-ok]{color:var(--accent)}
+#form[hidden]{display:none}
 </style>
-<section class="panel">
-  <h2>Example form: connect your store</h2>
-  <form id="form" autocomplete="off">
-    <div class="row"><label for="store_name">Store name</label><input id="store_name" name="store_name" type="text"></div>
-    <div class="row"><label for="support_email">Support email</label><input id="support_email" name="support_email" type="email" autocomplete="email"></div>
-    <div class="row"><label for="plan">Plan</label><select id="plan" name="plan"><option value="">Choose a plan</option><option value="starter">Starter</option><option value="growth">Growth</option><option value="scale">Scale</option></select></div>
-    <div class="row check"><input id="weekly_summary" name="weekly_summary" type="checkbox"><label for="weekly_summary">Send me a weekly summary</label></div>
-    <div class="row"><label for="api_key">Payment provider API key</label><input id="api_key" name="api_key" type="text"></div>
-    <div class="row"><label for="account_password">Account password</label><input id="account_password" name="account_password" type="password" autocomplete="new-password"></div>
-    <div class="row"><label for="code">Code we texted you</label><input id="code" name="code" type="text" inputmode="numeric" autocomplete="one-time-code"></div>
-  </form>
+<section class="app" aria-label="Example app: store settings">
+  <div class="app-bar">Harbor Lane <small>store admin (example)</small></div>
+  <div class="tabs" role="tablist"><button type="button" role="tab" aria-selected="false">Orders</button><button type="button" role="tab" aria-selected="false">Products</button><button type="button" role="tab" aria-selected="true" id="tab-settings">Settings</button></div>
+  <div class="app-body">
+    <div class="pay" id="pay-card">
+      <div><strong>Payments</strong><span id="pay-state">Not connected</span></div>
+      <button type="button" class="btn primary" id="connect">Connect payments</button>
+    </div>
+    <form id="form" autocomplete="off" hidden>
+      <div class="row"><label for="store_name">Store name</label><input id="store_name" name="store_name" type="text"></div>
+      <div class="row"><label for="support_email">Support email</label><input id="support_email" name="support_email" type="email" autocomplete="email"></div>
+      <div class="row"><label for="plan">Plan</label><select id="plan" name="plan"><option value="">Choose a plan</option><option value="starter">Starter</option><option value="growth">Growth</option><option value="scale">Scale</option></select></div>
+      <div class="row check"><input id="weekly_summary" name="weekly_summary" type="checkbox"><label for="weekly_summary">Send me a weekly summary</label></div>
+      <div class="row"><label for="api_key">Payment provider API key</label><input id="api_key" name="api_key" type="text"></div>
+      <div class="row"><label for="account_password">Account password</label><input id="account_password" name="account_password" type="password" autocomplete="new-password"></div>
+      <div class="row"><label for="code">Code we texted you</label><input id="code" name="code" type="text" inputmode="numeric" autocomplete="one-time-code"></div>
+      <button type="button" class="btn primary" id="save">Save connection</button>
+    </form>
+  </div>
 </section>
-<div class="start">
-  <button type="button" class="btn primary" id="start">Start guided entry</button>
-  <button type="button" class="btn" id="reset">Clear the form</button>
-</div>
+<p class="note">Nothing on this page is sent anywhere. The store, the form and the suggested values are examples.</p>
 
 </div>
 <div class="col">
@@ -97,7 +122,7 @@ td code,.mono{font-family:var(--mono);font-size:13px}
 </section>
 <section class="panel">
   <h2>What the AI receives back</h2>
-  <ul class="lines" id="report"><li>Nothing yet. Start guided entry.</li></ul>
+  <ul class="lines" id="report"><li>Nothing yet. Run the guide.</li></ul>
 </section>
 <section class="panel">
   <h2>Events recorded</h2>
@@ -130,11 +155,18 @@ td code,.mono{font-family:var(--mono);font-size:13px}
 const $ = (id) => document.getElementById(id);
 const PROPOSAL = { store_name: "Harbor Lane Candles", support_email: "help@harborlane.example", plan: "starter", weekly_summary: true, api_key: "sk_live_EXAMPLE_the_ai_should_never_send_this" };
 const item = (text, bad) => Object.assign(document.createElement("li"), { textContent: text, className: bad ? "bad" : "" });
+const BEFORE = [
+  { kind: "show", target: { selector: "#tab-settings" }, title: "You are in Settings", say: "Payments are set up from this tab." },
+  { kind: "show", target: { selector: "#pay-card" }, title: "Payments are not connected yet", say: "This card shows the state. We will connect it now." },
+  { kind: "press", target: { selector: "#connect" }, title: "Press Connect payments", say: "Press the lit button. The form opens below it." },
+];
+const AFTER = [{ kind: "press", target: { selector: "#save" }, title: "Press Save connection", say: "Press the lit button to finish. This is an example: nothing is sent." }];
 
 try {
-  const [{ scan }, { plan, run }, part, lexicon] = await Promise.all([
-    import("./lib/scan.js"), import("./lib/collect.js"), import("./parts/pointer.box.v1.js"), fetch("./lexicon.json").then((r) => r.json())]);
-  $("part-css").textContent = part.css;
+  const [{ scan }, { plan }, { guide }, spot, box, lexicon] = await Promise.all([
+    import("./lib/scan.js"), import("./lib/collect.js"), import("./lib/guide.js"), import("./parts/pointer.spotlight.v1.js"), import("./parts/pointer.box.v1.js"), fetch("./lexicon.json").then((r) => r.json())]);
+  const PARTS = { [spot.id]: spot, [box.id]: box };
+  $("part-css").textContent = spot.css + box.css;
   const fields = scan($("form"), lexicon);
 
   for (const f of fields) {
@@ -146,44 +178,75 @@ try {
     row.children[3].textContent = f.why;
     $("worklist").append(row);
   }
-  const steps = plan(fields, PROPOSAL);
-  $("proposal").replaceChildren(...steps.filter((s) => s.mode === "confirm" || s.discarded).map((s) =>
+  const fieldSteps = plan(fields, PROPOSAL);
+  const steps = [...BEFORE, ...fieldSteps, ...AFTER];
+  $("proposal").replaceChildren(...fieldSteps.filter((s) => s.mode === "confirm" || s.discarded).map((s) =>
     s.discarded ? item(`${s.field}: thrown away before use (this field is yours only)`, true) : item(`${s.field} = ${JSON.stringify(s.value)}`)));
 
-  const pointer = part.pointer();
-  let events = [], waiting = null, running = false;
+  let events = [], waiting = null, running = false, timer = 0, pointer = null;
   const all = [];
   $("copy").addEventListener("click", async () => {
     const text = all.map((e) => JSON.stringify(e)).join("\n");
     try { await navigator.clipboard.writeText(text); $("copy").textContent = "Copied. Paste it into the staff view."; }
     catch { $("copy-out").hidden = false; $("copy-out").value = text; $("copy-out").select(); }
   });
-  const answer = (value) => { const done = waiting; waiting = null; done?.(value); };
-  $("next").addEventListener("click", () => answer("next"));
-  $("skip").addEventListener("click", () => answer("skip"));
+  // The bottom bar serves a pointer part that has no card of its own (pointer.box.v1).
+  const barAnswer = (value) => { const done = waiting; waiting = null; done?.(value); };
+  $("next").addEventListener("click", () => barAnswer("next"));
+  $("skip").addEventListener("click", () => barAnswer("skip"));
+  $("connect").addEventListener("click", () => { $("form").hidden = false; });
+  $("save").addEventListener("click", () => { $("pay-state").textContent = "Connected (example)"; $("pay-state").dataset.ok = ""; });
 
-  function ask(step) {
-    $("bar-title").textContent = step.label || step.field;
-    $("bar-text").textContent = step.fill === "person-only" ? "Type this yourself. The AI never sees it."
-      : step.mode === "confirm" ? "The AI suggests this. Change it if it's wrong." : "Enter this. The AI will be told what you entered.";
-    $("next").textContent = step.mode === "confirm" ? "Use this" : "Next";
-    return new Promise((resolve) => { waiting = resolve; });
+  const words = (step) => step.field
+    ? { title: step.label || step.field, text: step.fill === "person-only" ? "Type this yourself." : step.mode === "confirm" ? "The AI suggests this. Change it if it is wrong." : "Enter this. The AI will be told what you entered.",
+        lock: step.fill === "person-only" ? "Yours only. The AI never sees what you type here." : "", next: step.mode === "confirm" ? "Use this" : "Next" }
+    : { title: step.title, text: step.say, lock: "", next: "Next" };
+
+  // Watch mode plays the person's part on a clock. It never types into a field that is the person's only: it waits, then skips.
+  function play(step, isAuto, settle) {
+    clearTimeout(timer);
+    if (!isAuto) return;
+    const el = document.querySelector(step.target.selector);
+    timer = setTimeout(() => (step.kind === "press" ? el.click() : settle(step.fill === "person-only" ? "skip" : "next")), step.fill === "person-only" ? 2600 : step.kind === "press" ? 1500 : 1900);
+  }
+  function asker(isAuto) {
+    return (step, info) => {
+      const w = words(step);
+      if (isAuto && step.fill === "person-only") w.text = "Your turn. The demo does not type here, so it will skip.";
+      play(step, isAuto, (v) => (pointer.answer ? pointer.answer(v) : barAnswer(v)));
+      if (pointer.say) return pointer.say({ ...w, count: `Step ${info.index + 1} of ${info.total}`, canBack: info.canBack && !isAuto, canSkip: Boolean(step.field), canNext: step.kind !== "press" });
+      $("bar").hidden = false;
+      $("bar-title").textContent = w.title; $("bar-text").textContent = w.lock || w.text; $("next").textContent = w.next;
+      $("next").hidden = step.kind === "press"; $("skip").hidden = !step.field;
+      return new Promise((resolve) => { waiting = resolve; });
+    };
   }
 
-  $("start").addEventListener("click", async () => {
+  async function start(isAuto) {
     if (running) return;
-    running = true; events = []; $("form").reset(); $("bar").hidden = false; $("start").disabled = true;
+    running = true; events = [];
+    $("form").reset(); $("form").hidden = true; $("pay-state").textContent = "Not connected"; delete $("pay-state").dataset.ok;
+    $("start").disabled = $("watch").disabled = $("part").disabled = true;
     $("report").replaceChildren(item("In progress."));
-    const out = await run(steps, { root: $("form"), pointer, ask, meta: { action: "connect_store", environment: "dev", source: "/apps/guided-entry-demo/dev" }, onEvent: (e) => {
+    const part = PARTS[$("part").value];
+    pointer = part.pointer();
+    const out = await guide(steps, { root: document, pointer, ask: asker(isAuto), parts: [part.id], meta: { action: "connect_store", environment: "dev", source: "/apps/guided-entry-demo/dev" }, onEvent: (e) => {
       all.push(e); $("copy").hidden = false; $("copy").textContent = `Copy ${all.length} events for the staff view`;
       events.push(e);
       $("events").replaceChildren(...events.map((x) => item(`${x.type.split(".").slice(-2).join(".")}  ${x.data.field}  term=${x.data.term}${x.data.status ? `  status=${x.data.status}` : ""}`, x.type.endsWith("field.discarded"))));
     } });
-    $("bar").hidden = true; $("start").disabled = false; $("start").textContent = "Run it again"; running = false;
-    $("report").replaceChildren(...out.map((line) => item(JSON.stringify(line))));
-  });
-  $("reset").addEventListener("click", () => { if (!running) $("form").reset(); });
+    clearTimeout(timer);
+    pointer.remove(); pointer = null;
+    $("bar").hidden = true; running = false;
+    $("start").disabled = $("watch").disabled = $("part").disabled = false;
+    $("watch").textContent = "Watch it again";
+    $("report").replaceChildren(...(out.isStopped ? [item("Stopped before the end.")] : []), ...out.report.map((line) => item(JSON.stringify(line))));
+  }
+  $("start").addEventListener("click", () => start(false));
+  $("watch").addEventListener("click", () => start(true));
   $("form").addEventListener("submit", (e) => e.preventDefault());
+  // Show it working as soon as the page opens, unless the person has asked their device for less motion.
+  if (!matchMedia("(prefers-reduced-motion:reduce)").matches && !new URLSearchParams(location.search).has("still")) setTimeout(() => start(true), 900);
 } catch (error) {
   $("error").hidden = false; $("error").textContent = `Could not load the demo: ${error.message}`;
 }
