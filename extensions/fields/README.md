@@ -41,6 +41,8 @@ UPSTREAM (research): the same standard defines the input type states, among them
 
 **MCPL:** A pointer part exports `pointer(doc)` with `point(el, label, { lock })`, `clear()` and `remove()`. A part that carries its own words also exports `say()` and `answer()`; the demo falls back to a bar on the bottom edge for a part that does not. Each pointer is moved with `transform`. It re-measures on scroll, resize and when the control changes size, and does nothing while the page is still. It never intercepts typing or clicks. It is a registered part (`registry.json`) under the same rule as view parts: never edited, only superseded.
 
+**MCPL:** In the report back to the AI, a field with no value has `status: "skipped"` and a second identifier, `skipped_by`: `person` (shown the field, pressed Skip), `stopped` (the guide ended before the field was shown) or `not-found` (the control was not on the screen). Only `person` is a choice the person made. `guide()` also returns `stoppedAt`, the id of the step it ended on, and its report names the fields of a form it never reached.
+
 **MCPL:** Every step of a guide records `guide.pointed` when it is lit and `guide.acted` with `control` set to how it ended: `next`, `pressed`, `skip`, `back` or `stop`. Both carry the guide's id and the step's id (`field:<name>` for a field). The staff view turns these into one row per step: reached, moved on, left here, went back, median time.
 
 **MCPL:** Events are CloudEvents (`../runtime/event.schema.json`): `field.pointed`, `field.filled` with a status, and `field.discarded` when an AI suggested a value for a `person-only` field. Events carry the field's name and term, never a value, and now `parts` with the pointer part's id, so two pointers can be compared on the same form.
@@ -58,7 +60,6 @@ python3 extensions/views/check_views.py --folder extensions/fields
 - A `person-only` value typed into the page is still in the page. This draft keeps it from the AI; it does not protect it from other scripts on the page.
 - The scanner reads only native controls. Custom widgets built from `div`s are not seen and need a declared field entry.
 - `pointer.box.v1`'s label can cover the control's own label. `pointer.spotlight.v1` puts its words in a card clear of the control.
-- After Stop, fields that were never reached are reported to the AI as `skipped`, the same word as a field the person chose to skip. The report cannot tell the two apart yet.
 - A guide's `target` is a CSS selector, so a guide breaks when the application renames an id. Nothing checks a guide against the screen it is for.
 - How an AI is offered the declared guides, and how it picks one, is not specified. The demo runs the one guide it has.
 - `guide.schema.json` is a draft and is not referenced from `core/`. Whether a guide belongs beside the action entry it serves is the founder's decision.

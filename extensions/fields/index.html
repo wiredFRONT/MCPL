@@ -238,7 +238,7 @@ try {
     $("bar").hidden = true; running = false;
     $("start").disabled = $("watch").disabled = $("part").disabled = false;
     $("watch").textContent = "Watch it again";
-    $("report").replaceChildren(...(out.isStopped ? [item("Stopped before the end.")] : []), ...out.report.map((line) => item(JSON.stringify(line))));
+    $("report").replaceChildren(...(out.isStopped ? [item(`Stopped at ${out.stoppedAt}. Fields after it were never shown.`)] : []), ...out.report.map((line) => item(JSON.stringify(line))));
   }
   $("start").addEventListener("click", () => start(false));
   $("watch").addEventListener("click", () => start(true));

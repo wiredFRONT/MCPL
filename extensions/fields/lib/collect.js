@@ -17,11 +17,18 @@ export function plan(fields, proposal = {}) {
 }
 
 // What goes back to the AI. A person-only field reports that it was entered, and nothing else.
+// A field with no value carries two things: status "skipped", and skipped_by, which says why it has none:
+//   person     the person was shown the field and pressed Skip
+//   stopped    the guide ended before this field was shown; the person never saw it
+//   not-found  the control was not on the screen, so there was nothing to show
+// Only "person" is a choice the person made. The other two say nothing about what the person wants.
+export const SKIPPED_BY = ["person", "stopped", "not-found"];
 export function report(steps, results) {
   return steps.map((step) => {
-    const result = results[step.field] ?? { status: "skipped" };
+    const result = results[step.field] ?? { status: "skipped", skipped_by: "stopped" };
     const line = { field: step.field, status: result.status };
-    if (step.fill === "assisted" && result.status !== "skipped") line.value = result.value;
+    if (result.status === "skipped") line.skipped_by = result.skipped_by ?? "person";
+    else if (step.fill === "assisted") line.value = result.value;
     return line;
   });
 }
@@ -85,7 +92,7 @@ export async function run(steps, { root, pointer, ask, onEvent, meta = {}, parts
   const emit = emitter(onEvent, meta), results = {};
   for (const step of steps) {
     const el = root.querySelector(step.target.selector);
-    if (!el) { results[step.field] = { status: "skipped" }; continue; }
+    if (!el) { results[step.field] = { status: "skipped", skipped_by: "not-found" }; continue; }
     if (await fillStep(step, el, { pointer, ask, emit, results, parts }) === "stop") break;
   }
   pointer.clear();

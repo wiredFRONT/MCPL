@@ -66,7 +66,7 @@ test("an AI value proposed for a person-only field is dropped and flagged", () =
 test("the report back to the AI never carries a person-only value", () => {
   const steps = plan(fields, { store: "Harbor Lane" });
   const out = report(steps, { store: { status: "confirmed", value: "Harbor Lane" }, key: { status: "entered", value: "typed-by-person" } });
-  assert.deepEqual(out, [{ field: "store", status: "confirmed", value: "Harbor Lane" }, { field: "key", status: "entered" }, { field: "plan", status: "skipped" }]);
+  assert.deepEqual(out, [{ field: "store", status: "confirmed", value: "Harbor Lane" }, { field: "key", status: "entered" }, { field: "plan", status: "skipped", skipped_by: "stopped" }]);
 });
 
 // --- the spotlight card's position, and the guide loop ---
@@ -152,4 +152,29 @@ test("a declared guide: the sample matches its schema's shape, and a fields step
   assert.equal(scans, 1);
   assert.deepEqual(seen, ["settings-tab", "payments-card", "open-form", "store_name", "save"]);
   assert.deepEqual(out.report, [{ field: "store_name", status: "confirmed", value: "X" }]);
+});
+
+test("skipped carries a second identifier: the person's choice, a guide that stopped first, and a control that was not there are told apart", async () => {
+  const f = (name) => ({ name, label: name, term: "text", fill: "assisted", target: { selector: `#${name}` } });
+  const els = { "#a": control(), "#b": control(), "#d": control() }; // #c is not on the screen
+  const answers = { a: "skip", b: "next", d: "stop" };
+  const out = await guide(plan([f("a"), f("b"), f("c"), f("d"), f("e")], { a: "kept-out", b: "B" }), { root: screen(els), pointer: quiet(), ask: (s) => Promise.resolve(answers[s.field]) });
+  assert.deepEqual(out.report, [
+    { field: "a", status: "skipped", skipped_by: "person" },
+    { field: "b", status: "confirmed", value: "B" },
+    { field: "c", status: "skipped", skipped_by: "not-found" },
+    { field: "d", status: "skipped", skipped_by: "stopped" },
+    { field: "e", status: "skipped", skipped_by: "stopped" },
+  ]);
+  assert.equal(out.stoppedAt, "field:d");
+  assert.ok(!JSON.stringify(out.report).includes("kept-out")); // a skipped field reports no value, whoever skipped it
+});
+
+test("a form the guide never reached is still in the report, every field marked as not shown", async () => {
+  const doc = read("./samples/connect-store.guide.json");
+  const made = fromDoc(doc, { lexicon, scan: () => [{ name: "store_name", label: "Store name", term: "text", fill: "assisted", target: { selector: "#n" } }] });
+  const els = { "#tab-settings": control(), "#form": control() };
+  const out = await guide(made.steps, { root: screen(els), pointer: quiet(), ask: () => Promise.resolve("stop") });
+  assert.deepEqual(out.report, [{ field: "store_name", status: "skipped", skipped_by: "stopped" }]);
+  assert.equal(out.stoppedAt, "settings-tab");
 });
