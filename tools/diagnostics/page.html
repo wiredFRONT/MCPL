@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MCPL diagnostics</title>
+<meta name="claude:search" content="A health page for the MCPL framework, built from its own automated checks. It shows how many scripted guide runs pass, which kinds of control a guide can handle, how many tokens a model must read, and whether shared definitions agree. Tiles, bars and tables with copy buttons; a project status dashboard.">
+<style id="ui-css"></style>
+<style>
+/* Layout idea: the finding as the headline, four tiles, then three sections that each go sentence, picture, table. */
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--ui-bg);color:var(--ui-ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+header,main{max-width:1100px;margin:0 auto;padding:0 16px}
+header{padding-top:28px}
+h1{font-size:clamp(26px,4.4vw,40px);line-height:1.1;margin:0 0 8px;font-weight:800;letter-spacing:-.01em}
+h2{font-size:22px;margin:0 0 4px}h3{font-size:16px;margin:18px 0 6px}
+.sub{color:var(--ui-soft);margin:0;font-size:14px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:20px 0}
+section{background:var(--ui-surface);border:1px solid var(--ui-line);border-radius:16px;padding:18px;margin:0 0 16px}
+.lede{margin:0 0 14px;color:var(--ui-soft)}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.filters button[aria-pressed=true]{border-color:var(--ui-info);box-shadow:inset 0 0 0 1px var(--ui-info)}
+.filters input{min-height:44px;flex:1 1 180px;border-radius:10px;border:1px solid var(--ui-line);background:var(--ui-bg);color:var(--ui-ink);font:16px inherit;font-family:inherit;padding:0 12px}
+details{border-top:1px solid var(--ui-line);padding:10px 0}details:last-child{padding-bottom:0}
+summary{cursor:pointer;display:flex;gap:10px;align-items:baseline;min-height:32px}
+summary .name{font-weight:600}
+.about{color:var(--ui-soft);margin:6px 0 10px;font-size:14px}
+.problems{color:var(--ui-ink);font-size:14px;margin:6px 0;padding-left:20px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px}
+.note{color:var(--ui-soft);font-size:14px}
+code{font:13px ui-monospace,SFMono-Regular,Menlo,monospace;overflow-wrap:anywhere}
+#error{border-color:var(--ui-bad)}
+footer{max-width:1100px;margin:0 auto;padding:8px 16px 40px;color:var(--ui-soft);font-size:13px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="finding">Reading the checks</h1>
+  <p class="sub" id="stamp"></p>
+  <div class="tiles" id="tiles"></div>
+</header>
+<main>
+  <section id="error" hidden></section>
+  <section aria-labelledby="h-cov">
+    <h2 id="h-cov">What a guide can do today</h2>
+    <p class="lede" id="cov-lede"></p>
+    <div id="cov-bar"></div>
+    <div class="filters" id="cov-filters"></div>
+    <div id="cov-table"></div>
+  </section>
+  <section aria-labelledby="h-runs">
+    <h2 id="h-runs">Guide runs</h2>
+    <p class="lede">Each run is a scripted person going through a guide. It passes only if the report to the AI, the order of events and the final state of the page are exactly right.</p>
+    <div id="runs"></div>
+  </section>
+  <section aria-labelledby="h-tok">
+    <h2 id="h-tok">What a model has to read</h2>
+    <p class="lede" id="tok-lede"></p>
+    <div class="cols" id="tok-bars"></div>
+    <h3>Every text MCPL shows a model, against its limit</h3>
+    <div id="tok-table"></div>
+  </section>
+  <section aria-labelledby="h-not">
+    <h2 id="h-not">What this page does not tell you</h2>
+    <ul id="not"></ul>
+    <details><summary><span class="name">What the words mean</span></summary>
+      <p class="about"><b>Guide:</b> steps an application declares to lead a person across one of its screens. <b>Run:</b> one scripted pass through a guide, with fixed expectations. <b>Proven:</b> a committed run shows it working. <b>Partial:</b> the browser's own control works; the same control built by a component library is not seen. <b>Token:</b> the unit a model's input is counted in; fewer means cheaper and faster. <b>Form:</b> one way of writing the same report for a model.</p>
+    </details>
+  </section>
+</main>
+<footer id="foot"></footer>
+<script type="module">
+{
+  const $ = (id) => document.getElementById(id);
+  try {
+    const [ui, data] = await Promise.all([import("./ui/ui.js"), fetch("./data.json").then((r) => r.json())]);
+    const { h, tile, badge, stateBar, bars, meter, table } = ui;
+    $("ui-css").textContent = ui.css;
+
+    // --- headline, stamp, tiles ---
+    const bad = data.checks.filter((c) => c.tone === "bad");
+    const cov = [...data.coverage.widgets, ...data.coverage.needs], count = (s) => cov.filter((r) => r.state === s).length;
+    $("finding").textContent = bad.length ? `${bad.length} check${bad.length > 1 ? "s need" : " needs"} attention: ${bad.map((c) => c.label.toLowerCase()).join(", ")}` : `Every check passes. ${count("proven")} of ${cov.length} guide abilities are proven; ${count("none")} are not built yet.`;
+    $("stamp").textContent = `From the repository's own checks at commit ${data.commit.sha}, run ${new Date(data.generated).toLocaleString()}. Nothing on this page is typed in.`;
+    $("tiles").replaceChildren(...data.checks.map(tile));
+
+    // --- coverage: sentence, bar, table with filters ---
+    const TONE = { proven: "good", "built-unproven": "warn", partial: "warn", broken: "bad", none: "none", "not-needed": "none" };
+    const WORD = { proven: "Proven", "built-unproven": "Built, not proven", partial: "Partly", broken: "Broken", none: "Not built", "not-needed": "Not needed" };
+    const order = ["proven", "partial", "built-unproven", "broken", "none", "not-needed"];
+    $("cov-lede").textContent = `${cov.length} kinds of thing a guide may need to lead a person through: one for each of the ${data.coverage.widgets.length} kinds of control in the web's accessibility standard, and ${data.coverage.needs.length} that real applications need beyond single controls.`;
+    $("cov-bar").replaceChildren(stateBar(order.filter((s) => count(s)).map((s) => ({ label: WORD[s].toLowerCase(), value: count(s), tone: TONE[s] })), { label: "Guide abilities by state" }));
+    let state = "all", query = "";
+    const drawCov = () => {
+      const rows = cov.filter((r) => (state === "all" || r.state === state) && `${r.need} ${r.note}`.toLowerCase().includes(query));
+      $("cov-table").replaceChildren(table([
+        { head: "A guide can", cell: (r) => r.need },
+        { head: "State", cell: (r) => badge(TONE[r.state], WORD[r.state]), text: (r) => WORD[r.state] },
+        { head: "In plain words", cell: (r) => r.note },
+        { head: "Shown by", cell: (r) => (r.evidence ? h("code", {}, r.evidence.split("/").pop()) : ""), text: (r) => r.evidence ?? "" },
+      ], rows, { caption: `${rows.length} of ${cov.length} shown` }));
+    };
+    $("cov-filters").replaceChildren(
+      ...["all", ...order.filter((s) => count(s))].map((s) => h("button", { type: "button", class: "ui-btn", ariaPressed: String(s === "all"), onclick: (e) => { state = s; for (const b of $("cov-filters").querySelectorAll("button")) b.ariaPressed = String(b === e.currentTarget); drawCov(); } }, s === "all" ? `All ${cov.length}` : `${WORD[s]} ${count(s)}`)),
+      h("input", { type: "search", id: "cov-search", placeholder: "Find a control or a need", ariaLabel: "Find a control or a need", oninput: (e) => { query = e.target.value.toLowerCase(); drawCov(); } }));
+    drawCov();
+
+    // --- runs: one block per area, one line per case, detail on demand ---
+    const short = (id) => id.split(".").slice(1, -1).join(".");
+    $("runs").replaceChildren(...data.areas.map((a) => h("div", {},
+      h("h3", {}, `${a.title}: ${a.passed} of ${a.count} pass`), h("p", { class: "note" }, h("code", {}, a.folder)),
+      a.cases.map((c) => h("details", { open: !c.passed },
+        h("summary", {}, badge(c.passed ? "good" : "bad", c.passed ? "Pass" : "Fail"), h("span", { class: "name" }, c.name.charAt(0).toUpperCase() + c.name.slice(1))),
+        h("p", { class: "about" }, c.about),
+        c.problems.length ? h("ul", { class: "problems" }, c.problems.map((p) => h("li", {}, p))) : null,
+        table([{ head: "Setup", cell: (s) => `${s.id}: ${s.what}` }, { head: "Fields", cell: (s) => String(s.facts.fields), num: true }, { head: "Events", cell: (s) => String(s.facts.events), num: true },
+               ...a.variants.map((v) => ({ head: `Tokens, ${short(v)} form`, cell: (s) => String(s.variants[v].tokens), num: true }))],
+          Object.entries(c.setups).map(([id, s]) => ({ id, ...s })), { copy: false }),
+        Object.entries(c.skipped).map(([s, why]) => h("p", { class: "note" }, `Not run under the ${s} setup: ${why}.`)))))));
+
+    // --- tokens: with and without, per area; then the budget table ---
+    const pct = (a, b) => Math.round((1 - a / b) * 100);
+    const kit = data.areas.find((a) => a.total.large) ?? data.areas[0], [v0, v1] = kit.variants, big = kit.total.large ?? kit.total.small;
+    $("tok-lede").textContent = `With the ${short(v1)} form a model reads ${pct(big[v1].with_mcpl, big[v0].without_mcpl)}% less than the bare form would cost it, on the larger setup. These are sizes of input, not runs of a model.`;
+    $("tok-bars").replaceChildren(...data.areas.map((a) => h("div", {}, h("h3", {}, a.title),
+      bars(Object.entries(a.total).map(([s, t]) => ({ label: `${s} setup, all ${a.count} cases`, bars: [...a.variants.map((v) => ({ value: t[v].with_mcpl })), { value: t[a.variants[0]].without_mcpl }] })),
+        { series: [...a.variants.map((v) => `with MCPL, ${short(v)}`), "without: the form's HTML"], unit: `tokens a model must read (${data.counter.split(" ")[0]})` }))));
+    $("tok-table").replaceChildren(table([
+      { head: "Text", cell: (b) => h("code", {}, b.name), text: (b) => b.name }, { head: "What it is", cell: (b) => b.what },
+      { head: "Tokens", cell: (b) => String(b.tokens), num: true }, { head: "Limit", cell: (b) => String(b.ceiling ?? "none"), num: true },
+      { head: "Used", cell: (b) => meter(b.tokens, b.ceiling ?? b.tokens), text: (b) => (b.ceiling ? `${Math.round((b.tokens / b.ceiling) * 100)}%` : "") }], data.budget));
+
+    $("not").replaceChildren(...data.not_measured.map((t) => h("li", {}, t)));
+    $("foot").textContent = `Token counter: ${data.counter}. It compares forms of the same text; it is not a bill for any other model family.`;
+  } catch (error) {
+    $("error").hidden = false; $("error").textContent = `This page could not read its data: ${error.message}`;
+  }
+}
+</script>
+</body>
+</html>

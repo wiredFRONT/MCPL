@@ -22,3 +22,5 @@ What no upstream specification defines. Everything in this folder is labeled MCP
 `kit/` contains a **draft** of what an existing application adds to its pages: one custom element (`<mcpl-guide>`), an event sender, and conformance cases that define guided entry as data so that an implementation in another language can be checked against them. See `kit/README.md`.
 
 `contract/` holds every word and default that more than one file must agree on, a generated JavaScript copy, and layered settings. `tools/contract.py --check` fails the build on drift. See `contract/README.md`.
+
+`ui/` is the start of the component library: dependency-free primitives (tile, badge, state bar, bars, meter, table, copy) with canonical ids. `tools/diagnostics/` is the first page built from them. See `ui/README.md`.

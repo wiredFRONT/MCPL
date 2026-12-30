@@ -65,6 +65,11 @@ jobs:
         run: |
           node tools/coverage.mjs --check
           node --test tools/coverage.test.mjs
+      - name: "UI primitives and the diagnostics page: built from the live checks and opened in a browser"
+        run: |
+          node --test extensions/ui/ui.test.js
+          node --test tools/diagnostics/diagnostics.test.mjs
+          node tools/diagnostics/build.mjs
       - name: "Harness: keep the generated cards"
         if: always()
         uses: actions/upload-artifact@v4
@@ -73,6 +78,7 @@ jobs:
           path: |
             extensions/*/cases/*/out/
             extensions/*/out/
+            tools/diagnostics/out/site/
       - name: "Draft measure: summarizer tests, example events current and valid"
         run: |
           node --test extensions/measure/summarize.test.js
