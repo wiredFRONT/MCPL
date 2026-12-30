@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "id": "look.explain",
+  "title": "be shown something and told what it is",
+  "aria": [],
+  "step": "show",
+  "state": "proven",
+  "note": "A show step lights anything and says what it is.",
+  "evidence": [
+    "extensions/kit/cases/01-a-full-run"
+  ]
+}

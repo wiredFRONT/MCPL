@@ -24,7 +24,8 @@ after(async () => { await browser?.close(); server?.close(); rmSync(dir, { recur
 test("the data comes from the checks: every area that follows the layout, every coverage row, every budgeted text", () => {
   assert.deepEqual(data.checks.map((c) => c.id), ["cases", "coverage", "tokens", "contract"]);
   assert.ok(data.areas.length >= 2 && data.areas.every((a) => a.cases.length === a.count && a.cases.every((c) => c.about.length > 0)));
-  assert.equal(data.coverage.widgets.length, 29);
+  assert.equal(data.abilities.roles, 29);
+  assert.ok(data.abilities.rows.length >= 40 && data.abilities.rows.every((r) => r.id === `${r.group}.${r.path.split("/").pop()}`));
   assert.ok(data.budget.every((b) => typeof b.tokens === "number"));
   assert.ok(data.not_measured.length >= 3);
 });
@@ -37,7 +38,7 @@ test("the packed site is self-contained and the page draws it with no errors, at
     await page.goto(url);
     await page.waitForSelector(".ui-tile");
     assert.equal(await page.locator(".ui-tile").count(), 4);
-    assert.equal(await page.locator("#cov-table tbody tr").count(), 49);
+    assert.equal(await page.locator("#cov-table tbody tr").count(), data.abilities.rows.length);
     assert.equal(await page.locator("#runs details").count(), data.areas.reduce((n, a) => n + a.count, 0));
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false, `sideways scroll at ${width}`);
     assert.deepEqual(errors, []);
@@ -52,10 +53,10 @@ test("filter, search and copy work; a failing check changes the headline and its
   await page.goto(url);
   await page.waitForSelector(".ui-tile");
   await page.getByRole("button", { name: /^Not built/ }).click();
-  assert.match(await page.textContent("#cov-table caption"), /^18 of 49/);
+  assert.equal(await page.textContent("#cov-table caption"), `${data.abilities.rows.filter((r) => r.state === "none").length} of ${data.abilities.rows.length} shown`);
   await page.getByRole("button", { name: /^All/ }).click();
-  await page.fill("#cov-search", "radiogroup");
-  assert.match(await page.textContent("#cov-table caption"), /^1 of 49/);
+  await page.fill("#cov-search", "radiogroup"); // found by the standard's name for the control, which is not in the title
+  assert.match(await page.textContent("#cov-table caption"), /^1 of /);
   await page.locator("#tok-table").getByRole("button", { name: "Copy as CSV" }).click();
   assert.match(await page.evaluate(() => navigator.clipboard.readText()), /^Text,What it is,Tokens,Limit,Used\r\n/);
   // The same page with one check failing: nothing else about the page is told that it failed.

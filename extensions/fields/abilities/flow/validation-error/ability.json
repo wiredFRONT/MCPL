@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "id": "flow.validation-error",
+  "title": "deal with an error the application shows",
+  "aria": [],
+  "step": null,
+  "state": "none",
+  "note": "The guide does not read the application's error state. It moves on when the person presses Next."
+}

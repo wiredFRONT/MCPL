@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "id": "look.grid",
+  "title": "be shown a cell in a grid",
+  "aria": [
+    "grid",
+    "gridcell",
+    "treegrid"
+  ],
+  "step": "show",
+  "state": "partial",
+  "note": "A cell can be lit or pressed by selector. Editing a cell's value is not supported."
+}

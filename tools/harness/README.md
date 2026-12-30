@@ -31,6 +31,10 @@ Rules, each enforced by the runner or by git:
 6. A variant must give back what went in. The runner rebuilds the input from each variant's text and fails on a difference.
 7. The runner knows folders, setups, variants, goldens, tokens and cards. It knows nothing about any area. An area's knowledge lives in its `harness.mjs`.
 
+## Where cases live
+
+The runner treats every folder under an area that holds a `case.json` as a case, at any depth. An area may keep them in `cases/` (`extensions/kit`) or nest them under what they prove (`extensions/fields/abilities/<group>/<ability>/cases/<case>/`). A case's id is its path with the folder names `cases` and `abilities` left out.
+
 ## Areas whose cases need a real page
 
 An adapter may export `start()` and `stop()`; the runner calls them once around all the area's cases. `browser.mjs` gives such an adapter a static server over the repository and one headless Chromium with motion turned off. `host.html` is the page a case's `page.html` is placed in. An adapter may answer `{ skipped: "why" }` for a setup that does not apply to it; the reason is written to the case's result. `extensions/fields` is the first such area.

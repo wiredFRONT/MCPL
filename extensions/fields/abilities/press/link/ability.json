@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "id": "press.link",
+  "title": "follow a link",
+  "aria": [
+    "link"
+  ],
+  "step": "press",
+  "state": "partial",
+  "note": "Works while the page stays. A link that loads a new page ends the guide: nothing carries it across a page load."
+}

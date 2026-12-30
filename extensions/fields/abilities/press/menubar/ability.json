@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "id": "press.menubar",
+  "title": "use a menu bar",
+  "aria": [
+    "menubar"
+  ],
+  "step": "press",
+  "state": "built-unproven",
+  "note": "As menu."
+}

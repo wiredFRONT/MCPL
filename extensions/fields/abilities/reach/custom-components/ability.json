@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "id": "reach.custom-components",
+  "title": "use a control built by a component library, not a native input",
+  "aria": [],
+  "step": null,
+  "state": "none",
+  "note": "The scanner reads input, select and textarea only. Buttons with role=combobox, role=switch or role=checkbox are not seen. If the applications MCPL is added to are built with such libraries, this is the largest gap for real use. Which libraries those applications use was not checked."
+}

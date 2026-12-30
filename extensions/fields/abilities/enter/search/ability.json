@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "id": "enter.search",
+  "title": "type or confirm a search",
+  "aria": [
+    "searchbox"
+  ],
+  "step": "fields",
+  "state": "proven",
+  "note": "input type=search is read as text; Enter moves on."
+}

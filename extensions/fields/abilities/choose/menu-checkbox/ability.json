@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "id": "choose.menu-checkbox",
+  "title": "tick an item in a menu",
+  "aria": [
+    "menuitemcheckbox"
+  ],
+  "step": null,
+  "state": "none",
+  "note": "Could be pressed, but its checked state is not read or reported."
+}

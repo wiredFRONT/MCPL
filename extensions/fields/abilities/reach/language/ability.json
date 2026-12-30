@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "id": "reach.language",
+  "title": "be guided in their own language",
+  "aria": [],
+  "step": null,
+  "state": "partial",
+  "note": "The kit's own sentences can be replaced. A guide file is one language."
+}

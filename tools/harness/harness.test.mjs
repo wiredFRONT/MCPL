@@ -59,7 +59,8 @@ const FIELDS = new URL("../../extensions/fields", import.meta.url).pathname;
 
 test("the fields area passes in a real browser, and says the large setup does not apply to it", async () => {
   const { results, summary } = await runArea(FIELDS, { mode: "check" });
-  assert.ok(summary.cases >= 8);
+  assert.ok(summary.cases >= 10);
+  assert.ok(results.every((r) => /^[a-z-]+\/[a-z-]+\/[a-z-]+$/.test(r.case))); // group/ability/case
   assert.equal(summary.passed, summary.cases);
   for (const r of results) { assert.ok(r.setups.small); assert.match(r.skipped.large, /run as written/); }
 });
@@ -69,11 +70,12 @@ test("a real-page case fails when the page ends in the wrong state, even if the 
   try {
     cpSync(new URL("../../extensions", import.meta.url).pathname, join(dir, "extensions"), { recursive: true });
     cpSync(new URL("../../tools", import.meta.url).pathname, join(dir, "tools"), { recursive: true });
-    const path = join(dir, "extensions/fields/cases/02-radio-group/case.json"), c = JSON.parse(readFileSync(path, "utf8"));
+    const path = join(dir, "extensions/fields/abilities/choose/radio-group/cases/selects-the-matching-button/case.json"), c = JSON.parse(readFileSync(path, "utf8"));
     c.expect.dom["#plan-starter"].checked = true; // claim the wrong button ends up chosen
     writeFileSync(path, JSON.stringify(c));
     const { results } = await runArea(join(dir, "extensions/fields"), { mode: "check" });
-    assert.ok(results[1].problems.some((p) => p.includes('"#plan-starter" checked')));
-    assert.equal(results[0].passed, true);
+    const radio = results.find((r) => r.case === "choose/radio-group/selects-the-matching-button");
+    assert.ok(radio.problems.some((p) => p.includes('"#plan-starter" checked')));
+    assert.equal(results.filter((r) => !r.passed).length, 1);
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });

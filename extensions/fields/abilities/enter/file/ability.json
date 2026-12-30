@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "id": "enter.file",
+  "title": "pick a file",
+  "aria": [],
+  "step": "fields",
+  "state": "proven",
+  "note": "A file input is the person's only. A suggested file name is dropped; the report says entered and carries no name."
+}

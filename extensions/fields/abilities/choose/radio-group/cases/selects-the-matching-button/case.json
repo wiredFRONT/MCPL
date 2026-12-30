@@ -1,0 +1,72 @@
+{
+  "name": "a radio group is one field: the suggestion selects the matching button and changes no button's value",
+  "about": "Before this case existed a suggestion was written into the first button's value. Here the matching button must be the checked one and every button must keep its own value. A suggestion that is not one of the options is not placed at all.",
+  "guide": {
+    "schema": 1,
+    "id": "guide.choose-plan.v1",
+    "action": "choose_plan",
+    "title": "Choose your plan",
+    "steps": [
+      {
+        "id": "details",
+        "kind": "fields",
+        "form": {
+          "selector": "#signup"
+        }
+      }
+    ]
+  },
+  "proposal": {
+    "plan": "growth",
+    "billing": "weekly"
+  },
+  "person": [
+    {
+      "step": "field:plan",
+      "do": "next"
+    },
+    {
+      "step": "field:billing",
+      "on": "#billing-yearly",
+      "check": true,
+      "do": "next"
+    }
+  ],
+  "expect": {
+    "stoppedAt": null,
+    "report": [
+      {
+        "field": "plan",
+        "status": "confirmed",
+        "value": "growth"
+      },
+      {
+        "field": "billing",
+        "status": "entered",
+        "value": "yearly"
+      }
+    ],
+    "dom": {
+      "#plan-starter": {
+        "checked": false,
+        "value": "starter"
+      },
+      "#plan-growth": {
+        "checked": true,
+        "value": "growth"
+      },
+      "#plan-scale": {
+        "checked": false,
+        "value": "scale"
+      },
+      "#billing-monthly": {
+        "checked": false,
+        "value": "monthly"
+      },
+      "#billing-yearly": {
+        "checked": true,
+        "value": "yearly"
+      }
+    }
+  }
+}

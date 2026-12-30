@@ -1,0 +1,59 @@
+{
+  "name": "a route change with no page load: the guide carries on into the screen the application swaps in",
+  "about": "The link changes the address with the History API and replaces the view, as a single-page application does. The form in the next step does not exist until then.",
+  "guide": {
+    "schema": 1,
+    "id": "guide.rename-yourself.v1",
+    "action": "rename_yourself",
+    "title": "Change your display name",
+    "steps": [
+      {
+        "id": "go",
+        "kind": "press",
+        "target": {
+          "selector": "#go-settings"
+        },
+        "title": "Press Settings"
+      },
+      {
+        "id": "details",
+        "kind": "fields",
+        "form": {
+          "selector": "#settings"
+        }
+      }
+    ]
+  },
+  "proposal": {
+    "display_name": "Ada"
+  },
+  "person": [
+    {
+      "step": "go",
+      "on": "#go-settings",
+      "do": "press"
+    },
+    {
+      "step": "field:display_name",
+      "do": "next"
+    }
+  ],
+  "expect": {
+    "stoppedAt": null,
+    "report": [
+      {
+        "field": "display_name",
+        "status": "confirmed",
+        "value": "Ada"
+      }
+    ],
+    "dom": {
+      "#display_name": {
+        "value": "Ada"
+      }
+    }
+  },
+  "never": [
+    "Ada"
+  ]
+}

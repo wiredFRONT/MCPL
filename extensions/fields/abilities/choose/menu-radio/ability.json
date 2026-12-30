@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "id": "choose.menu-radio",
+  "title": "choose one item in a menu",
+  "aria": [
+    "menuitemradio"
+  ],
+  "step": null,
+  "state": "none",
+  "note": "Could be pressed, but which item is chosen is not read or reported."
+}

@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "id": "look.splitter",
+  "title": "drag a splitter",
+  "aria": [
+    "separator"
+  ],
+  "step": null,
+  "state": "none",
+  "note": "A focusable separator is a splitter the person drags. Dragging is not supported."
+}

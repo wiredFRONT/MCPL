@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "id": "flow.next-page",
+  "title": "carry on after a page load",
+  "aria": [],
+  "step": null,
+  "state": "none",
+  "note": "A full page load ends the guide. Nothing stores where it was."
+}

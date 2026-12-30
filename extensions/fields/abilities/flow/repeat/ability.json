@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "id": "flow.repeat",
+  "title": "repeat steps for each of several items",
+  "aria": [],
+  "step": null,
+  "state": "none",
+  "note": "No loop."
+}

@@ -1,0 +1,47 @@
+{
+  "name": "a search box: the suggestion is confirmed and pressing Enter in the box moves on",
+  "about": "A search box is read as text. Enter in a one-line box is the same as pressing Next. The search text is in the report and in no event.",
+  "guide": {
+    "schema": 1,
+    "id": "guide.find-product.v1",
+    "action": "find_product",
+    "title": "Find a product",
+    "steps": [
+      {
+        "id": "details",
+        "kind": "fields",
+        "form": {
+          "selector": "#finder"
+        }
+      }
+    ]
+  },
+  "proposal": {
+    "query": "candles"
+  },
+  "person": [
+    {
+      "step": "field:query",
+      "on": "#query",
+      "do": "enter"
+    }
+  ],
+  "expect": {
+    "stoppedAt": null,
+    "report": [
+      {
+        "field": "query",
+        "status": "confirmed",
+        "value": "candles"
+      }
+    ],
+    "dom": {
+      "#query": {
+        "value": "candles"
+      }
+    }
+  },
+  "never": [
+    "candles"
+  ]
+}

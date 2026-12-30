@@ -1,0 +1,57 @@
+{
+  "name": "picking a file is the person's only: a suggested file name is dropped and the report says entered, with no name",
+  "about": "A file control is person-only in the lexicon. The AI learns that a file was picked and nothing about which.",
+  "guide": {
+    "schema": 1,
+    "id": "guide.add-photo.v1",
+    "action": "add_photo",
+    "title": "Add a profile photo",
+    "steps": [
+      {
+        "id": "details",
+        "kind": "fields",
+        "form": {
+          "selector": "#upload"
+        }
+      }
+    ]
+  },
+  "proposal": {
+    "avatar": "suggested-by-ai.png"
+  },
+  "person": [
+    {
+      "step": "field:avatar",
+      "on": "#avatar",
+      "files": [
+        "my-private-photo.png"
+      ],
+      "do": "next"
+    }
+  ],
+  "expect": {
+    "stoppedAt": null,
+    "report": [
+      {
+        "field": "avatar",
+        "status": "entered"
+      }
+    ],
+    "dom": {
+      "#avatar": {
+        "files": 1
+      }
+    },
+    "events": [
+      "guide.pointed field:avatar",
+      "field.discarded avatar",
+      "field.pointed avatar",
+      "field.filled avatar entered",
+      "guide.acted field:avatar next"
+    ]
+  },
+  "never": [
+    "suggested-by-ai.png",
+    "my-private-photo.png"
+  ]
+}

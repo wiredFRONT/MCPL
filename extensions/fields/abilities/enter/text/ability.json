@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "id": "enter.text",
+  "title": "type or confirm text in a text box",
+  "aria": [
+    "textbox"
+  ],
+  "step": "fields",
+  "state": "proven",
+  "note": "A native input or textarea inside a form. Suggested, confirmed, changed or typed by the person.",
+  "evidence": [
+    "extensions/kit/cases/01-a-full-run"
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "name": "a number box: the person replaces the suggestion and the new number is reported as changed",
+  "about": "Proves the number term on a real number box, and that typing over a suggestion is reported with the typed value.",
+  "guide": {
+    "schema": 1,
+    "id": "guide.set-seats.v1",
+    "action": "set_seats",
+    "title": "Set the number of seats",
+    "steps": [
+      {
+        "id": "details",
+        "kind": "fields",
+        "form": {
+          "selector": "#team"
+        }
+      }
+    ]
+  },
+  "proposal": {
+    "seats": 3
+  },
+  "person": [
+    {
+      "step": "field:seats",
+      "on": "#seats",
+      "fill": "5",
+      "do": "next"
+    }
+  ],
+  "expect": {
+    "stoppedAt": null,
+    "report": [
+      {
+        "field": "seats",
+        "status": "changed",
+        "value": "5"
+      }
+    ],
+    "dom": {
+      "#seats": {
+        "value": "5"
+      }
+    }
+  }
+}

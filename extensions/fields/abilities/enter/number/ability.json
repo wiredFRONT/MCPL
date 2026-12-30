@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "id": "enter.number",
+  "title": "set a number in a number box",
+  "aria": [
+    "spinbutton"
+  ],
+  "step": "fields",
+  "state": "proven",
+  "note": "input type=number is set and reported. A numeric suggestion that is kept is reported as confirmed."
+}

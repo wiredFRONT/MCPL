@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "id": "press.tree",
+  "title": "press an item in a tree",
+  "aria": [
+    "tree",
+    "treeitem"
+  ],
+  "step": "press",
+  "state": "partial",
+  "note": "An item can be pressed by selector. Expanding to reach a hidden item is the guide author's job, step by step."
+}

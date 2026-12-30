@@ -2,7 +2,9 @@
 // assisted field:    the AI's proposed value is put in the control; the person confirms or changes it.
 // person-only field: the person types it. No AI value is ever placed there, and none is ever reported back.
 
+import { CONTROL } from "../abilities/index.js";
 import { EVENTS, SKIPPED_BY, TYPE_PREFIX } from "../../contract/contract.js";
+import { fallback } from "./native.js";
 export { SKIPPED_BY, TYPE_PREFIX };
 
 export function plan(fields, proposal = {}) {
@@ -12,7 +14,7 @@ export function plan(fields, proposal = {}) {
     const offered = Object.hasOwn(proposal, field.name) && fits;
     const assisted = field.fill === "assisted";
     return { field: field.name, label: field.label, term: field.term, fill: field.fill, target: field.target,
-             ...(field.group ? { group: field.group } : {}),
+             ...(field.control ? { control: field.control } : {}), ...(field.group ? { group: field.group } : {}),
              mode: assisted && offered ? "confirm" : "enter",
              ...(assisted && offered ? { value: proposal[field.name] } : {}),
              // An AI that proposes a value for a person-only field made a mistake worth counting. The value is dropped here.
@@ -36,21 +38,13 @@ export function report(steps, results) {
   });
 }
 
-// Put a value in a control so that frameworks which track input state see it as typed.
-// `group` is a radio group's name: the value is set by pressing the button that carries it, and read from the pressed one.
-const radios = (el, group) => [...(el.ownerDocument ?? el.getRootNode()).querySelectorAll(`input[type="radio"][name="${CSS.escape(group)}"]`)];
-export function setValue(el, value, group) {
-  if (group) { const match = radios(el, group).find((r) => r.value === String(value)); if (match && !match.checked) match.click(); return; }
-  if (el.type === "checkbox") { if (el.checked !== Boolean(value)) el.click(); return; }
-  const proto = el.tagName === "TEXTAREA" ? HTMLTextAreaElement.prototype : el.tagName === "SELECT" ? HTMLSelectElement.prototype : HTMLInputElement.prototype;
-  Object.getOwnPropertyDescriptor(proto, "value").set.call(el, value);
-  el.dispatchEvent(new Event("input", { bubbles: true }));
-  el.dispatchEvent(new Event("change", { bubbles: true }));
-}
-
+// Setting and reading a control is its ability's handler's job (../abilities/<group>/<ability>/control.js).
+// A step that names no handler, because the caller built its own field list, gets the same behaviour chosen from the element.
+const handlerOf = (step) => CONTROL[step?.control] ?? fallback;
+export const setValue = (el, value, step) => handlerOf(step).set(el, value, step);
+const read = (el, step) => handlerOf(step).read(el, step);
 // A control gives its value back as text ("7"); a suggestion may be a number (7). They are the same answer. A tick stays a boolean.
 const same = (got, offered) => (typeof got === "boolean" ? got === Boolean(offered) : String(got) === String(offered));
-const read = (el, group) => (group ? radios(el, group).find((r) => r.checked)?.value ?? "" : el.type === "checkbox" ? el.checked : el.value);
 
 // One CloudEvent per step (../../runtime/event.schema.json). Scalars that a router filters on are attributes; the rest is data.
 // meta: { action, environment, source } from the application. A fresh session id is made for each run. Events never carry a value.
@@ -79,16 +73,15 @@ export function acted(el, kind) {
 export async function fillStep(step, el, { pointer, ask, emit, results, info = {}, parts }) {
   const extra = parts ? { parts } : {};
   if (step.discarded) emit({ event: "field.discarded", field: step.field, term: step.term, ...extra });
-  if (step.mode === "confirm") setValue(el, step.value, step.group);
+  if (step.mode === "confirm") setValue(el, step.value, step);
   pointer.point(el, step.label, { lock: step.fill === "person-only" });
-  const group = step.group ? radios(el, step.group) : [];
-  (group.find((r) => r.checked) ?? group[0] ?? el).focus({ preventScroll: true });
+  (handlerOf(step).focus?.(el, step) ?? el).focus({ preventScroll: true });
   emit({ event: "field.pointed", field: step.field, term: step.term, ...extra });
   const enter = acted(el, "enter");
   const answer = await Promise.race([ask(step, info), enter.done]);
   enter.off();
   if (answer === "back" || answer === "stop") return answer;
-  const value = read(el, step.group);
+  const value = read(el, step);
   const status = answer === "skip" ? "skipped" : step.fill === "person-only" ? "entered" : step.mode === "confirm" && same(value, step.value) ? "confirmed" : step.mode === "confirm" ? "changed" : "entered";
   results[step.field] = step.fill === "assisted" ? { status, value } : { status };
   emit({ event: "field.filled", field: step.field, term: step.term, status, ...extra });

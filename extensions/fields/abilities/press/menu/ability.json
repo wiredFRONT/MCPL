@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "id": "press.menu",
+  "title": "open a menu and press an item",
+  "aria": [
+    "menu",
+    "menuitem"
+  ],
+  "step": "press",
+  "state": "proven",
+  "note": "Two press steps: the control that opens the menu, then the item. The item is looked up only when its step is reached."
+}

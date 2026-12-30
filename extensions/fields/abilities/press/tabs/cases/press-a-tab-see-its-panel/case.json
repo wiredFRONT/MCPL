@@ -1,0 +1,71 @@
+{
+  "name": "tabs: light the tab list, have the person press a tab, then light the panel it opened",
+  "about": "The panel does not exist as a visible control until the tab is pressed. Each step looks its control up when it is reached.",
+  "guide": {
+    "schema": 1,
+    "id": "guide.find-invoices.v1",
+    "action": "find_invoices",
+    "title": "Find your invoices",
+    "steps": [
+      {
+        "id": "tabs",
+        "kind": "show",
+        "target": {
+          "selector": "#tabs"
+        },
+        "title": "These are the sections of your account"
+      },
+      {
+        "id": "open-billing",
+        "kind": "press",
+        "target": {
+          "selector": "#tab-billing"
+        },
+        "title": "Press Billing"
+      },
+      {
+        "id": "invoices",
+        "kind": "show",
+        "target": {
+          "selector": "#panel-billing"
+        },
+        "title": "Your invoices are here"
+      }
+    ]
+  },
+  "person": [
+    {
+      "step": "tabs",
+      "do": "next"
+    },
+    {
+      "step": "open-billing",
+      "on": "#tab-billing",
+      "do": "press"
+    },
+    {
+      "step": "invoices",
+      "do": "next"
+    }
+  ],
+  "expect": {
+    "stoppedAt": null,
+    "report": [],
+    "dom": {
+      "#panel-billing": {
+        "hidden": false
+      },
+      "#panel-profile": {
+        "hidden": true
+      }
+    },
+    "events": [
+      "guide.pointed tabs",
+      "guide.acted tabs next",
+      "guide.pointed open-billing",
+      "guide.acted open-billing pressed",
+      "guide.pointed invoices",
+      "guide.acted invoices next"
+    ]
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "id": "look.scrollbar",
+  "title": "scroll to the control",
+  "aria": [
+    "scrollbar"
+  ],
+  "step": null,
+  "state": "not-needed",
+  "note": "The pointer scrolls its target into view. No step needs to operate a scrollbar."
+}

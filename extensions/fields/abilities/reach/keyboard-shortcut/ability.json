@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "id": "reach.keyboard-shortcut",
+  "title": "use a keyboard shortcut",
+  "aria": [],
+  "step": null,
+  "state": "none",
+  "note": "A step cannot ask for or detect a key combination."
+}

@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "id": "choose.select",
+  "title": "choose from a drop-down list",
+  "aria": [
+    "combobox",
+    "listbox",
+    "option"
+  ],
+  "step": "fields",
+  "state": "partial",
+  "note": "A native select is set and reported; proven in a real page. A custom combobox (a button that opens a list) is not seen."
+}

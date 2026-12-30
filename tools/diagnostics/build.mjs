@@ -6,7 +6,7 @@ import { execFileSync } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { check as coverageCheck } from "../coverage.mjs";
+import { STATES, lint, rows as abilityRows } from "../abilities.mjs";
 import { runArea } from "../harness/run.mjs";
 import { COUNTER, tokens } from "../tokens/counter.mjs";
 import { surfaces } from "../tokens/count.mjs";
@@ -15,8 +15,8 @@ const ROOT = fileURLToPath(new URL("../../", import.meta.url));
 const json = (p) => JSON.parse(readFileSync(join(ROOT, p), "utf8"));
 const sh = (cmd, args) => { try { return { ok: true, out: execFileSync(cmd, args, { cwd: ROOT, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim() }; } catch (e) { return { ok: false, out: `${e.stdout ?? ""}${e.stderr ?? ""}`.trim() }; } };
 
-// An area is any folder under extensions/ that follows the golden layout: it has harness.mjs and cases/.
-export const areaFolders = () => readdirSync(join(ROOT, "extensions")).filter((d) => existsSync(join(ROOT, "extensions", d, "harness.mjs")) && existsSync(join(ROOT, "extensions", d, "cases"))).sort();
+// An area is any folder under extensions/ that has a harness adapter. Its cases are found by the runner, at any depth.
+export const areaFolders = () => readdirSync(join(ROOT, "extensions")).filter((d) => existsSync(join(ROOT, "extensions", d, "harness.mjs"))).sort();
 
 export async function gather() {
   const areas = [];
@@ -24,27 +24,27 @@ export async function gather() {
     const dir = join(ROOT, "extensions", folder), { results, summary, variantIds } = await runArea(dir, { mode: "check" });
     const { area } = await import(join(dir, "harness.mjs"));
     areas.push({ id: area.id, title: area.title, folder: `extensions/${folder}`, variants: variantIds, total: summary.total, passed: summary.passed, count: summary.cases,
-      cases: results.map((r) => ({ id: r.case, name: r.name.replace(/^\d+\s+/, ""), about: readFileSync(join(dir, "cases", r.case, "README.md"), "utf8").split("\n").slice(2).join(" ").trim(),
+      cases: results.map((r) => ({ id: r.case, name: r.name.replace(/^\d+\s+/, ""), folder: `extensions/${folder}/${r.path}`, about: readFileSync(join(dir, r.path, "README.md"), "utf8").split("\n").slice(2).join(" ").trim(),
         passed: r.passed, problems: r.problems, skipped: r.skipped ?? {}, setups: r.setups })) });
   }
-  const coverage = json("extensions/fields/coverage.json"), cov = coverageCheck();
+  const layout = await lint(), rows = abilityRows(layout.abilities);
   const { ceilings } = json("tools/tokens/budget.json");
   const budget = surfaces().map((s) => ({ name: s.name, what: s.what, tokens: tokens(s.text), ceiling: ceilings[s.name] ?? null }));
   const contract = sh("python3", ["tools/contract.py", "--check"]);
   const git = sh("git", ["log", "-1", "--format=%h|%cI|%s"]).out.split("|");
   const cases = areas.reduce((n, a) => n + a.count, 0), passing = areas.reduce((n, a) => n + a.passed, 0);
-  const rows = [...coverage.widgets, ...coverage.needs], proven = rows.filter((r) => r.state === "proven").length, broken = rows.filter((r) => r.state === "broken").length, none = rows.filter((r) => r.state === "none").length;
+  const proven = rows.filter((r) => r.state === "proven").length, broken = rows.filter((r) => r.state === "broken").length, none = rows.filter((r) => r.state === "none").length;
   const over = budget.filter((b) => b.ceiling === null || b.tokens > b.ceiling).length;
   return {
     schema: 1, generated: new Date().toISOString(), counter: COUNTER, commit: { sha: git[0] ?? "", date: git[1] ?? "", subject: git.slice(2).join("|") },
     // The four things a person looks at first. `tone` is a meaning (good, warn, bad, info); the page maps it to a mark and a colour.
     checks: [
       { id: "cases", label: "Guide runs", value: `${passing} of ${cases}`, tone: passing === cases ? "good" : "bad", plain: passing === cases ? "Every scripted run of a guide did exactly what it must." : `${cases - passing} scripted run(s) did not do what they must.` },
-      { id: "coverage", label: "Abilities proven", value: `${proven} of ${rows.length}`, tone: broken ? "bad" : "info", plain: broken ? `${broken} kind(s) of control are handled wrongly.` : `${none} kinds of thing a guide may need are not built yet.` },
+      { id: "coverage", label: "Abilities proven", value: `${proven} of ${rows.length}`, tone: broken || layout.problems.length ? "bad" : "info", plain: layout.problems.length ? `${layout.problems.length} ability folder(s) break the layout.` : broken ? `${broken} abilit${broken > 1 ? "ies are" : "y is"} handled wrongly.` : `${none} abilities a guide may need are not built yet.` },
       { id: "tokens", label: "Token budget", value: `${budget.length - over} of ${budget.length}`, tone: over ? "bad" : "good", plain: over ? `${over} text(s) a model reads grew past their limit.` : "Every text a model reads is within its limit." },
       { id: "contract", label: "Shared words", value: contract.ok ? "In sync" : "Drifted", tone: contract.ok ? "good" : "bad", plain: contract.ok ? "Every copy of every shared word and default agrees." : contract.out.split("\n")[0] },
     ],
-    areas, coverage: { states: coverage.states, widgets: coverage.widgets, needs: coverage.needs, problems: cov.problems }, budget,
+    areas, abilities: { states: STATES, groups: layout.groups, roles: layout.roles, rows, problems: layout.problems }, budget,
     not_measured: ["Whether a model finishes a task more often with MCPL than without. No model is run by these checks.", "Any real person using a guide. Every run here is scripted.", "Token counts for any model family other than the one counter named on this page."],
   };
 }

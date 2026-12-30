@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "id": "flow.undo",
+  "title": "undo what the guide just did",
+  "aria": [],
+  "step": null,
+  "state": "none",
+  "note": "The action entry declares undo. A guide has no step for it."
+}

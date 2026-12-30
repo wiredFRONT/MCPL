@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "id": "choose.radio-group",
+  "title": "choose one of a radio group",
+  "aria": [
+    "radio",
+    "radiogroup"
+  ],
+  "step": "fields",
+  "state": "partial",
+  "note": "A native radio group is one field: the suggestion selects the matching button and no button's value changes; proven in a real page. Buttons with role=radio that are not inputs are not seen."
+}

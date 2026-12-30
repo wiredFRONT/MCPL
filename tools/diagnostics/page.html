@@ -65,7 +65,7 @@ footer{max-width:1100px;margin:0 auto;padding:8px 16px 40px;color:var(--ui-soft)
     <h2 id="h-not">What this page does not tell you</h2>
     <ul id="not"></ul>
     <details><summary><span class="name">What the words mean</span></summary>
-      <p class="about"><b>Guide:</b> steps an application declares to lead a person across one of its screens. <b>Run:</b> one scripted pass through a guide, with fixed expectations. <b>Proven:</b> a committed run shows it working. <b>Partial:</b> the browser's own control works; the same control built by a component library is not seen. <b>Token:</b> the unit a model's input is counted in; fewer means cheaper and faster. <b>Form:</b> one way of writing the same report for a model.</p>
+      <p class="about"><b>Guide:</b> steps an application declares to lead a person across one of its screens. <b>Run:</b> one scripted pass through a guide, with fixed expectations. <b>Proven:</b> a committed run shows it working. <b>Ability:</b> one thing a guide can lead a person to do, such as choosing from a radio group. <b>Partial:</b> the browser's own control works; the same control built by a component library is not seen. <b>Token:</b> the unit a model's input is counted in; fewer means cheaper and faster. <b>Form:</b> one way of writing the same report for a model.</p>
     </details>
   </section>
 </main>
@@ -80,7 +80,7 @@ footer{max-width:1100px;margin:0 auto;padding:8px 16px 40px;color:var(--ui-soft)
 
     // --- headline, stamp, tiles ---
     const bad = data.checks.filter((c) => c.tone === "bad");
-    const cov = [...data.coverage.widgets, ...data.coverage.needs], count = (s) => cov.filter((r) => r.state === s).length;
+    const cov = data.abilities.rows, count = (s) => cov.filter((r) => r.state === s).length;
     $("finding").textContent = bad.length ? `${bad.length} check${bad.length > 1 ? "s need" : " needs"} attention: ${bad.map((c) => c.label.toLowerCase()).join(", ")}` : `Every check passes. ${count("proven")} of ${cov.length} guide abilities are proven; ${count("none")} are not built yet.`;
     $("stamp").textContent = `From the repository's own checks at commit ${data.commit.sha}, run ${new Date(data.generated).toLocaleString()}. Nothing on this page is typed in.`;
     $("tiles").replaceChildren(...data.checks.map(tile));
@@ -89,21 +89,21 @@ footer{max-width:1100px;margin:0 auto;padding:8px 16px 40px;color:var(--ui-soft)
     const TONE = { proven: "good", "built-unproven": "warn", partial: "warn", broken: "bad", none: "none", "not-needed": "none" };
     const WORD = { proven: "Proven", "built-unproven": "Built, not proven", partial: "Partly", broken: "Broken", none: "Not built", "not-needed": "Not needed" };
     const order = ["proven", "partial", "built-unproven", "broken", "none", "not-needed"];
-    $("cov-lede").textContent = `${cov.length} kinds of thing a guide may need to lead a person through: one for each of the ${data.coverage.widgets.length} kinds of control in the web's accessibility standard, and ${data.coverage.needs.length} that real applications need beyond single controls.`;
+    $("cov-lede").textContent = `${cov.length} abilities in ${Object.keys(data.abilities.groups).length} groups. Together they account for all ${data.abilities.roles} kinds of control in the web's accessibility standard, plus what real applications need beyond single controls. Each ability is one folder in the repository.`;
     $("cov-bar").replaceChildren(stateBar(order.filter((s) => count(s)).map((s) => ({ label: WORD[s].toLowerCase(), value: count(s), tone: TONE[s] })), { label: "Guide abilities by state" }));
     let state = "all", query = "";
     const drawCov = () => {
-      const rows = cov.filter((r) => (state === "all" || r.state === state) && `${r.need} ${r.note}`.toLowerCase().includes(query));
+      const rows = cov.filter((r) => (state === "all" || r.state === state) && `${r.id} ${r.title} ${r.note} ${r.aria.join(" ")}`.toLowerCase().includes(query));
       $("cov-table").replaceChildren(table([
-        { head: "A guide can", cell: (r) => r.need },
+        { head: "A guide can lead a person to", cell: (r) => h("span", {}, r.title, h("br"), h("code", {}, r.id)), text: (r) => `${r.title} (${r.id})` },
         { head: "State", cell: (r) => badge(TONE[r.state], WORD[r.state]), text: (r) => WORD[r.state] },
         { head: "In plain words", cell: (r) => r.note },
-        { head: "Shown by", cell: (r) => (r.evidence ? h("code", {}, r.evidence.split("/").pop()) : ""), text: (r) => r.evidence ?? "" },
+        { head: "Proof", cell: (r) => (r.proof.length ? `${r.proof.length} run${r.proof.length > 1 ? "s" : ""}` : ""), text: (r) => r.proof.join(" ") },
       ], rows, { caption: `${rows.length} of ${cov.length} shown` }));
     };
     $("cov-filters").replaceChildren(
       ...["all", ...order.filter((s) => count(s))].map((s) => h("button", { type: "button", class: "ui-btn", ariaPressed: String(s === "all"), onclick: (e) => { state = s; for (const b of $("cov-filters").querySelectorAll("button")) b.ariaPressed = String(b === e.currentTarget); drawCov(); } }, s === "all" ? `All ${cov.length}` : `${WORD[s]} ${count(s)}`)),
-      h("input", { type: "search", id: "cov-search", placeholder: "Find a control or a need", ariaLabel: "Find a control or a need", oninput: (e) => { query = e.target.value.toLowerCase(); drawCov(); } }));
+      h("input", { type: "search", id: "cov-search", placeholder: "Find an ability or a control", ariaLabel: "Find an ability or a control", oninput: (e) => { query = e.target.value.toLowerCase(); drawCov(); } }));
     drawCov();
 
     // --- runs: one block per area, one line per case, detail on demand ---

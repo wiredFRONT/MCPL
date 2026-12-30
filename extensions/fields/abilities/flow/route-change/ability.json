@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "id": "flow.route-change",
+  "title": "carry on after the application changes screen with no page load",
+  "aria": [],
+  "step": "press",
+  "state": "proven",
+  "note": "A link that changes the address with the History API and swaps the view: the next step finds its form in the new view. Proven in a plain page, not inside a framework's router."
+}

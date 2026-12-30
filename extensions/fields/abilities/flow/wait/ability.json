@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "id": "flow.wait",
+  "title": "wait for something to finish or appear",
+  "aria": [],
+  "step": null,
+  "state": "none",
+  "note": "The first thing a real application needs: a step that holds until a control exists, a request finishes or a message shows."
+}

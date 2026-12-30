@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "id": "look.progress",
+  "title": "wait on a progress bar",
+  "aria": [
+    "progressbar"
+  ],
+  "step": null,
+  "state": "none",
+  "note": "Nothing waits. A guide cannot hold on a step until an upload or a save finishes."
+}

@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "id": "flow.confirm",
+  "title": "confirm before something that cannot be undone",
+  "aria": [],
+  "step": null,
+  "state": "none",
+  "note": "A guide has no confirm step. The decision path on the server can answer confirm for a proposal; that is a different mechanism and is not part of a guide."
+}

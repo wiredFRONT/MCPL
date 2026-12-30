@@ -1,0 +1,43 @@
+{
+  "name": "a slider: a numeric suggestion that is kept is reported as confirmed, not changed",
+  "about": "A control gives its value back as text. A suggestion of the number 7 that comes back as the text 7 is the same answer.",
+  "guide": {
+    "schema": 1,
+    "id": "guide.set-volume.v1",
+    "action": "set_volume",
+    "title": "Set the volume",
+    "steps": [
+      {
+        "id": "details",
+        "kind": "fields",
+        "form": {
+          "selector": "#tuning"
+        }
+      }
+    ]
+  },
+  "proposal": {
+    "volume": 7
+  },
+  "person": [
+    {
+      "step": "field:volume",
+      "do": "next"
+    }
+  ],
+  "expect": {
+    "stoppedAt": null,
+    "report": [
+      {
+        "field": "volume",
+        "status": "confirmed",
+        "value": "7"
+      }
+    ],
+    "dom": {
+      "#volume": {
+        "value": "7"
+      }
+    }
+  }
+}

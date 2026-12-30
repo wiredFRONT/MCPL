@@ -1,0 +1,12 @@
+{
+  "about": "The groups abilities are filed under. A group is what the person does, not which control does it. Every folder under abilities/ must be one of these, and every one of these must have a folder.",
+  "groups": {
+    "enter": "put a value into a control",
+    "choose": "pick one or more of several offered answers",
+    "press": "operate a control that does something when pressed",
+    "look": "be shown something, with nothing to enter",
+    "flow": "get from one step to the next across time, pages and outcomes",
+    "reach": "get to a control at all, whoever the person is and however the page is built",
+    "protect": "keep what is the person's away from the AI"
+  }
+}

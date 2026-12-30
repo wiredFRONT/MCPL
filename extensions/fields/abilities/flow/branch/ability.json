@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "id": "flow.branch",
+  "title": "take different steps for different states or roles",
+  "aria": [],
+  "step": null,
+  "state": "none",
+  "note": "A guide is one straight line. No branch, no condition."
+}

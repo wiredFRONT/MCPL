@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "id": "reach.frames",
+  "title": "use a control inside an iframe or a shadow root",
+  "aria": [],
+  "step": null,
+  "state": "none",
+  "note": "Controls are found with querySelector on the page, which reaches neither."
+}

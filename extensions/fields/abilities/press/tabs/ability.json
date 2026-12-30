@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "id": "press.tabs",
+  "title": "open a tab and see its panel",
+  "aria": [
+    "tab",
+    "tablist",
+    "tabpanel"
+  ],
+  "step": "press",
+  "state": "proven",
+  "note": "A press step ends when the person presses the tab."
+}

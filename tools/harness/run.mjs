@@ -15,13 +15,25 @@
 //
 // Every case runs under every setup in setups.json, and every variant is measured in each. Nothing here knows what
 // an area does: it only walks folders, calls the adapter, compares goldens, counts tokens and draws cards.
-import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { COUNTER, tokens } from "../tokens/counter.mjs";
 import { card } from "./card.mjs";
 
 const { setups } = JSON.parse(readFileSync(new URL("./setups.json", import.meta.url), "utf8"));
+// Every folder under an area that holds a case.json is a case, at any depth. Its id is its path with the "cases" and
+// "abilities" folder names left out: abilities/choose/select/cases/confirmed -> choose/select/confirmed.
+export function findCases(dir, at = "") {
+  const out = [];
+  for (const name of readdirSync(join(dir, at)).sort()) {
+    if (["out", "variants", "node_modules", "lib", "parts", "samples"].includes(name) || !statSync(join(dir, at, name)).isDirectory()) continue;
+    const here = at ? `${at}/${name}` : name;
+    if (existsSync(join(dir, here, "case.json"))) out.push({ id: here.split("/").filter((p) => p !== "cases" && p !== "abilities").join("/"), home: join(dir, here) });
+    else out.push(...findCases(dir, here));
+  }
+  return out;
+}
 const shown = (path) => relative(process.cwd(), path) || ".";
 const short = (id) => id.split(".").slice(1, -1).join(".") || id;
 
@@ -30,9 +42,9 @@ export async function runArea(dir, { mode = "run", impl } = {}) {
   const variantIds = Object.keys(area.variants), results = [];
   await area.start?.(); // an area that needs a browser opens it once for all its cases
   try {
-  for (const id of readdirSync(join(dir, "cases")).sort()) {
-    const home = join(dir, "cases", id), c = JSON.parse(readFileSync(join(home, "case.json"), "utf8"));
-    const result = { area: area.id, case: id, name: c.name, counter: COUNTER, problems: [], setups: {} };
+  for (const { id, home } of findCases(dir)) {
+    const c = JSON.parse(readFileSync(join(home, "case.json"), "utf8"));
+    const result = { area: area.id, case: id, path: relative(dir, home), name: c.name, counter: COUNTER, problems: [], setups: {} };
     if (!existsSync(join(home, "README.md"))) result.problems.push("the case folder has no README.md saying what it proves");
     for (const [setupId, setup] of Object.entries(setups)) {
       let ran;
@@ -64,7 +76,7 @@ export async function runArea(dir, { mode = "run", impl } = {}) {
     if (done.length) {
       const first = result.setups[done[0]].variants, [a, b] = variantIds, saved = b ? Math.round((1 - first[b].tokens / first[a].tokens) * 100) : 0;
       writeFileSync(join(home, "out", "card.svg"), card({
-        title: c.name.replace(/^\d+\s+/, ""), subtitle: `MCPL · ${area.title} · case ${id.slice(0, 2)}`, passed: result.passed, problems: result.problems.length,
+        title: c.name.replace(/^\d+\s+/, ""), subtitle: `MCPL · ${area.title} · ${id}`, passed: result.passed, problems: result.problems.length,
         headline: b ? `${short(b)} form: ${saved}% fewer tokens than ${short(a)}, nothing lost` : `${first[a].tokens} tokens`,
         series: variantIds.map(short), unit: `${area.what} (${COUNTER.split(" ")[0]})`,
         groups: done.map((s) => ({ label: `${s}: ${result.setups[s].facts.fields} fields`, bars: variantIds.map((v) => ({ name: short(v), value: result.setups[s].variants[v].tokens })) })),
@@ -102,6 +114,6 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
     for (const p of r.problems) console.log(`       ${p}`);
     for (const [s, row] of Object.entries(r.setups)) console.log(`       ${s.padEnd(6)} ${String(row.facts.fields).padStart(3)} fields  ${variantIds.map((v) => `${v} ${String(row.variants[v].tokens).padStart(4)}`).join("   ")}   without MCPL ${String(row.arms[variantIds[0]].without_mcpl).padStart(4)}`);
   }
-  console.log(`\n${summary.passed} of ${summary.cases} cases pass. Cards: ${dir}/cases/*/out/card.svg and ${dir}/out/summary.svg`);
+  console.log(`\n${summary.passed} of ${summary.cases} cases pass. Cards: out/card.svg in each case folder under ${dir}, and ${dir}/out/summary.svg`);
   if (mode === "check" && summary.passed !== summary.cases) process.exit(1);
 }

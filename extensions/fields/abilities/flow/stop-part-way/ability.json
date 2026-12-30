@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "id": "flow.stop-part-way",
+  "title": "stop part-way and have the AI told exactly what was and was not done",
+  "aria": [],
+  "step": "fields",
+  "state": "proven",
+  "note": "Three kinds of skipped and the step the guide stopped at.",
+  "evidence": [
+    "extensions/kit/cases/03-three-kinds-of-skipped",
+    "extensions/kit/cases/04-stopped-before-the-form-was"
+  ]
+}

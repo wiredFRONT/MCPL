@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "id": "enter.slider",
+  "title": "set a slider",
+  "aria": [
+    "slider"
+  ],
+  "step": "fields",
+  "state": "partial",
+  "note": "input type=range is set and reported; proven in a real page. A custom slider is not seen."
+}

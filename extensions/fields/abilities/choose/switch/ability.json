@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "id": "choose.switch",
+  "title": "turn a switch on or off",
+  "aria": [
+    "switch"
+  ],
+  "step": null,
+  "state": "none",
+  "note": "Only a native checkbox is seen. An element with role=switch, which is how most component libraries build one, is not."
+}

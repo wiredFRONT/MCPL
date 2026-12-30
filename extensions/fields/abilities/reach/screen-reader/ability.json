@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "id": "reach.screen-reader",
+  "title": "be guided with a screen reader",
+  "aria": [],
+  "step": null,
+  "state": "none",
+  "note": "The card is a live region and the buttons are real buttons. Not tried with any screen reader."
+}

@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "id": "press.button",
+  "title": "press a button",
+  "aria": [
+    "button"
+  ],
+  "step": "press",
+  "state": "proven",
+  "note": "A press step ends when the person presses the control itself.",
+  "evidence": [
+    "extensions/kit/cases/01-a-full-run"
+  ]
+}

@@ -1,1 +1,0 @@
-{"confirmed":{"volume":"7","query":"candles"},"changed":{"seats":"5"}}

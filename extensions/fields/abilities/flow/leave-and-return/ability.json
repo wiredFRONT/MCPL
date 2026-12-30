@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "id": "flow.leave-and-return",
+  "title": "sign in or approve on another site and come back",
+  "aria": [],
+  "step": null,
+  "state": "none",
+  "note": "The guide cannot leave and return."
+}

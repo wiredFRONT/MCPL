@@ -32,7 +32,8 @@ UPSTREAM (research): the same standard defines the input type states, among them
 | `field.schema.json` | One field entry: name, label, term, fill, where it is on the page |
 | `lib/classify.js` | Term and fill from a plain description of a control. No DOM, so it runs anywhere |
 | `lib/scan.js` | Reads a form on the page and returns its field entries: the work list for that screen |
-| `lib/scan.js` | Reads a form's native controls. A radio group is one field with its options; it is lit as a whole |
+| `lib/scan.js` | Walks a form and asks the handlers under `abilities/` which controls are fields |
+| `lib/native.js` | What handlers for the browser's own controls share: naming, finding, setting, reading |
 | `lib/collect.js` | `plan()` pairs fields with an AI's suggestions and drops any suggestion for a `person-only` field. `fillStep()` handles one field. `run()` walks the fields in order. `report()` is what goes back to the AI |
 | `guide.schema.json` | How an application declares a guide as data: an id (`guide.name.vN`, never edited, only superseded), the action it serves, and steps of kind `show`, `press` or `fields`. The words are the application's; an AI does not write steps. `samples/connect-store.guide.json` is the demo's |
 | `lib/guide.js` | `fromDoc()` turns a declared guide into steps; a `fields` step reads its form only when it is reached. `guide()` leads a person across a whole screen in one line of steps: `show` (look here, press Next), `press` (the step ends when the person presses the lit control itself), and field steps, which go through the same `fillStep()`. Back, Skip and Stop are answers |
@@ -55,11 +56,11 @@ python3 extensions/views/check_views.py --folder extensions/fields
 
 ## What a guide can and cannot lead a person through
 
-`coverage.json` answers this row by row, and `tools/coverage.mjs --check` keeps it honest. `widgets` has one row for each of the 29 widget roles in WAI-ARIA 1.2 (UPSTREAM, `upstream/aria-widget-roles.json`), so no kind of control is left out by forgetting it. `needs` is MCPL's own list of what applications require beyond single controls. A row may say `proven` only if it names a committed case that exists.
+`abilities/` answers this with one folder per ability, grouped by what the person does, each with its state, its handler when it has one, and the cases that prove it. `abilities/README.md` is the layout and the steps for adding one. `node tools/abilities.mjs --check` enforces the layout, that every one of the 29 widget roles in WAI-ARIA 1.2 (UPSTREAM, `upstream/aria-widget-roles.json`) is accounted for by exactly one ability, and that nothing is called proven without a case.
 
-On 2026-12-30, after the real-page cases: of 49 rows, 14 are proven, 1 is built with nothing committed to prove it, 15 are partial (the native control is proven, a custom one is not seen), none is broken, 18 are not supported and 1 needs nothing.
+On 2026-12-30: 40 abilities in 7 groups. 11 proven, 8 partial (the native control is proven; one built by a component library is not seen), 1 built with no case, 19 not built, 1 that needs nothing.
 
-`cases/<id>/` are run in headless Chromium through the kit's own element against each case's own `page.html`, with a scripted person typing, ticking, choosing and pressing (`harness.mjs`). A case also states how the page must end (`expect.dom`), which is what catches a value put in the wrong place.
+Cases run in headless Chromium through the kit's own element against each case's own `page.html`, with a scripted person typing, ticking, choosing and pressing (`harness.mjs`). A case also states how the page must end (`expect.dom`).
 
 ## Open
 
