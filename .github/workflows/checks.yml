@@ -43,6 +43,11 @@ jobs:
         run: |
           python3 extensions/views/check_views.py --folder extensions/fields
           node --test extensions/fields/fields.test.js
+      - name: "Token budget: every text MCPL shows a model is counted and within its ceiling"
+        run: |
+          npm ci --prefix tools/tokens
+          node tools/tokens/count.mjs --check
+          node --test tools/tokens/tokens.test.mjs
       - name: "Draft kit: element module loads outside a browser, guide check, event sink, conformance cases"
         run: |
           node --test extensions/kit/kit.test.js

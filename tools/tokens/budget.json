@@ -1,0 +1,27 @@
+{
+  "counter": "o200k_base (gpt-tokenizer 4.1.2)",
+  "note": "Ceilings. A surface may shrink freely. To let one grow, a person runs --write and the change is reviewed.",
+  "ceilings": {
+    "tool.create_access_rule": 188,
+    "tool.create_access_rule.description": 26,
+    "decision.accepted-admin-in-us": 13,
+    "decision.ask-country-unknown": 42,
+    "decision.denied-before-schema-is-read": 26,
+    "decision.denied-no-actor": 26,
+    "decision.denied-viewer": 26,
+    "decision.rejected-guard-admin-outside-us": 48,
+    "decision.rejected-schema-admin": 23,
+    "decision.unavailable-dev-flag-forced-on-in-prod": 40,
+    "decision.unavailable-flag-off-in-dev": 40,
+    "report.01": 45,
+    "report.02": 50,
+    "report.03": 70,
+    "report.04": 54,
+    "guide-offer.guide.connect-store.v1": 22,
+    "guide-full.guide.connect-store.v1": 201,
+    "guide-offer.guide.invite-teammate.v1": 25,
+    "guide-full.guide.invite-teammate.v1": 118,
+    "fabric.skill.header": 70,
+    "fabric.skill.body": 147
+  }
+}

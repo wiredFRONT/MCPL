@@ -3,3 +3,4 @@ incram-umbrella/
 
 # What .ai tools record while they run on your machine
 .ai/state/
+node_modules/

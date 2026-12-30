@@ -1,0 +1,7 @@
+{
+  "name": "mcpl-token-budget",
+  "private": true,
+  "type": "module",
+  "description": "Counts the tokens of every text MCPL puts in front of a model, and fails when one grows past its budget.",
+  "devDependencies": { "gpt-tokenizer": "4.1.2" }
+}
