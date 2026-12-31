@@ -1,0 +1,60 @@
+{
+  "name": "a Radix checkbox: a button with role=checkbox is ticked by the suggestion and the form's own value follows",
+  "about": "The same rule as the native checkbox, on the element a component library draws.",
+  "guide": {
+    "schema": 1,
+    "id": "guide.accept-terms.v1",
+    "action": "accept_terms",
+    "title": "Finish signing up",
+    "steps": [
+      {
+        "id": "details",
+        "kind": "fields",
+        "form": {
+          "selector": "#signup"
+        }
+      }
+    ]
+  },
+  "proposal": {
+    "terms": true
+  },
+  "person": [
+    {
+      "step": "field:terms",
+      "do": "next"
+    },
+    {
+      "step": "field:news",
+      "do": "skip"
+    }
+  ],
+  "expect": {
+    "stoppedAt": null,
+    "report": [
+      {
+        "field": "terms",
+        "status": "confirmed",
+        "value": true
+      },
+      {
+        "field": "news",
+        "status": "skipped",
+        "skipped_by": "person"
+      }
+    ],
+    "dom": {
+      "#terms": {
+        "aria-checked": "true"
+      },
+      "#news": {
+        "aria-checked": "false"
+      }
+    },
+    "form": {
+      "#signup": {
+        "terms": "on"
+      }
+    }
+  }
+}

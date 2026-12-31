@@ -1,0 +1,1 @@
+[{"field":"terms","status":"confirmed","value":true},{"field":"news","status":"skipped","skipped_by":"person"}]

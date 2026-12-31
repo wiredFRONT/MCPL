@@ -7,7 +7,11 @@ import { classifier } from "./classify.js";
 
 export function scan(form, lexicon) {
   const classify = classifier(lexicon), seen = new Set(), fields = [];
-  for (const el of form.querySelectorAll("input, select, textarea")) {
+  // What to look for is the handlers' to say. A control hidden from people (aria-hidden, or the hidden attribute) is not a
+  // field: component libraries keep such native controls beside the ones they draw, only so the form still submits.
+  const query = [...new Set(CONTROLS.map((c) => c.selector))].join(", ");
+  for (const el of form.querySelectorAll(query)) {
+    if (el.hidden || el.closest('[aria-hidden="true"]')) continue;
     const handler = CONTROLS.find((c) => c.match(el));
     const found = handler?.describe(el, form);
     if (!found || seen.has(found.name)) continue;

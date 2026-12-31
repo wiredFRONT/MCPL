@@ -75,13 +75,16 @@ export async function lint(root = ROOT) {
     for (const c of a.cases) {
       const cdir = join(a.dir, "cases", c), has = readdirSync(cdir);
       if (!NAME.test(c)) say(`case folder "${c}" must be lower-case words joined by hyphens`);
-      for (const need of ["case.json", "README.md", "page.html"]) if (!has.includes(need)) say(`case "${c}" has no ${need}`);
-      for (const e of has) if (!["case.json", "README.md", "page.html", "variants", "out"].includes(e)) say(`case "${c}": "${e}" does not belong in a case folder`);
+      for (const need of ["case.json", "README.md"]) if (!has.includes(need)) say(`case "${c}" has no ${need}`);
+      // The screen under test is plain HTML, or a component written with a real library (page.jsx). Exactly one.
+      if (has.includes("page.html") === has.includes("page.jsx")) say(`case "${c}" must have page.html or page.jsx, and not both`);
+      for (const e of has) if (!["case.json", "README.md", "page.html", "page.jsx", "variants", "out"].includes(e)) say(`case "${c}": "${e}" does not belong in a case folder`);
     }
     if (a.hasControl) {
       const { control } = await import(pathToFileURL(join(a.dir, "control.js")));
       if (!control) say("control.js must export `control`");
-      else { if (control.id !== d.id) say(`control.js exports id "${control.id}"; it must be "${d.id}"`); for (const f of ["match", "describe", "set", "read"]) if (typeof control[f] !== "function") say(`control.js: control.${f} must be a function`); }
+      else { if (control.id !== d.id) say(`control.js exports id "${control.id}"; it must be "${d.id}"`); for (const f of ["match", "describe", "set", "read"]) if (typeof control[f] !== "function") say(`control.js: control.${f} must be a function`);
+        if (typeof control.selector !== "string" || !control.selector) say("control.js: control.selector must say which elements to look at"); }
     }
   }
   // Every widget role in the standard is accounted for by exactly one ability, so no kind of control is left out by forgetting it.

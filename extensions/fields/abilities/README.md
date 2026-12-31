@@ -15,7 +15,8 @@ abilities/
       cases/
         <case>/                proof, in the golden layout
           case.json            the guide, the suggestion, what the person does, what must come out
-          page.html            the real HTML the case runs against
+          page.html            the real HTML the case runs against, or
+          page.jsx             a component written with a real library, rendered into the page (exactly one of the two)
           README.md            what this case proves
           variants/            golden text of each report form
 ```
@@ -54,20 +55,28 @@ Nothing else may be in an ability folder or a case folder. `node tools/abilities
 ```js
 export const control = {
   id,                          // the ability's id
+  selector,                    // which elements the scanner should offer this handler
   match(el),                   // is this element mine? No element may match two handlers
   describe(el, form),          // { name, label, kind, required, target, options?, group? } or null to pass
-  set(el, value, field),       // place a suggestion, the way a person's own action would
+  set(el, value, field),       // place a suggestion, the way a person's own action would; may be async (a list has to open)
   read(el, field),             // the value now
   focus(el, field),            // optional: where typing focus goes when the control is lit
 };
 ```
 
-`kind` is what the lexicon classifies (tag, type, autocomplete, name, label). A handler never decides who may fill a field; the lexicon does. What native handlers share is in `../lib/native.js`.
+`kind` is what the lexicon classifies (tag, type, autocomplete, name, label). A handler never decides who may fill a field; the lexicon does. What handlers share is in `../lib/native.js`: the native helpers, and the ones for a control that has a role instead of a native tag (`describeRole`, `pressToggle`, `nameOf`, `mirrorOf`, `until`).
+
+Two rules the scanner applies to every handler:
+
+- A control hidden from people (`aria-hidden="true"` on it or above it, or the `hidden` attribute) is never a field. Component libraries keep a hidden native control beside the one they draw so the form still submits; that one carries the field's name and is read through `mirrorOf`, never lit.
+- A handler that reads a control by role must leave native controls of the same role to the native path (`<input type="checkbox" role="switch">` is the checkbox handler's).
+
+`page.jsx` cases import React and Radix from `tools/harness`. Those are test-only dependencies (MIT). Nothing in `extensions/` imports them and MCPL ships none of them.
 
 ## Adding an ability, every time the same way
 
 1. Make `abilities/<group>/<ability>/ability.json` with state `none`. Run `node tools/abilities.mjs --check`.
-2. Write the case first: `cases/<case>/page.html`, `case.json`, `README.md`. Run `node tools/harness/run.mjs extensions/fields`; it must fail.
+2. Write the case first: `cases/<case>/page.html` (or `page.jsx`), `case.json`, `README.md`. Run `node tools/harness/run.mjs extensions/fields`; it must fail.
 3. If the ability reads a control, write `control.js`, then `node tools/abilities.mjs --write`.
 4. Run the harness until the case passes, then `--write` once to record the goldens and review them.
 5. Set `state` and `note` in `ability.json`. Run both checks.
@@ -76,5 +85,7 @@ export const control = {
 
 - The grouping is one person's judgement and has not been reviewed.
 - An ability that is a step kind or a rule of the guide loop (press, show, stop part-way, secrets) has no file of its own for its code; it lives in `../lib/guide.js` and `../lib/collect.js`. Only control handlers are per folder.
-- Handlers match native controls only. `reach/custom-components` is where reading controls by role will go.
-- No handler order is needed today because no element matches two. Nothing tests that property across all handlers.
+- Controls read by role are proven against Radix only (switch, checkbox, radio group, select). No other component library has been tried, and a library slider, number box, menu or tabs has no case.
+- A by-role drop-down with no hidden native select beside it is matched by the words on its options, and reports those words as its value.
+- While a library's list or dialog is open it may mark the rest of the page `aria-hidden`; a scan made at that moment would find nothing. Scans happen before a field is lit, so no case hits this, and nothing tests it.
+- No handler order is needed because no element matches two. `tools/harness/harness.test.mjs` checks that on one page of 24 elements; it is not a proof for every possible element.

@@ -3,7 +3,13 @@
   "id": "reach.custom-components",
   "title": "use a control built by a component library, not a native input",
   "aria": [],
-  "step": null,
-  "state": "none",
-  "note": "The scanner reads input, select and textarea only. Buttons with role=combobox, role=switch or role=checkbox are not seen. If the applications MCPL is added to are built with such libraries, this is the largest gap for real use. Which libraries those applications use was not checked."
+  "step": "fields",
+  "state": "partial",
+  "note": "Controls are found by role as well as by tag, and a hidden native control that a library keeps beside its own is never treated as a field. Proven for switch, checkbox, radio group and select drawn by Radix, the library Lovable projects use. Not done: a slider, number box, menu or tabs drawn by a library have no case; libraries other than Radix have not been tried.",
+  "evidence": [
+    "extensions/fields/abilities/choose/switch/cases/radix-switch-in-a-form",
+    "extensions/fields/abilities/choose/checkbox/cases/radix-checkbox",
+    "extensions/fields/abilities/choose/radio-group/cases/radix-radio-group",
+    "extensions/fields/abilities/choose/select/cases/radix-select"
+  ]
 }

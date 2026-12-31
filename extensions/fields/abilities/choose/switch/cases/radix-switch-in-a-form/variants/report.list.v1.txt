@@ -1,0 +1,1 @@
+[{"field":"dark","status":"confirmed","value":true},{"field":"digest","status":"changed","value":false}]

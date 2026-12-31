@@ -7,6 +7,6 @@
     "radiogroup"
   ],
   "step": "fields",
-  "state": "partial",
-  "note": "A native radio group is one field: the suggestion selects the matching button and no button's value changes; proven in a real page. Buttons with role=radio that are not inputs are not seen."
+  "state": "proven",
+  "note": "One field made of several buttons. A suggestion presses the button that carries it and no button's value changes. Proven on native radios and on a Radix radio group (role=radiogroup holding role=radio)."
 }

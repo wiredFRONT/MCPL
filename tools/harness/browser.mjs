@@ -4,6 +4,7 @@ import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import { extname, join, normalize } from "node:path";
 import { fileURLToPath } from "node:url";
+import { build } from "esbuild";
 import { chromium } from "playwright";
 
 // Other tools that need a browser take it from here, so the dependency lives in one place.
@@ -22,4 +23,12 @@ export async function openBrowser() {
   const browser = await chromium.launch();
   const context = await browser.newContext({ reducedMotion: "reduce", viewport: { width: 900, height: 760 } });
   return { origin: `http://127.0.0.1:${server.address().port}`, newPage: () => context.newPage(), async close() { await browser.close(); await new Promise((done) => server.close(done)); } };
+}
+
+// Turn a case's page.jsx into one script a page can run. The case imports a real component library, exactly as an
+// application would; the libraries are test-only dependencies of this folder and are never shipped with MCPL.
+export async function bundle(file) {
+  const out = await build({ entryPoints: [file], bundle: true, write: false, format: "iife", jsx: "automatic", define: { "process.env.NODE_ENV": '"production"' },
+    nodePaths: [fileURLToPath(new URL("./node_modules", import.meta.url))], logLevel: "silent" });
+  return out.outputFiles[0].text;
 }

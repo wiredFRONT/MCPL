@@ -79,3 +79,26 @@ test("a real-page case fails when the page ends in the wrong state, even if the 
     assert.equal(results.filter((r) => !r.passed).length, 1);
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
+
+test("no control is claimed by two handlers: every native and by-role control on one page matches exactly one", async () => {
+  const { openBrowser } = await import("./browser.mjs"), b = await openBrowser(), page = await b.newPage();
+  try {
+    await page.goto(`${b.origin}/tools/harness/host.html`);
+    const counts = await page.evaluate(async () => {
+      const { CONTROLS } = await import("/extensions/fields/abilities/index.js");
+      document.getElementById("screen").innerHTML = `<form>
+        <input name="a"><input type="email" name="b"><input type="password" name="c"><input type="search" name="d"><input type="number" name="e"><input type="range" name="f">
+        <input type="file" name="g"><input type="checkbox" name="h"><input type="checkbox" role="switch" name="i"><input type="radio" name="j" value="1"><textarea name="k"></textarea>
+        <select name="l"><option>x</option></select><input role="combobox" name="m"><button role="switch" id="n"></button><button role="checkbox" id="o"></button>
+        <div role="radiogroup" id="p"><button role="radio" value="1"></button></div><div role="radiogroup" id="q"><input type="radio" name="r" value="1"></div><button role="combobox" id="s"></button>
+        <input type="hidden" name="t"><input type="submit" name="u"><button id="v">Go</button></form>`;
+      return [...document.querySelectorAll("#screen form *")].map((el) => [el.outerHTML.slice(0, 60), CONTROLS.filter((c) => c.match(el)).map((c) => c.id)]);
+    });
+    for (const [html, ids] of counts) assert.ok(ids.length <= 1, `${html} is claimed by ${ids.join(" and ")}`);
+    const claimed = Object.fromEntries(counts.filter(([, ids]) => ids.length).map(([html, ids]) => [html, ids[0]]));
+    assert.equal(Object.keys(claimed).length, 18); // everything but the option, the role=radio inside its group, the box around native radios, the hidden input, the submit and the plain button
+    assert.equal(claimed['<input type="checkbox" role="switch" name="i">'], "choose.checkbox"); // a native checkbox stays the checkbox handler's
+    assert.equal(claimed['<input role="combobox" name="m">'], "enter.text"); // a combobox you type into is a text box
+    assert.equal(claimed['<div role="radiogroup" id="q"><input type="radio" name="r" value="1"></div>'], undefined); // native radios inside: the radios are claimed, not the box
+  } finally { await page.close(); await b.close(); }
+});

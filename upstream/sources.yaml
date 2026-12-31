@@ -4,7 +4,7 @@
 # module: path of the optional git submodule that tracks the source repository, if any.
 # A missing submodule must never break anything; the pin below is the source of truth.
 schema: 1
-updated: 2026-12-30
+updated: 2026-12-31
 sources:
   - id: mcp-tools
     need: Describe an application's inputs and actions
@@ -173,6 +173,15 @@ sources:
     status: research
     read: 2026-12-30
     mapping: upstream/aria-widget-roles.json
+  - id: aria-apg-patterns
+    need: Where a control built from other elements keeps its state and its label, and how a person operates it
+    spec: W3C WAI-ARIA Authoring Practices Guide, patterns for switch, radio group and select-only combobox
+    pin: "APG pages as served 2026-12-31; the select-only combobox example says last updated 12 August 2025"
+    url: https://www.w3.org/WAI/ARIA/apg/patterns/
+    alignment: align
+    status: research
+    read: 2026-12-31
+    mapping: extensions/fields/lib/native.js
   - id: html-forms
     need: Know what a control is and who may fill it
     spec: HTML Living Standard, input type states and autofill field names

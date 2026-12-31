@@ -1,0 +1,43 @@
+{
+  "name": "a switch built on a div with no library: found by its role, named by aria-labelledby, reported under its id",
+  "about": "The switch pattern allows a div. There is no hidden input and no name, so the field is reported under the element's id.",
+  "guide": {
+    "schema": 1,
+    "id": "guide.set-alerts.v1",
+    "action": "set_alerts",
+    "title": "Choose your alerts",
+    "steps": [
+      {
+        "id": "details",
+        "kind": "fields",
+        "form": {
+          "selector": "#alerts"
+        }
+      }
+    ]
+  },
+  "proposal": {
+    "sms": true
+  },
+  "person": [
+    {
+      "step": "field:sms",
+      "do": "next"
+    }
+  ],
+  "expect": {
+    "stoppedAt": null,
+    "report": [
+      {
+        "field": "sms",
+        "status": "confirmed",
+        "value": true
+      }
+    ],
+    "dom": {
+      "#sms": {
+        "aria-checked": "true"
+      }
+    }
+  }
+}

@@ -5,7 +5,7 @@
   "aria": [
     "switch"
   ],
-  "step": null,
-  "state": "none",
-  "note": "Only a native checkbox is seen. An element with role=switch, which is how most component libraries build one, is not."
+  "step": "fields",
+  "state": "proven",
+  "note": "An element with role=switch is found by its role, pressed to change it, and read from aria-checked. Proven on a Radix switch inside a form and on a plain div with no library."
 }

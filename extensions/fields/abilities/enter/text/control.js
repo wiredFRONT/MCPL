@@ -5,6 +5,7 @@ import { describeOne, setNative } from "../../../lib/native.js";
 const TYPES = ["text", "email", "tel", "url", "password", "date", "time", "datetime-local", "month", "week", "color"];
 export const control = {
   id: "enter.text",
+  selector: "input, textarea",
   match: (el) => el.tagName === "TEXTAREA" || (el.tagName === "INPUT" && TYPES.includes(el.type)),
   describe: describeOne,
   set: setNative,

@@ -4,6 +4,7 @@ import { describeOne } from "../../../lib/native.js";
 
 export const control = {
   id: "enter.file",
+  selector: "input",
   match: (el) => el.tagName === "INPUT" && el.type === "file",
   describe: describeOne,
   set() {},

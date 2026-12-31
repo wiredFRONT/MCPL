@@ -1,0 +1,7 @@
+<form id="alerts">
+  <span id="sms-label">Text me about outages</span>
+  <div role="switch" id="sms" tabindex="0" aria-checked="false" aria-labelledby="sms-label"></div>
+</form>
+<script>
+document.getElementById("sms").addEventListener("click", (e) => { const el = e.currentTarget; el.setAttribute("aria-checked", String(el.getAttribute("aria-checked") !== "true")); });
+</script>

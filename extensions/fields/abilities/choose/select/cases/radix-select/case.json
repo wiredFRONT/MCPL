@@ -1,0 +1,82 @@
+{
+  "name": "a Radix select: the list is opened, the suggested option is pressed, and the form's own value follows; a suggestion that is not an option is not placed",
+  "about": "Radix draws a button with role=combobox; the list of options exists only while it is open. Three fields: one confirmed, one the person changes by opening the list themselves, one whose suggestion is not among the options.",
+  "guide": {
+    "schema": 1,
+    "id": "guide.set-region.v1",
+    "action": "set_region",
+    "title": "Set your region",
+    "steps": [
+      {
+        "id": "details",
+        "kind": "fields",
+        "form": {
+          "selector": "#region"
+        }
+      }
+    ]
+  },
+  "proposal": {
+    "country": "ca",
+    "language": "en",
+    "currency": "eur"
+  },
+  "person": [
+    {
+      "step": "field:country",
+      "do": "next"
+    },
+    {
+      "step": "field:language",
+      "clicks": [
+        "#language",
+        "[role=option]:has-text('French')"
+      ],
+      "do": "next"
+    },
+    {
+      "step": "field:currency",
+      "clicks": [
+        "#currency",
+        "[role=option]:has-text('US dollar')"
+      ],
+      "do": "next"
+    }
+  ],
+  "expect": {
+    "stoppedAt": null,
+    "report": [
+      {
+        "field": "country",
+        "status": "confirmed",
+        "value": "ca"
+      },
+      {
+        "field": "language",
+        "status": "changed",
+        "value": "fr"
+      },
+      {
+        "field": "currency",
+        "status": "entered",
+        "value": "usd"
+      }
+    ],
+    "dom": {
+      "#country": {
+        "text": "Canada",
+        "aria-expanded": "false"
+      },
+      "#language": {
+        "text": "French"
+      }
+    },
+    "form": {
+      "#region": {
+        "country": "ca",
+        "language": "fr",
+        "currency": "usd"
+      }
+    }
+  }
+}

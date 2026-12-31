@@ -1,0 +1,54 @@
+{
+  "name": "a Radix radio group: the suggestion presses the button that carries it, and the form's own value follows",
+  "about": "Radix draws role=radio buttons inside a role=radiogroup, each with a hidden native radio beside it. The group is one field, named by its hidden radios, lit as a whole.",
+  "guide": {
+    "schema": 1,
+    "id": "guide.choose-plan.v1",
+    "action": "choose_plan",
+    "title": "Choose your plan",
+    "steps": [
+      {
+        "id": "details",
+        "kind": "fields",
+        "form": {
+          "selector": "#billing"
+        }
+      }
+    ]
+  },
+  "proposal": {
+    "plan": "growth"
+  },
+  "person": [
+    {
+      "step": "field:plan",
+      "do": "next"
+    }
+  ],
+  "expect": {
+    "stoppedAt": null,
+    "report": [
+      {
+        "field": "plan",
+        "status": "confirmed",
+        "value": "growth"
+      }
+    ],
+    "dom": {
+      "#plan-growth": {
+        "aria-checked": "true"
+      },
+      "#plan-starter": {
+        "aria-checked": "false"
+      },
+      "#plan-scale": {
+        "aria-checked": "false"
+      }
+    },
+    "form": {
+      "#billing": {
+        "plan": "growth"
+      }
+    }
+  }
+}

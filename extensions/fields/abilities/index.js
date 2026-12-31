@@ -2,13 +2,14 @@
 import { control as c0 } from "./choose/checkbox/control.js";
 import { control as c1 } from "./choose/radio-group/control.js";
 import { control as c2 } from "./choose/select/control.js";
-import { control as c3 } from "./enter/file/control.js";
-import { control as c4 } from "./enter/number/control.js";
-import { control as c5 } from "./enter/search/control.js";
-import { control as c6 } from "./enter/slider/control.js";
-import { control as c7 } from "./enter/text/control.js";
+import { control as c3 } from "./choose/switch/control.js";
+import { control as c4 } from "./enter/file/control.js";
+import { control as c5 } from "./enter/number/control.js";
+import { control as c6 } from "./enter/search/control.js";
+import { control as c7 } from "./enter/slider/control.js";
+import { control as c8 } from "./enter/text/control.js";
 
 // Every handler for a control a guide can read and set, in path order. A control is taken by the first handler that matches it;
 // handlers are written so that no control matches two.
-export const CONTROLS = [c0, c1, c2, c3, c4, c5, c6, c7];
+export const CONTROLS = [c0, c1, c2, c3, c4, c5, c6, c7, c8];
 export const CONTROL = Object.fromEntries(CONTROLS.map((c) => [c.id, c]));

@@ -1,0 +1,64 @@
+{
+  "name": "a Radix switch: the visible switch is the field, the suggestion presses it, and the form's own value follows",
+  "about": "Radix draws a button with role=switch and keeps a hidden checkbox beside it that carries the field name. The hidden one must not be treated as a field. Lovable projects use these components.",
+  "guide": {
+    "schema": 1,
+    "id": "guide.set-display.v1",
+    "action": "set_display",
+    "title": "Set how the app looks",
+    "steps": [
+      {
+        "id": "details",
+        "kind": "fields",
+        "form": {
+          "selector": "#prefs"
+        }
+      }
+    ]
+  },
+  "proposal": {
+    "dark": true,
+    "digest": true
+  },
+  "person": [
+    {
+      "step": "field:dark",
+      "do": "next"
+    },
+    {
+      "step": "field:digest",
+      "clicks": [
+        "#digest"
+      ],
+      "do": "next"
+    }
+  ],
+  "expect": {
+    "stoppedAt": null,
+    "report": [
+      {
+        "field": "dark",
+        "status": "confirmed",
+        "value": true
+      },
+      {
+        "field": "digest",
+        "status": "changed",
+        "value": false
+      }
+    ],
+    "dom": {
+      "#dark": {
+        "aria-checked": "true"
+      },
+      "#digest": {
+        "aria-checked": "false"
+      }
+    },
+    "form": {
+      "#prefs": {
+        "dark": "on"
+      }
+    }
+  }
+}

@@ -3,5 +3,14 @@
   "private": true,
   "type": "module",
   "description": "Runs every case folder of an area under every setup and variant. The browser is used only by areas whose cases need a real page.",
-  "devDependencies": { "playwright": "1.63.0" }
+  "devDependencies": {
+    "@radix-ui/react-checkbox": "1.4.8",
+    "@radix-ui/react-radio-group": "1.5.8",
+    "@radix-ui/react-select": "2.5.3",
+    "@radix-ui/react-switch": "1.4.8",
+    "esbuild": "0.28.2",
+    "playwright": "1.63.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  }
 }

@@ -73,7 +73,7 @@ export function acted(el, kind) {
 export async function fillStep(step, el, { pointer, ask, emit, results, info = {}, parts }) {
   const extra = parts ? { parts } : {};
   if (step.discarded) emit({ event: "field.discarded", field: step.field, term: step.term, ...extra });
-  if (step.mode === "confirm") setValue(el, step.value, step);
+  if (step.mode === "confirm") await setValue(el, step.value, step); // a drop-down has to be opened and waited on
   pointer.point(el, step.label, { lock: step.fill === "person-only" });
   (handlerOf(step).focus?.(el, step) ?? el).focus({ preventScroll: true });
   emit({ event: "field.pointed", field: step.field, term: step.term, ...extra });
