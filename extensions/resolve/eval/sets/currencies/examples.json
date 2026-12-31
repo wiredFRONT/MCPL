@@ -1,0 +1,32 @@
+{
+  "about": "Written by hand on 2026-12-31 before the resolver was run on them. Not from real use. `want` is the value a careful person would pick, or null when none fits.",
+  "examples": [
+    {"say": "usd", "want": "usd", "kind": "exact"},
+    {"say": "Euro", "want": "eur", "kind": "exact"},
+    {"say": "Pound sterling", "want": "gbp", "kind": "exact"},
+    {"say": "cad", "want": "cad", "kind": "exact"},
+    {"say": "USD", "want": "usd", "kind": "spelling"},
+    {"say": "us dollar", "want": "usd", "kind": "spelling"},
+    {"say": "EUR", "want": "eur", "kind": "spelling"},
+    {"say": "japanese  yen", "want": "jpy", "kind": "spelling"},
+    {"say": "dollars", "want": "usd", "kind": "alias"},
+    {"say": "pounds", "want": "gbp", "kind": "alias"},
+    {"say": "yen", "want": "jpy", "kind": "alias"},
+    {"say": "euros", "want": "eur", "kind": "alias"},
+    {"say": "sterling", "want": "gbp", "kind": "alias"},
+    {"say": "Canadian dolar", "want": "cad", "kind": "typo"},
+    {"say": "US dollr", "want": "usd", "kind": "typo"},
+    {"say": "Eruo", "want": "eur", "kind": "typo"},
+    {"say": "Pound sterlng", "want": "gbp", "kind": "typo"},
+    {"say": "Japenese yen", "want": "jpy", "kind": "typo"},
+    {"say": "Candian dollar", "want": "cad", "kind": "typo"},
+    {"say": "bucks", "want": "usd", "kind": "meaning"},
+    {"say": "quid", "want": "gbp", "kind": "meaning"},
+    {"say": "loonies", "want": "cad", "kind": "meaning"},
+    {"say": "peso", "want": null, "kind": "none"},
+    {"say": "bitcoin", "want": null, "kind": "none"},
+    {"say": "aud", "want": null, "kind": "none"},
+    {"say": "money", "want": null, "kind": "none"},
+    {"say": "Australian dollar", "want": null, "kind": "none"}
+  ]
+}

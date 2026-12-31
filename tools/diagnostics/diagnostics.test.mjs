@@ -22,7 +22,7 @@ before(async () => {
 after(async () => { await browser?.close(); server?.close(); rmSync(dir, { recursive: true, force: true }); });
 
 test("the data comes from the checks: every area that follows the layout, every coverage row, every budgeted text", () => {
-  assert.deepEqual(data.checks.map((c) => c.id), ["cases", "coverage", "tokens", "contract"]);
+  assert.deepEqual(data.checks.map((c) => c.id), ["cases", "coverage", "tokens", "contract", "resolve"]);
   assert.ok(data.areas.length >= 2 && data.areas.every((a) => a.cases.length === a.count && a.cases.every((c) => c.about.length > 0)));
   assert.equal(data.abilities.roles, 29);
   assert.ok(data.abilities.rows.length >= 40 && data.abilities.rows.every((r) => r.id === `${r.group}.${r.path.split("/").pop()}`));
@@ -37,7 +37,7 @@ test("the packed site is self-contained and the page draws it with no errors, at
     page.on("request", (r) => { if (!r.url().startsWith(url)) outside.push(r.url()); });
     await page.goto(url);
     await page.waitForSelector(".ui-tile");
-    assert.equal(await page.locator(".ui-tile").count(), 4);
+    assert.equal(await page.locator(".ui-tile").count(), 5);
     assert.equal(await page.locator("#cov-table tbody tr").count(), data.abilities.rows.length);
     assert.equal(await page.locator("#runs details").count(), data.areas.reduce((n, a) => n + a.count, 0));
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false, `sideways scroll at ${width}`);

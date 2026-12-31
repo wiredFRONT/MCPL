@@ -10,9 +10,9 @@ import { acted, emitter, fillStep, plan, report } from "./collect.js";
 
 // Turn a declared guide (../guide.schema.json) into the line of steps guide() runs.
 // A fields step is not expanded here: its form may not be on screen until an earlier step is done.
-export function fromDoc(doc, { scan, lexicon, proposal = {} }) {
+export function fromDoc(doc, { scan, lexicon, proposal = {}, hints }) {
   return { id: doc.id, action: doc.action, steps: doc.steps.map((s) => (s.kind === "fields"
-    ? { id: s.id, kind: "fields", target: s.form, expand: (root) => plan(scan(root.querySelector(s.form.selector), lexicon), proposal) }
+    ? { id: s.id, kind: "fields", target: s.form, expand: (root) => plan(scan(root.querySelector(s.form.selector), lexicon), proposal, hints) }
     : { ...s })) };
 }
 

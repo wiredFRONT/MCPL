@@ -1,0 +1,58 @@
+{
+  "schema": 1,
+  "action": "example_statuses",
+  "about": "Five ticket statuses. Closed.",
+  "fields": {
+    "value": {
+      "closed": true,
+      "oneOf": [
+        {
+          "const": "open",
+          "title": "Open",
+          "alt": [
+            "new",
+            "to do",
+            "todo"
+          ]
+        },
+        {
+          "const": "in_progress",
+          "title": "In progress",
+          "alt": [
+            "doing",
+            "started",
+            "wip"
+          ]
+        },
+        {
+          "const": "on_hold",
+          "title": "On hold",
+          "alt": [
+            "paused",
+            "blocked",
+            "waiting"
+          ]
+        },
+        {
+          "const": "done",
+          "title": "Done",
+          "alt": [
+            "closed",
+            "complete",
+            "completed",
+            "finished",
+            "resolved"
+          ]
+        },
+        {
+          "const": "cancelled",
+          "title": "Cancelled",
+          "alt": [
+            "canceled",
+            "won't do"
+          ]
+        }
+      ]
+    }
+  }
+}

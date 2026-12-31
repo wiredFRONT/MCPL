@@ -118,7 +118,36 @@ export const CONTRACT = {
     },
     "guide": {
       "pointer": "pointer.spotlight.v1"
+    },
+    "resolve": {
+      "idle_ms": 300000,
+      "min_accuracy": 0.92,
+      "min_score": 0.55,
+      "min_margin": 0.12
     }
+  },
+  "resolve": {
+    "by": [
+      "exact",
+      "spelling",
+      "alias",
+      "engine",
+      "none"
+    ],
+    "states": [
+      "cold",
+      "warming",
+      "warm",
+      "dormant"
+    ],
+    "kinds": [
+      "exact",
+      "spelling",
+      "alias",
+      "typo",
+      "meaning",
+      "none"
+    ]
   }
 };
 export const EVENTS = CONTRACT.events;
@@ -128,6 +157,9 @@ export const DEFAULTS = CONTRACT.defaults;
 export const FIELD_STATUSES = CONTRACT.fields.statuses;
 export const SKIPPED_BY = CONTRACT.fields.skipped_by;
 export const UNPLACED_CAUSES = CONTRACT.fields.unplaced_causes;
+export const RESOLVED_BY = CONTRACT.resolve.by;
+export const ENGINE_STATES = CONTRACT.resolve.states;
+export const EXAMPLE_KINDS = CONTRACT.resolve.kinds;
 export const GUIDE_CONTROLS = CONTRACT.guide.controls;
 export const MOVED_ON = new Set(CONTRACT.guide.moved_on);
 export const WENT_AHEAD = new Set(CONTRACT.views.went_ahead);

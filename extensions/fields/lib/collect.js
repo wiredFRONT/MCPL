@@ -7,8 +7,11 @@ import { EVENTS, SKIPPED_BY, TYPE_PREFIX } from "../../contract/contract.js";
 import { fallback, shownAs } from "./native.js";
 export { SKIPPED_BY, TYPE_PREFIX };
 
-export function plan(fields, proposal = {}) {
+// `hints` come from the resolver when the action has a vocabulary (../../resolve): for a field, the words the page shows
+// for the suggested value, and the names of fields whose suggestion a closed vocabulary ruled out before the page was read.
+export function plan(fields, proposal = {}, hints = {}) {
   return fields.map((field) => {
+    const isRejected = hints.rejected?.includes(field.name) ?? false;
     // A suggestion that is not one of a choice's options cannot be placed. It is treated as no suggestion, never forced in.
     const fits = !field.options || field.options.includes(String(proposal[field.name]));
     const offered = Object.hasOwn(proposal, field.name) && fits;
@@ -17,7 +20,8 @@ export function plan(fields, proposal = {}) {
              ...(field.control ? { control: field.control } : {}), ...(field.group ? { group: field.group } : {}),
              mode: assisted && offered ? "confirm" : "enter",
              // A suggestion the control's own list of options rules out is dropped here, and counted when the field is shown.
-             ...(assisted && Object.hasOwn(proposal, field.name) && !fits ? { unplaced: "not-an-option" } : {}),
+             ...(assisted && ((Object.hasOwn(proposal, field.name) && !fits) || isRejected) ? { unplaced: "not-an-option" } : {}),
+             ...(assisted && offered && hints.words?.[field.name] ? { words: hints.words[field.name] } : {}),
              ...(assisted && offered ? { value: proposal[field.name] } : {}),
              // An AI that proposes a value for a person-only field made a mistake worth counting. The value is dropped here.
              discarded: !assisted && Object.hasOwn(proposal, field.name) };

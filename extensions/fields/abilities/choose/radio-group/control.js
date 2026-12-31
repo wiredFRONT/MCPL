@@ -32,7 +32,7 @@ export const control = {
   },
   set(el, value, field) {
     if (!isRoleGroup(el)) { const match = natives(pageOf(el), field.group).find((r) => r.value === String(value)); if (match && !match.checked) match.click(); return; }
-    const all = roles(el), match = all.find((r) => stated(r) === String(value)) ?? all.find((r) => stated(r) === null && alike(wordsOn(r), value));
+    const all = roles(el), match = all.find((r) => stated(r) === String(value)) ?? all.find((r) => stated(r) === null && alike(wordsOn(r), field?.words ?? value));
     if (match && !isOn(match)) match.click();
     return Boolean(match); // true: the button carrying the suggestion was pressed, whatever value the form gives it
   },

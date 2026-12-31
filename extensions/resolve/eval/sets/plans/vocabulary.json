@@ -1,0 +1,36 @@
+{
+  "schema": 1,
+  "action": "example_plans",
+  "about": "Three plans. Closed.",
+  "fields": {
+    "value": {
+      "closed": true,
+      "oneOf": [
+        {
+          "const": "starter",
+          "title": "Starter",
+          "alt": [
+            "free",
+            "basic"
+          ]
+        },
+        {
+          "const": "growth",
+          "title": "Growth",
+          "alt": [
+            "pro",
+            "team"
+          ]
+        },
+        {
+          "const": "scale",
+          "title": "Scale",
+          "alt": [
+            "enterprise",
+            "business"
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -38,11 +38,12 @@ export const area = {
         }, readFileSync(`${home}/page.html`, "utf8"));
       }
       screens.set(home, await page.$eval("#screen", (el) => el.innerHTML));
-      await page.evaluate(({ guide, proposal }) => {
+      await page.evaluate(({ guide, proposal, vocabulary }) => {
         const el = document.getElementById("guide");
         el.doc = guide;
+        if (vocabulary) el.vocabulary = vocabulary;
         window.__run = el.start({ proposal }).then((out) => { window.__out = out; }, (error) => { window.__out = { error: error.message }; });
-      }, { guide: c.guide, proposal: c.proposal ?? {} });
+      }, { guide: c.guide, proposal: c.proposal ?? {}, vocabulary: c.vocabulary ?? null });
       let seen = 0;
       for (const move of c.person) {
         // `same: true` means the person does something more on the step that is already lit.

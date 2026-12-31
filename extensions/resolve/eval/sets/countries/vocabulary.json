@@ -1,0 +1,67 @@
+{
+  "schema": 1,
+  "action": "example_countries",
+  "about": "Eight countries, by two-letter code. Closed.",
+  "fields": {
+    "value": {
+      "closed": true,
+      "oneOf": [
+        {
+          "const": "ca",
+          "title": "Canada",
+          "alt": [
+            "CAN"
+          ]
+        },
+        {
+          "const": "us",
+          "title": "United States",
+          "alt": [
+            "USA",
+            "U.S.",
+            "America",
+            "United States of America"
+          ]
+        },
+        {
+          "const": "gb",
+          "title": "United Kingdom",
+          "alt": [
+            "UK",
+            "Great Britain",
+            "Britain"
+          ]
+        },
+        {
+          "const": "de",
+          "title": "Germany",
+          "alt": [
+            "Deutschland"
+          ]
+        },
+        {
+          "const": "fr",
+          "title": "France"
+        },
+        {
+          "const": "mx",
+          "title": "Mexico",
+          "alt": [
+            "México"
+          ]
+        },
+        {
+          "const": "au",
+          "title": "Australia"
+        },
+        {
+          "const": "at",
+          "title": "Austria",
+          "alt": [
+            "Österreich"
+          ]
+        }
+      ]
+    }
+  }
+}

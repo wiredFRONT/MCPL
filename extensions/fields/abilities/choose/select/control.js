@@ -38,11 +38,12 @@ export const control = {
     const d = describeRole(el, { tag: "SELECT", type: "select-one" }), choices = choicesIn(mirrorOf(el));
     return d && (choices ? { ...d, options: choices.map((o) => o.value) } : d);
   },
-  async set(el, value) {
+  async set(el, value, field) {
     if (isNative(el)) return setNative(el, value);
     const choices = choicesIn(mirrorOf(el)), known = choices?.find((o) => o.value === String(value));
     if (choices && !known) return false;
-    const wanted = known ? known.textContent || known.label : value;
+    // The words to look for: the hidden select's, else the action's vocabulary (field.words), else the suggestion as said.
+    const wanted = known ? known.textContent || known.label : field?.words ?? value;
     if (!(await open(el))) return false;
     await until(() => optionsOf(el).length > 0);
     const option = optionsOf(el).find((o) => alike(o.textContent, wanted));

@@ -1,0 +1,27 @@
+{
+  "about": "Written by hand on 2026-12-31 before the resolver was run on them. Not from real use. `want` is the value a careful person would pick, or null when none fits.",
+  "examples": [
+    {"say": "starter", "want": "starter", "kind": "exact"},
+    {"say": "Growth", "want": "growth", "kind": "exact"},
+    {"say": "scale", "want": "scale", "kind": "exact"},
+    {"say": "GROWTH", "want": "growth", "kind": "spelling"},
+    {"say": " Starter ", "want": "starter", "kind": "spelling"},
+    {"say": "Scale!", "want": "scale", "kind": "spelling"},
+    {"say": "pro", "want": "growth", "kind": "alias"},
+    {"say": "Enterprise", "want": "scale", "kind": "alias"},
+    {"say": "free", "want": "starter", "kind": "alias"},
+    {"say": "the team plan", "want": "growth", "kind": "meaning"},
+    {"say": "startr", "want": "starter", "kind": "typo"},
+    {"say": "grwoth", "want": "growth", "kind": "typo"},
+    {"say": "sclae", "want": "scale", "kind": "typo"},
+    {"say": "enterprize", "want": "scale", "kind": "typo"},
+    {"say": "stater", "want": "starter", "kind": "typo"},
+    {"say": "the cheapest one", "want": "starter", "kind": "meaning"},
+    {"say": "biggest", "want": "scale", "kind": "meaning"},
+    {"say": "middle tier", "want": "growth", "kind": "meaning"},
+    {"say": "premium", "want": null, "kind": "none"},
+    {"say": "gold", "want": null, "kind": "none"},
+    {"say": "plan", "want": null, "kind": "none"},
+    {"say": "s", "want": null, "kind": "none"}
+  ]
+}

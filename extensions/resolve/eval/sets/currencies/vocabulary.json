@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "action": "example_currencies",
+  "about": "Five currencies, by ISO code. Closed.",
+  "fields": {
+    "value": {
+      "closed": true,
+      "oneOf": [
+        {
+          "const": "usd",
+          "title": "US dollar",
+          "alt": [
+            "dollar",
+            "dollars",
+            "$",
+            "US$"
+          ]
+        },
+        {
+          "const": "cad",
+          "title": "Canadian dollar",
+          "alt": [
+            "C$",
+            "CA$"
+          ]
+        },
+        {
+          "const": "eur",
+          "title": "Euro",
+          "alt": [
+            "€",
+            "euros"
+          ]
+        },
+        {
+          "const": "gbp",
+          "title": "Pound sterling",
+          "alt": [
+            "pound",
+            "pounds",
+            "£",
+            "sterling"
+          ]
+        },
+        {
+          "const": "jpy",
+          "title": "Japanese yen",
+          "alt": [
+            "yen",
+            "¥"
+          ]
+        }
+      ]
+    }
+  }
+}

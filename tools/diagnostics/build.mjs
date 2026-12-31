@@ -10,6 +10,8 @@ import { STATES, lint, rows as abilityRows } from "../abilities.mjs";
 import { runArea } from "../harness/run.mjs";
 import { COUNTER, tokens } from "../tokens/counter.mjs";
 import { surfaces } from "../tokens/count.mjs";
+import { engine as ngram } from "../../extensions/resolve/engines/ngram/engine.js";
+import { measure } from "../../extensions/resolve/eval/run.mjs";
 
 const ROOT = fileURLToPath(new URL("../../", import.meta.url));
 const json = (p) => JSON.parse(readFileSync(join(ROOT, p), "utf8"));
@@ -35,16 +37,19 @@ export async function gather() {
   const cases = areas.reduce((n, a) => n + a.count, 0), passing = areas.reduce((n, a) => n + a.passed, 0);
   const proven = rows.filter((r) => r.state === "proven").length, broken = rows.filter((r) => r.state === "broken").length, none = rows.filter((r) => r.state === "none").length;
   const over = budget.filter((b) => b.ceiling === null || b.tokens > b.ceiling).length;
+  const words = await measure(ngram), pct = (x) => `${Math.round(x * 100)}%`;
   return {
     schema: 1, generated: new Date().toISOString(), counter: COUNTER, commit: { sha: git[0] ?? "", date: git[1] ?? "", subject: git.slice(2).join("|") },
-    // The four things a person looks at first. `tone` is a meaning (good, warn, bad, info); the page maps it to a mark and a colour.
+    // The five things a person looks at first. `tone` is a meaning (good, warn, bad, info); the page maps it to a mark and a colour.
     checks: [
       { id: "cases", label: "Guide runs", value: `${passing} of ${cases}`, tone: passing === cases ? "good" : "bad", plain: passing === cases ? "Every scripted run of a guide did exactly what it must." : `${cases - passing} scripted run(s) did not do what they must.` },
       { id: "coverage", label: "Abilities proven", value: `${proven} of ${rows.length}`, tone: broken || layout.problems.length ? "bad" : "info", plain: layout.problems.length ? `${layout.problems.length} ability folder(s) break the layout.` : broken ? `${broken} abilit${broken > 1 ? "ies are" : "y is"} handled wrongly.` : `${none} abilities a guide may need are not built yet.` },
       { id: "tokens", label: "Token budget", value: `${budget.length - over} of ${budget.length}`, tone: over ? "bad" : "good", plain: over ? `${over} text(s) a model reads grew past their limit.` : "Every text a model reads is within its limit." },
       { id: "contract", label: "Shared words", value: contract.ok ? "In sync" : "Drifted", tone: contract.ok ? "good" : "bad", plain: contract.ok ? "Every copy of every shared word and default agrees." : contract.out.split("\n")[0] },
+      { id: "resolve", label: "Words resolved", value: `${words.claimed.right} of ${words.claimed.n}`, tone: !words.is_passing || words.all.wrong ? "bad" : "good",
+        plain: words.all.wrong ? `${words.all.wrong} hand-written example(s) resolved to the wrong value.` : `${pct(words.claimed.accuracy)} of hand-written examples the native engine claims; floor ${pct(words.floor)}. ${words.kinds.meaning.n} that need meaning are not claimed, and none of those resolve.` },
     ],
-    areas, abilities: { states: STATES, groups: layout.groups, roles: layout.roles, rows, problems: layout.problems }, budget,
+    resolve: words, areas, abilities: { states: STATES, groups: layout.groups, roles: layout.roles, rows, problems: layout.problems }, budget,
     not_measured: ["Whether a model finishes a task more often with MCPL than without. No model is run by these checks.", "Any real person using a guide. Every run here is scripted.", "Token counts for any model family other than the one counter named on this page."],
   };
 }

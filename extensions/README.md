@@ -24,3 +24,5 @@ What no upstream specification defines. Everything in this folder is labeled MCP
 `contract/` holds every word and default that more than one file must agree on, a generated JavaScript copy, and layered settings. `tools/contract.py --check` fails the build on drift. See `contract/README.md`.
 
 `ui/` is the start of the component library: dependency-free primitives (tile, badge, state bar, bars, meter, table, copy) with canonical ids. `tools/diagnostics/` is the first page built from them. See `ui/README.md`.
+
+`resolve/` turns what an AI said into a value an action accepts: a vocabulary (the MCP titled-choice shape plus aliases), code steps first, an engine only when code cannot answer, and a lifecycle that loads an engine on first use and unloads it when idle. `resolve/eval/` measures an engine against labelled examples and fails the build below the floor. See `resolve/README.md`.

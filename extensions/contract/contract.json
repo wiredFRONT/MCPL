@@ -31,8 +31,27 @@
     "choice_outcomes": ["accepted", "ask", "confirm"]
   },
   "defaults": {
-    "measure": { "min_n": 30 },
-    "sink": { "enabled": true, "flush_ms": 3000, "max_batch": 40 },
-    "guide": { "pointer": "pointer.spotlight.v1" }
+    "measure": {
+      "min_n": 30
+    },
+    "sink": {
+      "enabled": true,
+      "flush_ms": 3000,
+      "max_batch": 40
+    },
+    "guide": {
+      "pointer": "pointer.spotlight.v1"
+    },
+    "resolve": {
+      "idle_ms": 300000,
+      "min_accuracy": 0.92,
+      "min_score": 0.55,
+      "min_margin": 0.12
+    }
+  },
+  "resolve": {
+    "by": ["exact", "spelling", "alias", "engine", "none"],
+    "states": ["cold", "warming", "warm", "dormant"],
+    "kinds": ["exact", "spelling", "alias", "typo", "meaning", "none"]
   }
 }

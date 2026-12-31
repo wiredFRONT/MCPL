@@ -1,0 +1,114 @@
+{
+  "name": "with the action's vocabulary, a value the page never shows is placed: ca finds Canada, and a misspelling is resolved",
+  "about": "The same Headless UI listboxes as the case beside this one, where suggesting ca could not be placed. Here the action declares its values and their words. Country ca is resolved by code to the words Canada and pressed. Language is suggested as Frnch: no code step matches, the native engine resolves it to fr.",
+  "guide": {
+    "schema": 1,
+    "id": "guide.set-region.v1",
+    "action": "set_region",
+    "title": "Set your region",
+    "steps": [
+      {
+        "id": "details",
+        "kind": "fields",
+        "form": {
+          "selector": "#region"
+        }
+      }
+    ]
+  },
+  "proposal": {
+    "language": "Frnch",
+    "country": "ca"
+  },
+  "person": [
+    {
+      "step": "field:language",
+      "lit": "#language",
+      "do": "next"
+    },
+    {
+      "step": "field:country",
+      "lit": "#country",
+      "do": "next"
+    }
+  ],
+  "expect": {
+    "stoppedAt": null,
+    "report": [
+      {
+        "field": "language",
+        "status": "confirmed",
+        "value": "fr"
+      },
+      {
+        "field": "country",
+        "status": "confirmed",
+        "value": "ca"
+      }
+    ],
+    "dom": {
+      "#language": {
+        "text": "French"
+      },
+      "#country": {
+        "text": "Canada",
+        "aria-expanded": "false"
+      }
+    },
+    "form": {
+      "#region": {
+        "language": "fr",
+        "country": "ca"
+      }
+    },
+    "events": [
+      "guide.pointed field:language",
+      "field.pointed language",
+      "field.filled language confirmed",
+      "guide.acted field:language next",
+      "guide.pointed field:country",
+      "field.pointed country",
+      "field.filled country confirmed",
+      "guide.acted field:country next"
+    ]
+  },
+  "never": [
+    "Frnch"
+  ],
+  "vocabulary": {
+    "schema": 1,
+    "action": "set_region",
+    "fields": {
+      "country": {
+        "closed": true,
+        "oneOf": [
+          {
+            "const": "ca",
+            "title": "Canada"
+          },
+          {
+            "const": "us",
+            "title": "United States",
+            "alt": [
+              "USA",
+              "America"
+            ]
+          }
+        ]
+      },
+      "language": {
+        "closed": true,
+        "oneOf": [
+          {
+            "const": "en",
+            "title": "English"
+          },
+          {
+            "const": "fr",
+            "title": "French"
+          }
+        ]
+      }
+    }
+  }
+}

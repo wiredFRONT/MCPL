@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://wiredfront.github.io/mcpl/extensions/resolve/vocabulary.schema.json",
+  "title": "MCPL vocabulary: for one action, the values each field accepts and the words for them",
+  "type": "object",
+  "required": [
+    "schema",
+    "action",
+    "fields"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "const": 1
+    },
+    "action": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*$"
+    },
+    "about": {
+      "type": "string"
+    },
+    "fields": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "oneOf"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "closed": {
+            "description": "MCPL. true: the list is every value there is; a suggestion that resolves to none of them is never placed. false or absent: an unresolved suggestion is tried against the page as said.",
+            "type": "boolean"
+          },
+          "oneOf": {
+            "description": "UPSTREAM shape (JSON Schema 2020-12, used by MCP elicitation for titled choices): one entry per value, const and title.",
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": [
+                "const"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "const": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "alt": {
+                  "description": "MCPL. Other words people use for this value. May be shown.",
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "hidden": {
+                  "description": "MCPL. Words matched but never shown: misspellings, old names.",
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
