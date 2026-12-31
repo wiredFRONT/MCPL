@@ -7,7 +7,7 @@
     "data_schema": 2,
     "default_source": "/mcpl/unnamed",
     "batch_media_type": "application/cloudevents-batch+json",
-    "names": ["proposal.decided", "delivery.cancelled", "delivery.undone", "task.completed", "view.shown", "view.action", "field.pointed", "field.filled", "field.discarded", "guide.pointed", "guide.acted"]
+    "names": ["proposal.decided", "delivery.cancelled", "delivery.undone", "task.completed", "view.shown", "view.action", "field.pointed", "field.filled", "field.discarded", "field.unplaced", "guide.pointed", "guide.acted"]
   },
   "environments": ["dev", "prod"],
   "audiences": ["user", "staff"],
@@ -18,7 +18,8 @@
   },
   "fields": {
     "statuses": ["confirmed", "changed", "entered", "skipped"],
-    "skipped_by": ["person", "stopped", "not-found"]
+    "skipped_by": ["person", "stopped", "not-found"],
+    "unplaced_causes": ["not-an-option", "not-matched", "not-kept"]
   },
   "guide": {
     "kinds": ["show", "press", "fields"],

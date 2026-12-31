@@ -72,6 +72,18 @@
         "language": "fr",
         "country": "us"
       }
-    }
-  }
+    },
+    "events": [
+      "guide.pointed field:language",
+      "field.pointed language",
+      "field.filled language confirmed",
+      "guide.acted field:language next",
+      "guide.pointed field:country",
+      "field.unplaced country not-matched choose.select",
+      "field.pointed country",
+      "field.filled country entered",
+      "guide.acted field:country next"
+    ]
+  },
+  "never": []
 }

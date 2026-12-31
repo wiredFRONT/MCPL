@@ -1,0 +1,55 @@
+{
+  "name": "a suggestion the control will not keep is counted, and the person enters the field",
+  "about": "A number box given words reads back empty. Counted as field.unplaced with cause not-kept; reported as entered, never as changed.",
+  "guide": {
+    "schema": 1,
+    "id": "guide.set-quantity.v1",
+    "action": "set_quantity",
+    "title": "Set the quantity",
+    "steps": [
+      {
+        "id": "details",
+        "kind": "fields",
+        "form": {
+          "selector": "#order"
+        }
+      }
+    ]
+  },
+  "proposal": {
+    "qty": "a-dozen"
+  },
+  "person": [
+    {
+      "step": "field:qty",
+      "on": "#qty",
+      "fill": "3",
+      "do": "next"
+    }
+  ],
+  "expect": {
+    "stoppedAt": null,
+    "report": [
+      {
+        "field": "qty",
+        "status": "entered",
+        "value": "3"
+      }
+    ],
+    "dom": {
+      "#qty": {
+        "value": "3"
+      }
+    },
+    "events": [
+      "guide.pointed field:qty",
+      "field.unplaced qty not-kept enter.number",
+      "field.pointed qty",
+      "field.filled qty entered",
+      "guide.acted field:qty next"
+    ]
+  },
+  "never": [
+    "a-dozen"
+  ]
+}

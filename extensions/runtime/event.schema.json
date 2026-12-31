@@ -40,6 +40,7 @@
         "io.github.wiredfront.mcpl.field.pointed",
         "io.github.wiredfront.mcpl.field.filled",
         "io.github.wiredfront.mcpl.field.discarded",
+        "io.github.wiredfront.mcpl.field.unplaced",
         "io.github.wiredfront.mcpl.guide.pointed",
         "io.github.wiredfront.mcpl.guide.acted"
       ]
@@ -182,6 +183,19 @@
             "entered",
             "skipped"
           ]
+        },
+        "cause": {
+          "description": "For field.unplaced: why an AI's suggestion for an assisted field was not put in the control. not-an-option: the control lists its options and the suggestion is not one. not-matched: no choice on the page carried the suggestion, or the control would not open. not-kept: the suggestion was set and the control did not read back as it.",
+          "enum": [
+            "not-an-option",
+            "not-matched",
+            "not-kept"
+          ]
+        },
+        "ability": {
+          "description": "For field.unplaced: the id of the ability whose handler reads the control (choose.select, enter.text). Lets unplaced suggestions be grouped by kind of control.",
+          "type": "string",
+          "pattern": "^[a-z]+\\.[a-z0-9]+(-[a-z0-9]+)*$"
         },
         "step": {
           "description": "For guide.pointed and guide.acted: the step's id in its guide. A field inside a fields step is field:<name>.",

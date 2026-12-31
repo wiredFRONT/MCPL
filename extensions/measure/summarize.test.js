@@ -135,3 +135,11 @@ test("the low-data threshold is a setting: the same counts are low under the def
   assert.equal(summarize(events).guides[0].moved_on_share.low, true);
   assert.equal(summarize(events, { min_n: 5 }).guides[0].moved_on_share.low, false);
 });
+
+test("unplaced suggestions: counted per term and in total, grouped by action, field, kind of control and cause", () => {
+  const u = (seconds, field, cause, ability) => ({ ...base, time: at(seconds), event: "field.unplaced", field, term: "choice", cause, ability });
+  const out = summarize(wrap([u(0, "region", "not-an-option", "choose.select"), u(1, "region", "not-an-option", "choose.select"), u(2, "plan", "not-matched", "choose.radio-group")]));
+  assert.equal(out.totals.unplaced, 3);
+  assert.equal(out.terms.find((t) => t.term === "choice").unplaced, 3);
+  assert.deepEqual(out.unplaced.map((r) => [r.action, r.field, r.ability, r.cause, r.n]), [[base.subject ?? base.action, "region", "choose.select", "not-an-option", 2], [base.subject ?? base.action, "plan", "choose.radio-group", "not-matched", 1]]);
+});

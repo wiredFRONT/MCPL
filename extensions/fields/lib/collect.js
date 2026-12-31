@@ -16,6 +16,8 @@ export function plan(fields, proposal = {}) {
     return { field: field.name, label: field.label, term: field.term, fill: field.fill, target: field.target,
              ...(field.control ? { control: field.control } : {}), ...(field.group ? { group: field.group } : {}),
              mode: assisted && offered ? "confirm" : "enter",
+             // A suggestion the control's own list of options rules out is dropped here, and counted when the field is shown.
+             ...(assisted && Object.hasOwn(proposal, field.name) && !fits ? { unplaced: "not-an-option" } : {}),
              ...(assisted && offered ? { value: proposal[field.name] } : {}),
              // An AI that proposes a value for a person-only field made a mistake worth counting. The value is dropped here.
              discarded: !assisted && Object.hasOwn(proposal, field.name) };
@@ -76,7 +78,12 @@ export async function fillStep(step, el, { pointer, ask, emit, results, info = {
   // Put the suggestion in, then look. A suggestion counts as placed only if the handler says it pressed the choice that
   // carries it, or the control now reads back as the suggestion. If it could not be placed, the person is asked to enter
   // the field themselves, and whatever they leave there is never reported as a suggestion they kept or changed.
-  const isPlaced = step.mode === "confirm" && ((await setValue(el, step.value, step)) === true || same(read(el, step), step.value));
+  const answerOfSet = step.mode === "confirm" ? await setValue(el, step.value, step) : undefined;
+  const isPlaced = step.mode === "confirm" && (answerOfSet === true || same(read(el, step), step.value));
+  // Counted, never with the value: which field, which kind of control, and why. This is the AI suggesting something the
+  // page could not take, which is a fault in what the AI was told about the action, not in what the person did.
+  const cause = step.unplaced ?? (step.mode === "confirm" && !isPlaced ? (answerOfSet === false ? "not-matched" : "not-kept") : null);
+  if (cause) emit({ event: "field.unplaced", field: step.field, term: step.term, cause, ...(step.control ? { ability: step.control } : {}), ...extra });
   const offered = isPlaced ? read(el, step) : undefined; // what the control held once the suggestion was in
   const { value: _dropped, ...bare } = step;
   const shown = isPlaced || step.mode !== "confirm" ? step : { ...bare, mode: "enter" };

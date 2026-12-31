@@ -18,6 +18,7 @@ export const CONTRACT = {
       "field.pointed",
       "field.filled",
       "field.discarded",
+      "field.unplaced",
       "guide.pointed",
       "guide.acted"
     ]
@@ -67,6 +68,11 @@ export const CONTRACT = {
       "person",
       "stopped",
       "not-found"
+    ],
+    "unplaced_causes": [
+      "not-an-option",
+      "not-matched",
+      "not-kept"
     ]
   },
   "guide": {
@@ -121,6 +127,7 @@ export const EVENT_NAMES = new Set(EVENTS.names);
 export const DEFAULTS = CONTRACT.defaults;
 export const FIELD_STATUSES = CONTRACT.fields.statuses;
 export const SKIPPED_BY = CONTRACT.fields.skipped_by;
+export const UNPLACED_CAUSES = CONTRACT.fields.unplaced_causes;
 export const GUIDE_CONTROLS = CONTRACT.guide.controls;
 export const MOVED_ON = new Set(CONTRACT.guide.moved_on);
 export const WENT_AHEAD = new Set(CONTRACT.views.went_ahead);

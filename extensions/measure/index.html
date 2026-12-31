@@ -124,6 +124,11 @@ td.r,th.r{text-align:right}
     <p class="note">By lexicon term, during guided entry. Discarded counts the times an AI suggested a value for a field only the person may fill.</p>
     <div class="scroll"><table><thead><tr><th>Term</th><th class="r">Pointed at</th><th>Skipped</th><th>Suggestion changed</th><th class="r">Discarded</th><th class="r">Median time on field</th></tr></thead><tbody id="terms"></tbody></table></div>
   </section>
+  <section class="panel">
+    <h2>Suggestions the page could not take</h2>
+    <p class="note">Each row is an AI suggesting a value for a field that the control could not hold. The person was asked to enter it instead. A high count for one action's field means what the AI is told about that action's inputs is wrong.</p>
+    <div class="scroll"><table><thead><tr><th>Action</th><th>Field</th><th>Kind of control</th><th>Why</th><th class="r">Times</th></tr></thead><tbody id="unplaced"></tbody></table></div>
+  </section>
 </main>
 
 <script type="module">
@@ -159,6 +164,7 @@ function draw() {
     ["Refused", tileShare(t.refused_share), `${t.refused_share.n} of ${t.refused_share.of} decisions`],
     ["Backed out", tileShare(t.backed_out_share), `${t.backed_out_share.n} of ${t.backed_out_share.of} accepted, cancelled or undone`],
     ["AI overreach", t.discarded, "suggestions for a person-only field"],
+    ["Could not be placed", t.unplaced, "suggestions the page could not take"],
   ].map(([k, v, s]) => el("div", { className: "tile" }, el("div", { className: "k", textContent: k }), el("div", { className: "v", textContent: String(v) }), el("div", { className: "s", textContent: s }))));
 
   fillBody("actions", out.actions.map((a) => el("tr", {}, td(a.action, "mono"), td(String(a.decided), "r num"),
@@ -172,6 +178,9 @@ function draw() {
   fillBody("terms", out.terms.map((f) => el("tr", {}, td(f.term, "mono"), td(String(f.pointed), "r num"),
     meter(f.skip_share, "fields skipped"), meter(f.changed_share, "suggestions changed"),
     f.discarded ? el("td", { className: "r" }, el("span", { className: "flag", textContent: `Warning: ${f.discarded}` })) : td("0", "r num"), td(secs(f.median_dwell_ms), "r num"))), 6);
+
+  const WHY = { "not-an-option": "Not one of the control's options", "not-matched": "No choice on the page carried it", "not-kept": "Set, but the control did not keep it" };
+  fillBody("unplaced", out.unplaced.map((u) => el("tr", {}, td(u.action, "mono"), td(u.field, "mono"), td(u.ability, "mono"), td(WHY[u.cause] ?? u.cause), td(String(u.n), "r num"))), 5);
 
   $("problem").hidden = !out.lines.ignored;
   $("problem").textContent = out.lines.ignored ? `${out.lines.ignored} of ${out.lines.read} lines were not valid events and were ignored.` : "";

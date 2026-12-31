@@ -55,9 +55,12 @@ for (let s = 0; s < 240; s += 1) {
       const left = leave(personOnly ? 0.08 : 0.02);
       emit(session, environment, "connect_store", (at += 300), { event: "guide.pointed", step: `field:${field}`, ...tag });
       if (field === "api_key" && rand() < 0.15) emit(session, environment, "connect_store", at, { event: "field.discarded", field, term, parts });
+      // Sometimes the AI suggests a plan the drop-down does not offer, or a name the control will not hold.
+      const missed = !personOnly && rand() < (field === "plan" ? 0.12 : 0.02);
+      if (missed) emit(session, environment, "connect_store", at, { event: "field.unplaced", field, term, cause: field === "plan" ? "not-an-option" : "not-kept", ability: field === "plan" ? "choose.select" : term === "toggle" ? "choose.checkbox" : "enter.text", parts });
       emit(session, environment, "connect_store", at, { event: "field.pointed", field, term, parts });
       if (left !== undefined) { if (left) emit(session, environment, "connect_store", (at += between(2000, 9000)), { event: "guide.acted", step: `field:${field}`, control: left, ...tag }); gone = true; break; }
-      const status = personOnly ? pick([["entered", term === "one-time-code" ? 0.72 : 0.9], ["skipped", 1]]) : pick([["confirmed", 0.74], ["changed", 0.2], ["skipped", 0.06]]);
+      const status = personOnly ? pick([["entered", term === "one-time-code" ? 0.72 : 0.9], ["skipped", 1]]) : missed ? pick([["entered", 0.85], ["skipped", 1]]) : pick([["confirmed", 0.74], ["changed", 0.2], ["skipped", 0.06]]);
       emit(session, environment, "connect_store", (at += between(...DWELL[term])), { event: "field.filled", field, term, status, parts });
       emit(session, environment, "connect_store", at, { event: "guide.acted", step: `field:${field}`, control: status === "skipped" ? "skip" : "next", ...tag });
     }

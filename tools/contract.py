@@ -24,6 +24,7 @@ def generated():
              "export const DEFAULTS = CONTRACT.defaults;",
              "export const FIELD_STATUSES = CONTRACT.fields.statuses;",
              "export const SKIPPED_BY = CONTRACT.fields.skipped_by;",
+             "export const UNPLACED_CAUSES = CONTRACT.fields.unplaced_causes;",
              "export const GUIDE_CONTROLS = CONTRACT.guide.controls;",
              "export const MOVED_ON = new Set(CONTRACT.guide.moved_on);",
              "export const WENT_AHEAD = new Set(CONTRACT.views.went_ahead);",
@@ -48,7 +49,8 @@ def problems():
     pairs = [("event types", ev["type"]["enum"], [C["events"]["type_prefix"] + n for n in C["events"]["names"]]),
              ("environments", ev["environment"]["enum"], C["environments"]), ("audiences", ev["audience"]["enum"], C["audiences"]),
              ("outcomes", data["outcome"]["enum"], C["decision"]["outcomes"]), ("by", data["by"]["enum"], C["decision"]["by"]),
-             ("reasons", data["reason"]["enum"], C["decision"]["reasons"]), ("field statuses", data["status"]["enum"], C["fields"]["statuses"])]
+             ("reasons", data["reason"]["enum"], C["decision"]["reasons"]), ("field statuses", data["status"]["enum"], C["fields"]["statuses"]),
+             ("unplaced causes", data["cause"]["enum"], C["fields"]["unplaced_causes"])]
     guide = json.loads((ROOT / "extensions/fields/guide.schema.json").read_text())["$defs"]
     pairs.append(("guide kinds", guide["look"]["properties"]["kind"]["enum"] + [guide["fields"]["properties"]["kind"]["const"]], C["guide"]["kinds"]))
     for name, got, want in pairs:

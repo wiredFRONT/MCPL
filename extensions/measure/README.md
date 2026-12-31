@@ -16,6 +16,7 @@
 | How each kind of field went | Which kinds of field get skipped, corrected, or take long? | lexicon term |
 
 - "AI overreach" counts `field.discarded`: an AI suggested a value for a field only the person may fill.
+- "Could not be placed" counts `field.unplaced`: an AI suggested a value for an assisted field and the control could not hold it. The table groups these by action, field, kind of control (`ability`) and `cause`. The event never carries the value.
 - Went-ahead and cancelled shares count only views that offered a choice (outcome accepted, ask or confirm). Dismissing a refusal is neither.
 
 ## Staff only, enforced

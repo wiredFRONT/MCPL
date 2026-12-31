@@ -47,7 +47,7 @@ UPSTREAM (research): the same standard defines the input type states, among them
 
 **MCPL:** Every step of a guide records `guide.pointed` when it is lit and `guide.acted` with `control` set to how it ended: `next`, `pressed`, `skip`, `back` or `stop`. Both carry the guide's id and the step's id (`field:<name>` for a field). The staff view turns these into one row per step: reached, moved on, left here, went back, median time.
 
-**MCPL:** Events are CloudEvents (`../runtime/event.schema.json`): `field.pointed`, `field.filled` with a status, and `field.discarded` when an AI suggested a value for a `person-only` field. Events carry the field's name and term, never a value, and now `parts` with the pointer part's id, so two pointers can be compared on the same form.
+**MCPL:** Events are CloudEvents (`../runtime/event.schema.json`): `field.pointed`, `field.filled` with a status, `field.discarded` when an AI suggested a value for a `person-only` field, and `field.unplaced` when an AI suggested a value for an assisted field that the control could not hold (with `cause` and the control's `ability`). Events carry the field's name and term, never a value, and now `parts` with the pointer part's id, so two pointers can be compared on the same form.
 
 ```
 node --test extensions/fields/fields.test.js

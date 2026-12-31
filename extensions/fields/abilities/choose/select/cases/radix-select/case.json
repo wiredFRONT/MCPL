@@ -87,6 +87,24 @@
         "language": "fr",
         "currency": "usd"
       }
-    }
-  }
+    },
+    "events": [
+      "guide.pointed field:country",
+      "field.pointed country",
+      "field.filled country confirmed",
+      "guide.acted field:country next",
+      "guide.pointed field:language",
+      "field.pointed language",
+      "field.filled language changed",
+      "guide.acted field:language next",
+      "guide.pointed field:currency",
+      "field.unplaced currency not-an-option choose.select",
+      "field.pointed currency",
+      "field.filled currency entered",
+      "guide.acted field:currency next"
+    ]
+  },
+  "never": [
+    "eur"
+  ]
 }

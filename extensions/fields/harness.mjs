@@ -8,7 +8,7 @@ import { REPORT_FORMS } from "./lib/report-forms.js";
 let browser = null;
 const screens = new Map(); // what each case's screen looked like as HTML before the guide ran, for the "without MCPL" count
 const WAIT = 5000;
-const line = (e) => [e.type.split(".").slice(-2).join("."), e.data.step ?? e.data.field, e.data.control ?? e.data.status].filter(Boolean).join(" ");
+const line = (e) => [e.type.split(".").slice(-2).join("."), e.data.step ?? e.data.field, e.data.control ?? e.data.status ?? e.data.cause, e.data.ability].filter(Boolean).join(" ");
 
 export const area = {
   id: "fields",

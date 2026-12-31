@@ -38,7 +38,8 @@ export function summarize(raw, { environment = "all", min_n: minN = MIN_N } = {}
   const good = raw.filter(valid).map(flatten);
   const events = good.filter((e) => environment === "all" || e.environment === environment).sort((a, b) => Date.parse(a.time) - Date.parse(b.time));
   const actions = {}, experiences = {}, terms = {}, guides = {}, audiences = {}, sessions = new Set(), open = {};
-  const totals = { decided: 0, accepted: 0, cancelled: 0, undone: 0, completed: 0, discarded: 0 };
+  const totals = { decided: 0, accepted: 0, cancelled: 0, undone: 0, completed: 0, discarded: 0, unplaced: 0 };
+  const unplaced = {};
 
   for (const e of events) {
     if (e.session) sessions.add(e.session);
@@ -63,10 +64,16 @@ export function summarize(raw, { environment = "all", min_n: minN = MIN_N } = {}
         if (e.session && open[slot] !== undefined) { row.ms.push(at - open[slot]); delete open[slot]; }
       }
     } else if (e.event.startsWith("field.")) {
-      const row = (terms[e.term ?? "unknown"] ??= { term: e.term ?? "unknown", pointed: 0, confirmed: 0, changed: 0, entered: 0, skipped: 0, discarded: 0, ms: [] });
+      const row = (terms[e.term ?? "unknown"] ??= { term: e.term ?? "unknown", pointed: 0, confirmed: 0, changed: 0, entered: 0, skipped: 0, discarded: 0, unplaced: 0, ms: [] });
       const slot = `f|${e.session}|${e.field}`;
       if (e.event === "field.pointed") { row.pointed += 1; open[slot] = at; }
       else if (e.event === "field.discarded") { row.discarded += 1; totals.discarded += 1; }
+      else if (e.event === "field.unplaced") {
+        // Grouped by the action being guided, the kind of control and the cause: where the AI's idea of an action's inputs is wrong.
+        row.unplaced += 1; totals.unplaced += 1;
+        const key = [e.action, e.field, e.ability ?? "unknown", e.cause ?? "unknown"].join("|");
+        (unplaced[key] ??= { action: e.action, field: e.field, term: e.term ?? "unknown", ability: e.ability ?? "unknown", cause: e.cause ?? "unknown", n: 0 }).n += 1;
+      }
       else {
         if (e.status in row) row[e.status] += 1;
         if (e.session && open[slot] !== undefined) { if (e.status !== "skipped") row.ms.push(at - open[slot]); delete open[slot]; }
@@ -101,6 +108,7 @@ export function summarize(raw, { environment = "all", min_n: minN = MIN_N } = {}
     // left = reached and never moved on: pressed Stop, or closed the page without an answer.
     guides: Object.values(guides).map(({ ms, ...row }) =>
       ({ ...row, moved_on_share: share(row.moved_on, row.reached), left_share: share(row.reached - row.moved_on, row.reached), median_ms_on_step: median(ms) })),
+    unplaced: Object.values(unplaced).sort((a, b) => b.n - a.n),
     terms: Object.values(terms).sort((a, b) => b.pointed - a.pointed).map(({ ms, ...row }) =>
       ({ ...row, skip_share: share(row.skipped, row.pointed), changed_share: share(row.changed, row.confirmed + row.changed), median_dwell_ms: median(ms) })),
   };

@@ -63,6 +63,14 @@ test("an AI value proposed for a person-only field is dropped and flagged", () =
   assert.ok(!JSON.stringify(steps).includes("sk_live"));
 });
 
+test("a suggestion that is not one of a control's options is dropped, marked for counting, and its value goes no further", () => {
+  const steps = plan([{ ...fields[2], options: ["starter", "growth"] }], { plan: "enterprise-secret-tier" });
+  assert.deepEqual([steps[0].mode, steps[0].unplaced, "value" in steps[0]], ["enter", "not-an-option", false]);
+  assert.ok(!JSON.stringify(steps).includes("enterprise"));
+  assert.equal("unplaced" in plan([{ ...fields[2], options: ["starter", "growth"] }], { plan: "growth" })[0], false);
+  assert.equal("unplaced" in plan([{ ...fields[2], options: ["starter", "growth"] }], {})[0], false); // nothing suggested is not a miss
+});
+
 test("the report back to the AI never carries a person-only value", () => {
   const steps = plan(fields, { store: "Harbor Lane" });
   const out = report(steps, { store: { status: "confirmed", value: "Harbor Lane" }, key: { status: "entered", value: "typed-by-person" } });
