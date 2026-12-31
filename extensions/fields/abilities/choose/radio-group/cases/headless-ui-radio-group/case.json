@@ -1,0 +1,52 @@
+{
+  "name": "a Headless UI radio group: buttons that do not say their value are matched by their words, and the value reported is the form's",
+  "about": "Headless UI's radios are spans with no value attribute, and the named hidden input sits before the group. The suggestion is the application's value (growth); the button says Growth.",
+  "guide": {
+    "schema": 1,
+    "id": "guide.choose-plan.v1",
+    "action": "choose_plan",
+    "title": "Choose your plan",
+    "steps": [
+      {
+        "id": "details",
+        "kind": "fields",
+        "form": {
+          "selector": "#billing"
+        }
+      }
+    ]
+  },
+  "proposal": {
+    "plan": "growth"
+  },
+  "person": [
+    {
+      "step": "field:plan",
+      "lit": "#plan",
+      "do": "next"
+    }
+  ],
+  "expect": {
+    "stoppedAt": null,
+    "report": [
+      {
+        "field": "plan",
+        "status": "confirmed",
+        "value": "growth"
+      }
+    ],
+    "dom": {
+      "#plan-growth": {
+        "aria-checked": "true"
+      },
+      "#plan-starter": {
+        "aria-checked": "false"
+      }
+    },
+    "form": {
+      "#billing": {
+        "plan": "growth"
+      }
+    }
+  }
+}

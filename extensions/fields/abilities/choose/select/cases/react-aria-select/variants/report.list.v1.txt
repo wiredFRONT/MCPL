@@ -1,0 +1,1 @@
+[{"field":"country","status":"confirmed","value":"ca"},{"field":"currency","status":"entered","value":"usd"}]

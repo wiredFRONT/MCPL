@@ -1,0 +1,49 @@
+{
+  "name": "a React Aria radio group: native radios shrunk to nothing inside a radiogroup; the whole group is lit",
+  "about": "The radios are real inputs, visually hidden, inside labels inside role=radiogroup labelled by aria-labelledby. The group is found through its radios and lit as one field.",
+  "guide": {
+    "schema": 1,
+    "id": "guide.choose-plan.v1",
+    "action": "choose_plan",
+    "title": "Choose your plan",
+    "steps": [
+      {
+        "id": "details",
+        "kind": "fields",
+        "form": {
+          "selector": "#billing"
+        }
+      }
+    ]
+  },
+  "proposal": {
+    "plan": "growth"
+  },
+  "person": [
+    {
+      "step": "field:plan",
+      "lit": "#plan",
+      "do": "next"
+    }
+  ],
+  "expect": {
+    "stoppedAt": null,
+    "report": [
+      {
+        "field": "plan",
+        "status": "confirmed",
+        "value": "growth"
+      }
+    ],
+    "dom": {
+      "#plan input[value=growth]": {
+        "checked": true
+      }
+    },
+    "form": {
+      "#billing": {
+        "plan": "growth"
+      }
+    }
+  }
+}

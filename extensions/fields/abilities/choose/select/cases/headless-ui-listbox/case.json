@@ -1,0 +1,77 @@
+{
+  "name": "a Headless UI listbox: with no list of options to check against, a suggestion that matches no option's words is not placed and is never reported as kept or changed",
+  "about": "The button has aria-haspopup=listbox and no combobox role; the options exist only while open and do not say their values. Language is suggested by its words and placed. Country is suggested by a value the page never shows (ca), so it cannot be placed: the person chooses, and the report says entered, not changed.",
+  "guide": {
+    "schema": 1,
+    "id": "guide.set-region.v1",
+    "action": "set_region",
+    "title": "Set your region",
+    "steps": [
+      {
+        "id": "details",
+        "kind": "fields",
+        "form": {
+          "selector": "#region"
+        }
+      }
+    ]
+  },
+  "proposal": {
+    "language": "French",
+    "country": "ca"
+  },
+  "person": [
+    {
+      "step": "field:language",
+      "lit": "#language",
+      "do": "next"
+    },
+    {
+      "step": "field:country",
+      "clicks": [
+        "#country"
+      ],
+      "then_lit": "[role=listbox]",
+      "do": "hold"
+    },
+    {
+      "step": "field:country",
+      "same": true,
+      "clicks": [
+        "[role=option]:has-text('United States')"
+      ],
+      "then_lit": "#country",
+      "do": "next"
+    }
+  ],
+  "expect": {
+    "stoppedAt": null,
+    "report": [
+      {
+        "field": "language",
+        "status": "confirmed",
+        "value": "fr"
+      },
+      {
+        "field": "country",
+        "status": "entered",
+        "value": "us"
+      }
+    ],
+    "dom": {
+      "#language": {
+        "text": "French",
+        "aria-expanded": "false"
+      },
+      "#country": {
+        "text": "United States"
+      }
+    },
+    "form": {
+      "#region": {
+        "language": "fr",
+        "country": "us"
+      }
+    }
+  }
+}

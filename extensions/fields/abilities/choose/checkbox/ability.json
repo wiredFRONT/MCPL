@@ -7,5 +7,5 @@
   ],
   "step": "fields",
   "state": "proven",
-  "note": "A native checkbox, or an element with role=checkbox, is set by pressing it and reported. Proven on a native checkbox and on a Radix checkbox inside a form. The mixed state is read as not ticked."
+  "note": "A native checkbox, or an element with role=checkbox, is set by pressing it and reported. Proven on a native checkbox, a Radix button and a Headless UI span. The mixed state is read as not ticked."
 }

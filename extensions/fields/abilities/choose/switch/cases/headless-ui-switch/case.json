@@ -1,0 +1,65 @@
+{
+  "name": "a Headless UI switch: found by role, named by its label, and the form's own value follows",
+  "about": "Headless UI draws a button with role=switch and keeps the named checkbox in a hidden span after it. A second library, so the handler is not fitted to Radix.",
+  "guide": {
+    "schema": 1,
+    "id": "guide.set-display.v1",
+    "action": "set_display",
+    "title": "Set how the app looks",
+    "steps": [
+      {
+        "id": "details",
+        "kind": "fields",
+        "form": {
+          "selector": "#prefs"
+        }
+      }
+    ]
+  },
+  "proposal": {
+    "dark": true,
+    "digest": true
+  },
+  "person": [
+    {
+      "step": "field:dark",
+      "lit": "#dark",
+      "do": "next"
+    },
+    {
+      "step": "field:digest",
+      "clicks": [
+        "#digest"
+      ],
+      "do": "next"
+    }
+  ],
+  "expect": {
+    "stoppedAt": null,
+    "report": [
+      {
+        "field": "dark",
+        "status": "confirmed",
+        "value": true
+      },
+      {
+        "field": "digest",
+        "status": "changed",
+        "value": false
+      }
+    ],
+    "dom": {
+      "#dark": {
+        "aria-checked": "true"
+      },
+      "#digest": {
+        "aria-checked": "false"
+      }
+    },
+    "form": {
+      "#prefs": {
+        "dark": "on"
+      }
+    }
+  }
+}

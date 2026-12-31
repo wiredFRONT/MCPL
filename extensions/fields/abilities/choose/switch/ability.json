@@ -7,5 +7,5 @@
   ],
   "step": "fields",
   "state": "proven",
-  "note": "An element with role=switch is found by its role, pressed to change it, and read from aria-checked. Proven on a Radix switch inside a form and on a plain div with no library."
+  "note": "An element with role=switch is found by its role, pressed to change it, and read from aria-checked. Proven on Radix, Headless UI and a plain div. A React Aria switch is a real checkbox shrunk to nothing; it is set as a checkbox and its label is lit."
 }

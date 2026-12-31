@@ -11,7 +11,7 @@ export function scan(form, lexicon) {
   // field: component libraries keep such native controls beside the ones they draw, only so the form still submits.
   const query = [...new Set(CONTROLS.map((c) => c.selector))].join(", ");
   for (const el of form.querySelectorAll(query)) {
-    if (el.hidden || el.closest('[aria-hidden="true"]')) continue;
+    if (el.closest('[hidden], [aria-hidden="true"]')) continue;
     const handler = CONTROLS.find((c) => c.match(el));
     const found = handler?.describe(el, form);
     if (!found || seen.has(found.name)) continue;

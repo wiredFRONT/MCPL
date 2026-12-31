@@ -4,7 +4,7 @@
 
 import { CONTROL } from "../abilities/index.js";
 import { EVENTS, SKIPPED_BY, TYPE_PREFIX } from "../../contract/contract.js";
-import { fallback } from "./native.js";
+import { fallback, shownAs } from "./native.js";
 export { SKIPPED_BY, TYPE_PREFIX };
 
 export function plan(fields, proposal = {}) {
@@ -73,16 +73,28 @@ export function acted(el, kind) {
 export async function fillStep(step, el, { pointer, ask, emit, results, info = {}, parts }) {
   const extra = parts ? { parts } : {};
   if (step.discarded) emit({ event: "field.discarded", field: step.field, term: step.term, ...extra });
-  if (step.mode === "confirm") await setValue(el, step.value, step); // a drop-down has to be opened and waited on
-  pointer.point(el, step.label, { lock: step.fill === "person-only" });
-  (handlerOf(step).focus?.(el, step) ?? el).focus({ preventScroll: true });
+  // Put the suggestion in, then look. A suggestion counts as placed only if the handler says it pressed the choice that
+  // carries it, or the control now reads back as the suggestion. If it could not be placed, the person is asked to enter
+  // the field themselves, and whatever they leave there is never reported as a suggestion they kept or changed.
+  const isPlaced = step.mode === "confirm" && ((await setValue(el, step.value, step)) === true || same(read(el, step), step.value));
+  const offered = isPlaced ? read(el, step) : undefined; // what the control held once the suggestion was in
+  const { value: _dropped, ...bare } = step;
+  const shown = isPlaced || step.mode !== "confirm" ? step : { ...bare, mode: "enter" };
+  const light = (target) => pointer.point(target, step.label, { lock: step.fill === "person-only" });
+  light(shownAs(el));
+  // A control that opens something over the page (a drop-down's list): while it is open, light what opened.
+  const handler = handlerOf(step), Watcher = el.ownerDocument?.defaultView?.MutationObserver;
+  const follow = handler.popup && Watcher ? new Watcher(async () => light((await handler.popup(el)) ?? shownAs(el))) : null;
+  follow?.observe(el, { attributes: true, attributeFilter: ["aria-expanded"] });
+  (handler.focus?.(el, step) ?? el).focus({ preventScroll: true });
   emit({ event: "field.pointed", field: step.field, term: step.term, ...extra });
   const enter = acted(el, "enter");
-  const answer = await Promise.race([ask(step, info), enter.done]);
+  const answer = await Promise.race([ask(shown, info), enter.done]);
   enter.off();
+  follow?.disconnect();
   if (answer === "back" || answer === "stop") return answer;
   const value = read(el, step);
-  const status = answer === "skip" ? "skipped" : step.fill === "person-only" ? "entered" : step.mode === "confirm" && same(value, step.value) ? "confirmed" : step.mode === "confirm" ? "changed" : "entered";
+  const status = answer === "skip" ? "skipped" : step.fill === "person-only" ? "entered" : isPlaced && same(value, offered) ? "confirmed" : isPlaced ? "changed" : "entered";
   results[step.field] = step.fill === "assisted" ? { status, value } : { status };
   emit({ event: "field.filled", field: step.field, term: step.term, status, ...extra });
   return answer;

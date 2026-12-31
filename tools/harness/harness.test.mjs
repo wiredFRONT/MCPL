@@ -90,13 +90,13 @@ test("no control is claimed by two handlers: every native and by-role control on
         <input name="a"><input type="email" name="b"><input type="password" name="c"><input type="search" name="d"><input type="number" name="e"><input type="range" name="f">
         <input type="file" name="g"><input type="checkbox" name="h"><input type="checkbox" role="switch" name="i"><input type="radio" name="j" value="1"><textarea name="k"></textarea>
         <select name="l"><option>x</option></select><input role="combobox" name="m"><button role="switch" id="n"></button><button role="checkbox" id="o"></button>
-        <div role="radiogroup" id="p"><button role="radio" value="1"></button></div><div role="radiogroup" id="q"><input type="radio" name="r" value="1"></div><button role="combobox" id="s"></button>
+        <div role="radiogroup" id="p"><button role="radio" value="1"></button></div><div role="radiogroup" id="q"><input type="radio" name="r" value="1"></div><button role="combobox" id="s"></button><button aria-haspopup="listbox" id="w"></button><button aria-haspopup="menu" id="x"></button><span hidden><input type="checkbox" name="y"></span>
         <input type="hidden" name="t"><input type="submit" name="u"><button id="v">Go</button></form>`;
       return [...document.querySelectorAll("#screen form *")].map((el) => [el.outerHTML.slice(0, 60), CONTROLS.filter((c) => c.match(el)).map((c) => c.id)]);
     });
     for (const [html, ids] of counts) assert.ok(ids.length <= 1, `${html} is claimed by ${ids.join(" and ")}`);
     const claimed = Object.fromEntries(counts.filter(([, ids]) => ids.length).map(([html, ids]) => [html, ids[0]]));
-    assert.equal(Object.keys(claimed).length, 18); // everything but the option, the role=radio inside its group, the box around native radios, the hidden input, the submit and the plain button
+    assert.equal(Object.keys(claimed).length, 20); // everything but the option, the role=radio inside its group, the box around native radios, the hidden input, the submit, the menu button, the span and the plain button (a checkbox inside a hidden span still matches; the scanner is what skips it)
     assert.equal(claimed['<input type="checkbox" role="switch" name="i">'], "choose.checkbox"); // a native checkbox stays the checkbox handler's
     assert.equal(claimed['<input role="combobox" name="m">'], "enter.text"); // a combobox you type into is a text box
     assert.equal(claimed['<div role="radiogroup" id="q"><input type="radio" name="r" value="1"></div>'], undefined); // native radios inside: the radios are claimed, not the box

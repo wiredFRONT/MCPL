@@ -1,0 +1,49 @@
+{
+  "name": "a Headless UI checkbox: a span with role=checkbox is ticked by the suggestion and the form's own value follows",
+  "about": "Not a button and not an input: a span with a role. Found by role only.",
+  "guide": {
+    "schema": 1,
+    "id": "guide.accept-terms.v1",
+    "action": "accept_terms",
+    "title": "Finish signing up",
+    "steps": [
+      {
+        "id": "details",
+        "kind": "fields",
+        "form": {
+          "selector": "#signup"
+        }
+      }
+    ]
+  },
+  "proposal": {
+    "terms": true
+  },
+  "person": [
+    {
+      "step": "field:terms",
+      "lit": "#terms",
+      "do": "next"
+    }
+  ],
+  "expect": {
+    "stoppedAt": null,
+    "report": [
+      {
+        "field": "terms",
+        "status": "confirmed",
+        "value": true
+      }
+    ],
+    "dom": {
+      "#terms": {
+        "aria-checked": "true"
+      }
+    },
+    "form": {
+      "#signup": {
+        "terms": "on"
+      }
+    }
+  }
+}

@@ -23,6 +23,7 @@
   "person": [
     {
       "step": "field:dark",
+      "lit": "#dark",
       "do": "next"
     },
     {

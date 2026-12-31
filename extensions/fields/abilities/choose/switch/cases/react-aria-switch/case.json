@@ -1,0 +1,49 @@
+{
+  "name": "a React Aria switch: the real checkbox is on the page but shrunk to nothing, so its label is what gets lit",
+  "about": "React Aria keeps a native checkbox with role=switch, visually hidden inside the label, and draws beside it. The native handler sets it; the spotlight must surround the label a person can see, not a one-pixel box.",
+  "guide": {
+    "schema": 1,
+    "id": "guide.set-display.v1",
+    "action": "set_display",
+    "title": "Set how the app looks",
+    "steps": [
+      {
+        "id": "details",
+        "kind": "fields",
+        "form": {
+          "selector": "#prefs"
+        }
+      }
+    ]
+  },
+  "proposal": {
+    "dark": true
+  },
+  "person": [
+    {
+      "step": "field:dark",
+      "lit": "#prefs label",
+      "do": "next"
+    }
+  ],
+  "expect": {
+    "stoppedAt": null,
+    "report": [
+      {
+        "field": "dark",
+        "status": "confirmed",
+        "value": true
+      }
+    ],
+    "dom": {
+      "#dark": {
+        "checked": true
+      }
+    },
+    "form": {
+      "#prefs": {
+        "dark": "on"
+      }
+    }
+  }
+}

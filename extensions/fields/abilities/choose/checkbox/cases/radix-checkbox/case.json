@@ -22,6 +22,7 @@
   "person": [
     {
       "step": "field:terms",
+      "lit": "#terms",
       "do": "next"
     },
     {

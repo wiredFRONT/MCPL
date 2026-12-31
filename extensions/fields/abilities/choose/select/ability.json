@@ -9,5 +9,5 @@
   ],
   "step": "fields",
   "state": "partial",
-  "note": "A native select is set directly. A select-only combobox (role=combobox that is not a text box) is opened, the option is pressed, and the value read back; proven on a Radix select. Not covered: a by-role drop-down with no hidden native select and with options whose words differ from their values; a combobox you type into is read as a text box; choosing several options."
+  "note": "A native select is set directly. A button that opens a list (role=combobox, or aria-haspopup=listbox) is opened, the option pressed, and the form's value read back; while the list is open it is what is lit. Proven on Radix, Headless UI and React Aria. With no hidden native select beside the button, a suggestion must be the words on an option, or it is not placed and the person chooses. Not covered: a combobox you type into is read as a text box; choosing several options."
 }

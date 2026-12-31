@@ -24,6 +24,7 @@
   "person": [
     {
       "step": "field:country",
+      "lit": "#country",
       "do": "next"
     },
     {
@@ -37,9 +38,18 @@
     {
       "step": "field:currency",
       "clicks": [
-        "#currency",
+        "#currency"
+      ],
+      "then_lit": "[role=listbox]",
+      "do": "hold"
+    },
+    {
+      "step": "field:currency",
+      "same": true,
+      "clicks": [
         "[role=option]:has-text('US dollar')"
       ],
+      "then_lit": "#currency",
       "do": "next"
     }
   ],

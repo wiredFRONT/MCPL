@@ -5,11 +5,15 @@
   "aria": [],
   "step": "fields",
   "state": "partial",
-  "note": "Controls are found by role as well as by tag, and a hidden native control that a library keeps beside its own is never treated as a field. Proven for switch, checkbox, radio group and select drawn by Radix, the library Lovable projects use. Not done: a slider, number box, menu or tabs drawn by a library have no case; libraries other than Radix have not been tried.",
+  "note": "Controls are found by role as well as by tag. A hidden native control that a library keeps beside its own is never a field; it supplies the field name and the value the form submits. A real control the library has made invisible is set directly and its label is lit. Proven for switch, checkbox, radio group and select from three libraries: Radix (what Lovable and shadcn/ui use), Headless UI and React Aria. Not done: a slider, number box, date picker, menu or tabs drawn by a library; Svelte and Vue libraries; a real Lovable project.",
   "evidence": [
     "extensions/fields/abilities/choose/switch/cases/radix-switch-in-a-form",
     "extensions/fields/abilities/choose/checkbox/cases/radix-checkbox",
     "extensions/fields/abilities/choose/radio-group/cases/radix-radio-group",
-    "extensions/fields/abilities/choose/select/cases/radix-select"
+    "extensions/fields/abilities/choose/select/cases/radix-select",
+    "extensions/fields/abilities/choose/switch/cases/headless-ui-switch",
+    "extensions/fields/abilities/choose/select/cases/headless-ui-listbox",
+    "extensions/fields/abilities/choose/select/cases/react-aria-select",
+    "extensions/fields/abilities/choose/radio-group/cases/react-aria-radio-group"
   ]
 }

@@ -8,5 +8,5 @@
   ],
   "step": "fields",
   "state": "proven",
-  "note": "One field made of several buttons. A suggestion presses the button that carries it and no button's value changes. Proven on native radios and on a Radix radio group (role=radiogroup holding role=radio)."
+  "note": "One field made of several buttons. A suggestion presses the button that carries it and no button's value changes. Proven on native radios, Radix, Headless UI (buttons that do not say their value, matched by their words) and React Aria (native radios shrunk to nothing; the group is lit)."
 }

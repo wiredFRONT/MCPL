@@ -45,15 +45,27 @@ export const area = {
       }, { guide: c.guide, proposal: c.proposal ?? {} });
       let seen = 0;
       for (const move of c.person) {
-        try { await page.waitForFunction(({ step, seen }) => window.__pointed.n > seen && window.__pointed.step === step, { step: move.step, seen }, { timeout: WAIT }); }
-        catch { problems.push(`the guide never lit "${move.step}"; it is on "${await page.evaluate("window.__pointed.step")}"`); break; }
-        seen = await page.evaluate("window.__pointed.n");
+        // `same: true` means the person does something more on the step that is already lit.
+        if (!move.same) {
+          try { await page.waitForFunction(({ step, seen }) => window.__pointed.n > seen && window.__pointed.step === step, { step: move.step, seen }, { timeout: WAIT }); }
+          catch { problems.push(`the guide never lit "${move.step}"; it is on "${await page.evaluate("window.__pointed.step")}"`); break; }
+          seen = await page.evaluate("window.__pointed.n");
+        }
+        // What must be lit: the spotlight has to surround that element and be big enough to see. `lit` is checked when the
+        // step is shown, `then_lit` after the person's presses (a drop-down's list, once it is open).
+        const isLit = (selector) => page.waitForFunction((selector) => {
+          const spot = document.querySelector(".mcpl-spot")?.getBoundingClientRect(), box = document.querySelector(selector)?.getBoundingClientRect();
+          return spot && box && spot.width >= 16 && spot.height >= 16 && spot.left <= box.left + 1 && spot.top <= box.top + 1 && spot.right >= box.right - 1 && spot.bottom >= box.bottom - 1 && spot.width <= box.width + 40 && spot.height <= box.height + 40;
+        }, selector, { timeout: 2000 }).then(() => true, () => false);
+        if (move.lit && !(await isLit(move.lit))) problems.push(`"${move.step}": the spotlight is not on "${move.lit}"`);
         // What the person does to the control itself, with the browser's own input methods.
         if ("fill" in move) await page.fill(move.on, move.fill);
         if ("check" in move) await page.setChecked(move.on, move.check);
         if ("select" in move) await page.selectOption(move.on, move.select);
         if ("files" in move) await page.setInputFiles(move.on, move.files.map((name) => ({ name, mimeType: "text/plain", buffer: Buffer.from("example") })));
         for (const selector of move.clicks ?? []) await page.click(selector); // several real presses, such as opening a list and choosing from it
+        if (move.then_lit && !(await isLit(move.then_lit))) problems.push(`"${move.step}": after the presses, the spotlight is not on "${move.then_lit}"`);
+        if (move.do === "hold") continue; // nothing pressed on the card yet; the next move carries on with this step
         if (move.do === "press") await page.click(move.on);
         else if (move.do === "stop") await page.click(".mcpl-spot-stop");
         else if (move.do === "enter") await page.press(move.on, "Enter");

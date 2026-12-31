@@ -1,0 +1,74 @@
+{
+  "name": "a React Aria select: a button with aria-haspopup=listbox and a hidden native select beside it; opened, chosen, and the form's own value follows",
+  "about": "The hidden select sits inside an aria-hidden box after the button and gives the options, so a suggestion that is not one of them is not placed.",
+  "guide": {
+    "schema": 1,
+    "id": "guide.set-region.v1",
+    "action": "set_region",
+    "title": "Set your region",
+    "steps": [
+      {
+        "id": "details",
+        "kind": "fields",
+        "form": {
+          "selector": "#region"
+        }
+      }
+    ]
+  },
+  "proposal": {
+    "country": "ca",
+    "currency": "eur"
+  },
+  "person": [
+    {
+      "step": "field:country",
+      "lit": "#country",
+      "do": "next"
+    },
+    {
+      "step": "field:currency",
+      "clicks": [
+        "#currency"
+      ],
+      "then_lit": "[role=listbox]",
+      "do": "hold"
+    },
+    {
+      "step": "field:currency",
+      "same": true,
+      "clicks": [
+        "[role=option]:has-text('US dollar')"
+      ],
+      "then_lit": "#currency",
+      "do": "next"
+    }
+  ],
+  "expect": {
+    "stoppedAt": null,
+    "report": [
+      {
+        "field": "country",
+        "status": "confirmed",
+        "value": "ca"
+      },
+      {
+        "field": "currency",
+        "status": "entered",
+        "value": "usd"
+      }
+    ],
+    "dom": {
+      "#country": {
+        "text": "Canada",
+        "aria-expanded": "false"
+      }
+    },
+    "form": {
+      "#region": {
+        "country": "ca",
+        "currency": "usd"
+      }
+    }
+  }
+}
