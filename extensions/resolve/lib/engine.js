@@ -36,7 +36,7 @@ export function run(spec, { idle_ms: idleMs = DEFAULTS.resolve.idle_ms, now = ()
   }
 
   return {
-    id: spec.id, claims: spec.claims ?? [],
+    id: spec.id, claims: spec.claims ?? [], settings: spec.settings,
     get state() { return state; },
     get stats() { return { ...stats, load_ms: [...stats.load_ms] }; },
     // Use the model. Loads it if needed; many callers share one load. The idle clock starts when the last caller finishes.

@@ -1,5 +1,6 @@
 {
   "about": "Written by hand on 2026-12-31 before the resolver was run on them. Not from real use. `want` is the value a careful person would pick, or null when none fits.",
+  "split": "dev",
   "examples": [
     {"say": "starter", "want": "starter", "kind": "exact"},
     {"say": "Growth", "want": "growth", "kind": "exact"},

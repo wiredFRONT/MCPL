@@ -49,51 +49,91 @@ A wrong value is worse than no value: it puts something in a form nobody asked f
 
 ## Engines and the lifecycle
 
-An engine is `{ id, claims, load() }`; `load()` returns `{ score(said, candidates), unload?() }`. `claims` lists the kinds of example it says it can settle.
+An engine is `{ id, claims, settings?, load() }`; `load()` returns `{ score(said, candidates, values?), unload?() }`. `claims` lists the kinds of example it says it can settle. `settings` are its own `min_score` and `min_margin`: a likeness of 0.7 means different things to different engines. `values[i]` says which value candidate `i` is a label of.
+
+Engines are asked in order, cheapest first. The first that gives a value answers, and the answer names it.
 
 `lib/engine.js` runs any engine through four states:
 
 | State | Meaning |
 |---|---|
-| `cold` | never loaded. Nothing is loaded until the first request that code could not answer |
+| `cold` | never loaded. Nothing is loaded until the first request that everything before it could not answer |
 | `warming` | loading. Everyone waiting shares the one load |
 | `warm` | loaded and answering |
 | `dormant` | unloaded after `idle_ms` with nothing in flight. The next request loads it again |
 
 It never unloads under a request in flight. A failed load leaves it usable. `stats` counts loads, unloads, uses and load times.
 
-`engines/ngram` is the native engine: likeness by shared three-letter groups. No weights, no download, no network. It claims spelling and typos. It does not know meaning, and says so in its `claims`.
+| Engine | Folder | What it is | Claims | State |
+|---|---|---|---|---|
+| `engine.ngram.v1` | `engines/ngram` | shared three-letter groups. Native: no weights | exact, spelling, alias, typo, none | measured, in the default chain |
+| `engine.edits.v1` | `engines/edits` | how few slips of the hand separate two spellings, swaps included. Native | typo | measured, in the default chain |
+| `engine.remote.v1` | `engines/remote` | asks a resolver server to score | whatever the server's engine claims | tested over HTTP |
+| `engine.choose.*` | `engines/choose` | a small language model shown the options, which may answer "none". Constrained to option numbers | meaning, typo, none | **does not meet the floor; not in any chain** |
 
-A model is added as another folder under `engines/` with the same three members. None exists yet.
+`engines/choose` is the only folder with a model runtime (`@huggingface/transformers`, Apache-2.0, ONNX on CPU). It is optional, needs `npm ci` in that folder, and nothing else in MCPL imports it.
+
+## The server
+
+`server/serve.mjs` runs one engine as a service with the same lifecycle: `POST /score`, `GET /state`. It is where a model engine belongs when it is too large for a page: beside the GPU, once, for every application. The page keeps the code steps and the native engines; only what they cannot settle crosses the network.
+
+It never logs what was said, requires a bearer token unless bound to the local machine, and caps request size and candidate count.
+
+```
+MCPL_RESOLVE_TOKEN=... node extensions/resolve/server/serve.mjs --engine <path> --host 0.0.0.0 --port 8787 --idle-ms 300000
+```
 
 ## Measuring
 
 ```
-node extensions/resolve/eval/run.mjs            the table
-node extensions/resolve/eval/run.mjs --check    exit 1 below the floor
-node extensions/resolve/eval/run.mjs --engine path/to/engine.js
+node extensions/resolve/eval/run.mjs                      the native engines, every set
+node extensions/resolve/eval/run.mjs --split held-out     only the held-out sets
+node extensions/resolve/eval/run.mjs --check              exit 1 below the floor
+node extensions/resolve/eval/run.mjs --engine a.js,b.js   other engines, in that order
 ```
 
-Three numbers: **right**, **wrong** (a value, and not the right one: the costly kind) and **missed** (none, when a value was wanted: the person is asked instead). The floor, `defaults.resolve.min_accuracy`, is 92% and applies to the kinds an engine claims. Every kind is measured and shown either way.
+Three numbers: **right**, **wrong** (a value, and not the right one: the costly kind) and **missed** (none, when a value was wanted: the person is asked instead). The floor, `defaults.resolve.min_accuracy`, is 92% and applies to the kinds the engines claim. Every kind is measured and shown either way.
 
-First run of the native engine, 2026-12-31, on 114 examples in four sets:
+Eight sets, 228 examples, in two splits:
 
-| Kind | n | Right | Wrong | Missed |
-|---|---|---|---|---|
-| exact | 15 | 15 | 0 | 0 |
-| spelling | 17 | 17 | 0 | 0 |
-| alias | 21 | 21 | 0 | 0 |
-| typo | 27 | 20 | 0 | 7 |
-| meaning (not claimed) | 14 | 0 | 0 | 14 |
-| none | 20 | 20 | 0 | 0 |
-| **claimed** | 100 | 93 | 0 | 7 |
-| **everything** | 114 | 93 | 0 | 21 |
+- **dev** (countries, plans, currencies, statuses): thresholds may be chosen on these.
+- **held-out** (priorities, payments, frequencies, roles): written before any model was run and before any threshold was chosen. No threshold may be chosen by looking at them.
+
+### Native engines (2026-12-31)
+
+| | dev: claimed | dev: all | held-out: claimed | held-out: all | Wrong |
+|---|---|---|---|---|---|
+| `ngram` alone | 93 of 100 | 93 of 114 | 75 of 86 (87%, below the floor) | 75 of 114 | 0 |
+| `ngram` then `edits` | 100 of 100 | 100 of 114 | **86 of 86** | 86 of 114 | 0 |
+
+`ngram` alone looked like 93% on dev and was 87% on held-out: typos with swapped letters. `edits` was added for that, its thresholds (0.75, 0.2) chosen on dev as the strictest pair with no wrong value, then run on held-out once.
+
+Meaning ("once a year", "Visa", "can only look"): 0 of 14 on dev and 0 of 28 on held-out. No native engine claims it.
+
+### Model engines tried for meaning (2026-12-31, dev only, 2 CPU cores)
+
+On the 40 dev examples that code and `ngram` could not settle:
+
+| Engine | Size | Right | Wrong | Missed | Per answer | Memory | Load |
+|---|---|---|---|---|---|---|---|
+| Embedding likeness, all-MiniLM-L6-v2 | 22M | no threshold separates right from wrong | | | 3 ms | 0.2 GB | 1 s |
+| Embedding likeness, bge-base-en-v1.5 | 109M | the same | | | 10 ms | 0.4 GB | 2 s |
+| Embedding likeness, multilingual-e5-small | 118M | the same | | | 5 ms | 0.5 GB | 2 s |
+| Constrained choice, Qwen2.5-0.5B-Instruct q4 | 0.5B | 5 | 35 | 0 | 1.1 s | 2.2 GB | 10 s |
+| Constrained choice, Qwen2.5-1.5B-Instruct q4 | 1.5B | 23 | 13 | 4 | 3.4 s | 4.2 GB | 42 s |
+
+What that shows:
+
+- **Likeness cannot decline.** An embedding model scores "money" 0.75 against "US dollar" and "Spain" 0.69 against "France". For all three models the highest-scoring wrong or should-be-none example scored above every correct one. The embedding engine was removed; it is not safe to fill a form from.
+- **A model that is asked can decline, and size matters.** The same prompt and constraint went from 5 right at 0.5B to 23 at 1.5B, and the 1.5B model answered "none" correctly 14 times. It was still wrong 13 times, some at 0.92 confidence, so no threshold makes it safe either.
+- None of the model engines was run on the held-out sets. They failed on dev.
 
 ## What this does not show
 
-- The examples were written by hand, by the same author as the resolver, on the same day. They were written before the first run and the thresholds have not been changed since, but they are not real use. 93% here predicts nothing about a real application.
-- 93 of 100 is one example above the floor of 92. It is not a margin.
-- Letter swaps are the native engine's weak point ("Frnace", "grwoth"): 7 of 27 typos are missed.
-- Nothing resolves meaning ("the States", "quid"). That is the job a model engine would be measured on, with the same command.
-- No model engine has been written, loaded or hosted. The lifecycle is tested with a stand-in that loads slowly and with the native engine, which has nothing to load.
-- Resolution is not measured in use: no event says which step answered. Adding one is a change to the event contract.
+- Every example was written by hand, by the same author as the resolver. They are not real use.
+- The held-out sets are held out from threshold choice, not from the author: the same person wrote both splits on the same day, with the same idea of what a typo looks like.
+- No model at 3B or above was run: this machine has 2 cores and 7 GB. Nothing was run on a GPU. The timings above are for this machine only.
+- No model was fine-tuned. Every model result is an off-the-shelf model with one prompt.
+- `engines/choose` handles at most 9 values per field.
+- The server is tested with a native engine. It has not served a model, and has not been deployed.
+- Resolution is not measured in use: no event says which step or engine answered. Adding one is a change to the event contract.

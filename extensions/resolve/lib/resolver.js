@@ -3,7 +3,8 @@
 //   exact     the words are a value or its title, as written
 //   spelling  the same once case, accents, punctuation and spacing are ignored
 //   alias     a declared other word for a value
-//   engine    something that scores likeness: the native n-gram engine, or a model. Asked only when the first three fail.
+//   engine    something that scores likeness or picks an option: the native engines, or a model. Asked only when the
+//             first three fail, and one after another, cheapest first.
 //   none      nothing is close enough, or two values are too close to call. Abstaining is an answer; guessing is not.
 // A wrong value is worse than no value: it puts something in a form the person did not ask for. So the engine's answer is
 // taken only above a score and only when it beats the next value by a margin.
@@ -30,14 +31,24 @@ export function pick(voc, scores, { min_score: minScore, min_margin: minMargin }
   return answer(voc, ranked[0][0], "engine", ranked[0][1]);
 }
 
-// resolve("Canda", field, { engine }) -> { value: "ca", words: "Canada", by: "engine", score }
-// `engine` is a running engine from ./engine.js, or absent for code steps only. It is woken only when code cannot answer.
-export async function resolve(said, field, { engine, settings = DEFAULTS.resolve, voc = index(field) } = {}) {
+// resolve("Canda", field, { engines }) -> { value: "ca", words: "Canada", by: "engine", engine: "engine.ngram.v1", score }
+// `engines` are running engines from ./engine.js, tried in order, cheapest first; `engine` is the same for one.
+// With none, only the code steps run. An engine is woken only when code, and every engine before it, had no answer.
+// Each engine may carry its own min_score and min_margin (engine.settings): a likeness of 0.7 means different things
+// to different engines.
+export async function resolve(said, field, { engine, engines = engine ? [engine] : [], settings = DEFAULTS.resolve, voc = index(field) } = {}) {
   const byCode = resolveByCode(said, voc);
   if (byCode) return byCode;
-  if (!engine || !fold(said)) return answer(voc, null, "none");
-  const scores = await engine.use((model) => model.score(fold(said), voc.labels.map((l) => l.words)));
-  return pick(voc, scores, settings);
+  const text = fold(said);
+  let last = answer(voc, null, "none");
+  if (!text) return last;
+  const labels = voc.labels.map((l) => l.words), values = voc.labels.map((l) => l.value);
+  for (const e of engines) {
+    const scores = await e.use((model) => model.score(text, labels, values));
+    last = pick(voc, scores, { ...settings, ...e.settings });
+    if (last.value !== null) return { ...last, engine: e.id };
+  }
+  return last;
 }
 
 // Resolve every suggested value of a proposal against an action's vocabulary. Fields with no vocabulary pass through untouched.

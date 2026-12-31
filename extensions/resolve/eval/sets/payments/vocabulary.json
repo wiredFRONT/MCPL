@@ -1,0 +1,46 @@
+{
+  "schema": 1,
+  "action": "example_payments",
+  "about": "Five ways to pay. Closed.",
+  "fields": {
+    "value": {
+      "closed": true,
+      "oneOf": [
+        {
+          "const": "card",
+          "title": "Credit or debit card",
+          "alt": [
+            "card",
+            "credit card",
+            "debit card"
+          ]
+        },
+        {
+          "const": "bank",
+          "title": "Bank transfer",
+          "alt": [
+            "wire",
+            "ACH",
+            "wire transfer"
+          ]
+        },
+        {
+          "const": "paypal",
+          "title": "PayPal"
+        },
+        {
+          "const": "cash",
+          "title": "Cash"
+        },
+        {
+          "const": "invoice",
+          "title": "Invoice",
+          "alt": [
+            "bill me",
+            "net 30"
+          ]
+        }
+      ]
+    }
+  }
+}

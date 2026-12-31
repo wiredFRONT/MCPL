@@ -1,0 +1,33 @@
+{
+  "about": "HELD OUT. Written by hand on 2026-12-31 before any model engine was run and before any engine's thresholds were chosen. No threshold may be chosen by looking at results on this set. Not from real use.",
+  "split": "held-out",
+  "examples": [
+    {"say": "low", "want": "low", "kind": "exact"},
+    {"say": "High", "want": "high", "kind": "exact"},
+    {"say": "urgent", "want": "urgent", "kind": "exact"},
+    {"say": "MEDIUM", "want": "medium", "kind": "spelling"},
+    {"say": " high ", "want": "high", "kind": "spelling"},
+    {"say": "Urgent!", "want": "urgent", "kind": "spelling"},
+    {"say": "critical", "want": "urgent", "kind": "alias"},
+    {"say": "normal", "want": "medium", "kind": "alias"},
+    {"say": "P0", "want": "urgent", "kind": "alias"},
+    {"say": "minor", "want": "low", "kind": "alias"},
+    {"say": "urgnet", "want": "urgent", "kind": "typo"},
+    {"say": "meduim", "want": "medium", "kind": "typo"},
+    {"say": "hgih", "want": "high", "kind": "typo"},
+    {"say": "urgen", "want": "urgent", "kind": "typo"},
+    {"say": "mediun", "want": "medium", "kind": "typo"},
+    {"say": "drop everything", "want": "urgent", "kind": "meaning"},
+    {"say": "whenever you get to it", "want": "low", "kind": "meaning"},
+    {"say": "important", "want": "high", "kind": "meaning"},
+    {"say": "average", "want": "medium", "kind": "meaning"},
+    {"say": "not important", "want": "low", "kind": "meaning"},
+    {"say": "top priority", "want": "urgent", "kind": "meaning"},
+    {"say": "right away", "want": "urgent", "kind": "meaning"},
+    {"say": "blue", "want": null, "kind": "none"},
+    {"say": "tomorrow", "want": null, "kind": "none"},
+    {"say": "assigned", "want": null, "kind": "none"},
+    {"say": "bug", "want": null, "kind": "none"},
+    {"say": "5", "want": null, "kind": "none"}
+  ]
+}

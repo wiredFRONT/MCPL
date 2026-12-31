@@ -1,0 +1,41 @@
+{
+  "schema": 1,
+  "action": "example_priorities",
+  "about": "Four priorities. Closed.",
+  "fields": {
+    "value": {
+      "closed": true,
+      "oneOf": [
+        {
+          "const": "low",
+          "title": "Low",
+          "alt": [
+            "minor"
+          ]
+        },
+        {
+          "const": "medium",
+          "title": "Medium",
+          "alt": [
+            "normal"
+          ]
+        },
+        {
+          "const": "high",
+          "title": "High",
+          "alt": [
+            "major"
+          ]
+        },
+        {
+          "const": "urgent",
+          "title": "Urgent",
+          "alt": [
+            "critical",
+            "p0"
+          ]
+        }
+      ]
+    }
+  }
+}

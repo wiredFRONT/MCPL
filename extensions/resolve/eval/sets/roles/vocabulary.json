@@ -1,0 +1,39 @@
+{
+  "schema": 1,
+  "action": "example_roles",
+  "about": "Four roles on a team. Closed.",
+  "fields": {
+    "value": {
+      "closed": true,
+      "oneOf": [
+        {
+          "const": "owner",
+          "title": "Owner"
+        },
+        {
+          "const": "admin",
+          "title": "Admin",
+          "alt": [
+            "administrator"
+          ]
+        },
+        {
+          "const": "editor",
+          "title": "Editor",
+          "alt": [
+            "member",
+            "contributor"
+          ]
+        },
+        {
+          "const": "viewer",
+          "title": "Viewer",
+          "alt": [
+            "read-only",
+            "guest"
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -68,7 +68,8 @@ jobs:
       - name: "UI primitives and the diagnostics page: built from the live checks and opened in a browser"
         run: |
           node --test extensions/resolve/resolve.test.js
-          node extensions/resolve/eval/run.mjs --check
+          node extensions/resolve/eval/run.mjs --split dev --check
+          node extensions/resolve/eval/run.mjs --split held-out --check
           node --test extensions/ui/ui.test.js
           node --test tools/diagnostics/diagnostics.test.mjs
           node tools/diagnostics/build.mjs

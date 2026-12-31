@@ -1,0 +1,9 @@
+{
+  "name": "mcpl-resolve-engine-choose",
+  "private": true,
+  "type": "module",
+  "description": "Optional. A small reasoning model that picks one option or none, for extensions/resolve. Nothing else in MCPL depends on this folder.",
+  "dependencies": {
+    "@huggingface/transformers": "4.4.0"
+  }
+}

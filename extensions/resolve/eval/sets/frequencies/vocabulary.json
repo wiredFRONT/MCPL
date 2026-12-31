@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "action": "example_frequencies",
+  "about": "How often. Closed.",
+  "fields": {
+    "value": {
+      "closed": true,
+      "oneOf": [
+        {
+          "const": "daily",
+          "title": "Daily",
+          "alt": [
+            "every day"
+          ]
+        },
+        {
+          "const": "weekly",
+          "title": "Weekly",
+          "alt": [
+            "every week"
+          ]
+        },
+        {
+          "const": "monthly",
+          "title": "Monthly",
+          "alt": [
+            "every month"
+          ]
+        },
+        {
+          "const": "yearly",
+          "title": "Yearly",
+          "alt": [
+            "annually",
+            "annual",
+            "every year"
+          ]
+        },
+        {
+          "const": "never",
+          "title": "Never",
+          "alt": [
+            "off",
+            "none"
+          ]
+        }
+      ]
+    }
+  }
+}

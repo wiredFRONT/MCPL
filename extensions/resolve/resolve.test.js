@@ -2,8 +2,11 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { test } from "node:test";
 import { DEFAULTS, ENGINE_STATES, EXAMPLE_KINDS, RESOLVED_BY } from "../contract/contract.js";
+import { engine as edits } from "./engines/edits/engine.js";
 import { engine as ngram } from "./engines/ngram/engine.js";
-import { measure } from "./eval/run.mjs";
+import { make as remote } from "./engines/remote/engine.js";
+import { NATIVE, measure } from "./eval/run.mjs";
+import { serve } from "./server/serve.mjs";
 import { run } from "./lib/engine.js";
 import { fold } from "./lib/fold.js";
 import { pick, resolve, resolveProposal } from "./lib/resolver.js";
@@ -97,17 +100,58 @@ test("lifecycle: it never sleeps under a request in flight, and a failed load le
   assert.equal(engine.state, "dormant");
 });
 
-test("the example sets are well formed, and the native engine meets the floor on what it claims with no wrong value", async () => {
-  const sets = new URL("./eval/sets/", import.meta.url);
+test("engines are asked in order, each with its own thresholds, and the answer names the one that gave it", async () => {
+  const engines = [run(ngram), run(edits)];
+  const by = async (said) => { const r = await resolve(said, country, { engines }); return [r.value, r.engine ?? r.by]; };
+  assert.deepEqual(await by("Canda"), ["ca", "engine.ngram.v1"]);
+  assert.equal(engines[1].state, "cold");                         // the first engine answered: the second was never woken
+  assert.deepEqual(await by("Austira"), ["at", "engine.edits.v1"]); // two letters swapped: the n-gram engine cannot call it
+  assert.deepEqual(await by("Austr"), [null, "none"]);
+  assert.deepEqual(await by("AMERICA"), ["us", "alias"]);              // code answered: no engine asked
+  assert.deepEqual(await by("xy"), [null, "none"]);               // too short to be a misspelling of anything
+  for (const e of engines) await e.sleep();
+});
+
+test("the server: scores over HTTP, keeps the lifecycle, needs the token, refuses bad requests, and never echoes what was said", async () => {
+  const seen = [], up = await serve(ngram, { token: "t0ken", idle_ms: 50, onState: (s) => seen.push(s) }), url = `http://127.0.0.1:${up.port}`;
+  try {
+    const post = (body, token = "t0ken", raw) => fetch(`${url}/score`, { method: "POST", headers: { Authorization: `Bearer ${token}` }, body: raw ?? JSON.stringify(body) });
+    assert.equal((await fetch(`${url}/state`)).status, 401);
+    assert.equal((await post({ said: "x", candidates: ["y"] }, "wrong")).status, 401);
+    const state = await (await fetch(`${url}/state`, { headers: { Authorization: "Bearer t0ken" } })).json();
+    assert.deepEqual([state.engine, state.state, state.stats.loads], ["engine.ngram.v1", "cold", 0]);
+    for (const bad of [{}, { said: 1, candidates: ["a"] }, { said: "a", candidates: [] }, { said: "a", candidates: ["b"], values: [0, 1] }, { said: "a", candidates: new Array(201).fill("b") }]) assert.equal((await post(bad)).status, 400);
+    assert.equal((await post(null, "t0ken", "{not json")).status, 400);
+    assert.equal((await post(null, "t0ken", JSON.stringify({ said: "a", candidates: ["b".repeat(70000)] }))).status, 413);
+    const res = await post({ said: "canda", candidates: ["canada", "austria"] }), text = await res.text(), out = JSON.parse(text);
+    assert.ok(out.scores[0] > out.scores[1] && out.state === "warm" && !text.includes("canda"));
+    // the same engine, reached through the remote client and the usual resolver
+    const far = run(remote({ url, token: "t0ken", claims: ["typo"] }));
+    assert.deepEqual([(await resolve("Canda", country, { engine: far })).value, far.state], ["ca", "warm"]);
+    await new Promise((done) => setTimeout(done, 120));
+    assert.deepEqual([up.engine.state, seen], ["dormant", ["warming", "warm", "dormant"]]);
+    assert.equal((await resolve("Germny", { oneOf: [{ const: "de", title: "Germany" }, { const: "fr", title: "France" }] }, { engine: far })).value, "de"); // asleep, then awake again on the next request
+    assert.equal(up.engine.stats.loads, 2);
+    await far.sleep();
+  } finally { await up.close(); }
+  await assert.rejects(async () => serve(ngram, { host: "0.0.0.0", token: "" }), /without MCPL_RESOLVE_TOKEN/);
+});
+
+test("the example sets are well formed; on held-out examples the native engines meet the floor on what they claim, with no wrong value", async () => {
+  const sets = new URL("./eval/sets/", import.meta.url); const splits = {};
   for (const set of readdirSync(sets)) {
-    const voc = JSON.parse(readFileSync(new URL(`${set}/vocabulary.json`, sets))), values = voc.fields.value.oneOf.map((e) => e.const);
-    for (const ex of JSON.parse(readFileSync(new URL(`${set}/examples.json`, sets))).examples) {
+    const voc = JSON.parse(readFileSync(new URL(`${set}/vocabulary.json`, sets))), values = voc.fields.value.oneOf.map((e) => e.const), file = JSON.parse(readFileSync(new URL(`${set}/examples.json`, sets)));
+    assert.ok(["dev", "held-out"].includes(file.split), `${set}: split`); splits[file.split] = (splits[file.split] ?? 0) + 1;
+    for (const ex of file.examples) {
       assert.ok(EXAMPLE_KINDS.includes(ex.kind), `${set}: kind ${ex.kind}`);
       assert.ok(ex.want === null ? ex.kind === "none" : values.includes(ex.want), `${set}: "${ex.say}" wants ${ex.want}`);
     }
   }
-  const out = await measure(ngram);
-  assert.ok(out.claimed.accuracy >= DEFAULTS.resolve.min_accuracy, `claimed accuracy ${out.claimed.accuracy}`);
-  assert.equal(out.all.wrong, 0); // a missed answer asks the person; a wrong one fills a form with something nobody asked for
-  assert.equal(out.kinds.meaning.right, 0); // stated plainly: this engine does not know meaning. A test that starts failing here is good news.
+  assert.deepEqual(splits, { dev: 4, "held-out": 4 });
+  for (const split of ["dev", "held-out"]) {
+    const out = await measure(NATIVE, { split });
+    assert.ok(out.claimed.accuracy >= DEFAULTS.resolve.min_accuracy, `${split}: claimed accuracy ${out.claimed.accuracy}`);
+    assert.equal(out.all.wrong, 0, `${split}: a wrong value`); // a missed answer asks the person; a wrong one fills a form with something nobody asked for
+    assert.equal(out.kinds.meaning.right, 0); // stated plainly: no native engine knows meaning. A test that starts failing here is good news.
+  }
 });
