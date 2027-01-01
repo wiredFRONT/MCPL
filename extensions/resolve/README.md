@@ -69,9 +69,9 @@ It never unloads under a request in flight. A failed load leaves it usable. `sta
 | `engine.ngram.v1` | `engines/ngram` | shared three-letter groups. Native: no weights | exact, spelling, alias, typo, none | measured, in the default chain |
 | `engine.edits.v1` | `engines/edits` | how few slips of the hand separate two spellings, swaps included. Native | typo | measured, in the default chain |
 | `engine.remote.v1` | `engines/remote` | asks a resolver server to score | whatever the server's engine claims | tested over HTTP |
-| `engine.choose.*` | `engines/choose` | a small language model shown the options, which may answer "none". Constrained to option numbers | meaning, typo, none | **does not meet the floor; not in any chain** |
+| `engine.choose.*` | `engines/choose` | a small language model shown the options, which may answer "none". One constrained token; llama.cpp on CPU | meaning, none | **does not meet the floor; not in any chain** |
 
-`engines/choose` is the only folder with a model runtime (`@huggingface/transformers`, Apache-2.0, ONNX on CPU). It is optional, needs `npm ci` in that folder, and nothing else in MCPL imports it.
+`engines/choose` is the only folder with a model runtime (`node-llama-cpp`, MIT, carrying llama.cpp, MIT). It is optional, needs `npm ci` in that folder and `MCPL_CHOOSE_MODEL` pointing at a GGUF file, and nothing else in MCPL imports it. No weights are in this repository.
 
 ## The server
 
@@ -110,30 +110,56 @@ Eight sets, 228 examples, in two splits:
 
 Meaning ("once a year", "Visa", "can only look"): 0 of 14 on dev and 0 of 28 on held-out. No native engine claims it.
 
-### Model engines tried for meaning (2026-12-31, dev only, 2 CPU cores)
+### A reasoning model on CPU, on the same machine (2026-12-31)
 
-On the 40 dev examples that code and `ngram` could not settle:
+The question: does a model of about 2B parameters get there, and can it run on CPU beside the application it serves?
 
-| Engine | Size | Right | Wrong | Missed | Per answer | Memory | Load |
-|---|---|---|---|---|---|---|---|
-| Embedding likeness, all-MiniLM-L6-v2 | 22M | no threshold separates right from wrong | | | 3 ms | 0.2 GB | 1 s |
-| Embedding likeness, bge-base-en-v1.5 | 109M | the same | | | 10 ms | 0.4 GB | 2 s |
-| Embedding likeness, multilingual-e5-small | 118M | the same | | | 5 ms | 0.5 GB | 2 s |
-| Constrained choice, Qwen2.5-0.5B-Instruct q4 | 0.5B | 5 | 35 | 0 | 1.1 s | 2.2 GB | 10 s |
-| Constrained choice, Qwen2.5-1.5B-Instruct q4 | 1.5B | 23 | 13 | 4 | 3.4 s | 4.2 GB | 42 s |
+`engines/choose` runs a 4-bit GGUF file through llama.cpp. Machine: 2 cores of a 2.1 GHz Xeon, 7 GB, no GPU.
+
+**Cost, measured through `server/serve.mjs` with gemma-2-2b-it (1.7 GB file):**
+
+| | 2 threads | 1 thread |
+|---|---|---|
+| First request, including the load | 4.2 s | 5.4 s |
+| Warm, another question about the same field | 0.24 to 0.34 s | 0.44 to 0.50 s |
+| Warm, switching to a different field | 0.75 s | 1.3 to 1.4 s |
+| Four requests at once (answered one after another) | 1.5 s | 2.7 s |
+| Memory while warm | 3.9 GB | 3.8 GB |
+| Memory once dormant | 0.34 GB | 0.33 GB |
+| First request after waking | 3.9 s | 5.1 s |
+
+So on cost it can share a machine with the application: a third of a second per answer on two cores, and the memory comes back when it sleeps. Two things made that possible. The answer is one constrained token, so nothing is generated. And the options are kept between requests, so a question costs about 13 to 18 new tokens, not the whole prompt. The earlier ONNX build of the same idea took 3.4 s per answer and 42 s to load.
+
+**Quality, whole chain (code, `ngram`, `edits`, then the model), held-out sets, 114 examples:**
+
+| Last engine in the chain | Params | Right | Wrong | Missed | Accuracy | Licence of the weights |
+|---|---|---|---|---|---|---|
+| none (native only) | | 86 | 0 | 28 | 75.4% | |
+| Qwen2.5-1.5B-Instruct | 1.5B | 90 | 3 | 21 | 78.9% | Apache-2.0 |
+| granite-3.3-2b-instruct | 2.5B | 98 | 5 | 11 | 86.0% | Apache-2.0 |
+| **gemma-2-2b-it** | 2.6B | **99** | **10** | 5 | **86.8%** | Gemma Terms of Use (not an open-source licence) |
+| Qwen3-4B-Instruct-2507 | 4B | 106 | 5 | 3 | 93.0% | Apache-2.0 |
+
+What the model itself did on the 48 held-out examples that reached it (28 meaning, 20 that should be none): gemma-2-2b 33 right, 10 wrong, 5 missed; Qwen3-4B 40 right, 5 wrong, 3 missed.
+
+The configuration (model, prompt, confidence floor of 0.9, fragment guard) was frozen on the dev sets, where gemma-2-2b had 30 right and **0 wrong** of 33. On held-out it had 10 wrong. The dev result did not carry over.
 
 What that shows:
 
-- **Likeness cannot decline.** An embedding model scores "money" 0.75 against "US dollar" and "Spain" 0.69 against "France". For all three models the highest-scoring wrong or should-be-none example scored above every correct one. The embedding engine was removed; it is not safe to fill a form from.
-- **A model that is asked can decline, and size matters.** The same prompt and constraint went from 5 right at 0.5B to 23 at 1.5B, and the 1.5B model answered "none" correctly 14 times. It was still wrong 13 times, some at 0.92 confidence, so no threshold makes it safe either.
-- None of the model engines was run on the held-out sets. They failed on dev.
+- **About 2B, off the shelf, does not reach 92%.** It reaches 87% with 10 wrong values in 114. The wrong ones are confident: "cheque" to card, "manager" to admin, "quarterly" to monthly, all at 0.99 or above. No confidence floor removes them.
+- **4B reaches 93% overall and is still wrong 5 times.** Size helps, steadily: 1.5B, 2.5B, 2.6B, 4B give 79%, 86%, 87%, 93%.
+- **The failure is declining, not understanding.** gemma-2-2b got 19 of 28 meanings right. It lost most on words that are near the list but not in it. That is the behaviour training on real refusals would target.
+- Also tried on dev and dropped: SmolLM2-1.7B and Qwen3-1.7B (6 of 33 each), Llama-3.2-3B (23 of 33, 10 wrong); embedding likeness with three models, which cannot decline at all ("money" scores 0.75 against "US dollar").
+
+`engines/choose` is **not in the default chain**. It is there to be measured and improved.
 
 ## What this does not show
 
 - Every example was written by hand, by the same author as the resolver. They are not real use.
 - The held-out sets are held out from threshold choice, not from the author: the same person wrote both splits on the same day, with the same idea of what a typo looks like.
-- No model at 3B or above was run: this machine has 2 cores and 7 GB. Nothing was run on a GPU. The timings above are for this machine only.
-- No model was fine-tuned. Every model result is an off-the-shelf model with one prompt.
+- Nothing was run on a GPU, and nothing above 4B. The timings are for this machine only: 2 cores, and nothing else competing for them. An application under load on the same cores was not simulated.
+- No model was fine-tuned. Every model result is an off-the-shelf model, 4-bit, with one prompt. Other quantizations were not compared.
+- The held-out sets have now been run several times. No setting was changed after seeing them, but they are no longer unseen by the author.
 - `engines/choose` handles at most 9 values per field.
-- The server is tested with a native engine. It has not served a model, and has not been deployed.
+- The server is tested in CI with a native engine only. It served the model above on this machine, once, by hand. It has not been deployed.
 - Resolution is not measured in use: no event says which step or engine answered. Adding one is a change to the event contract.

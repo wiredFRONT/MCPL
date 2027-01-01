@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { test } from "node:test";
 import { DEFAULTS, ENGINE_STATES, EXAMPLE_KINDS, RESOLVED_BY } from "../contract/contract.js";
+import { isFragment } from "./engines/choose/engine.js";
 import { engine as edits } from "./engines/edits/engine.js";
 import { engine as ngram } from "./engines/ngram/engine.js";
 import { make as remote } from "./engines/remote/engine.js";
@@ -110,6 +111,11 @@ test("engines are asked in order, each with its own thresholds, and the answer n
   assert.deepEqual(await by("AMERICA"), ["us", "alias"]);              // code answered: no engine asked
   assert.deepEqual(await by("xy"), [null, "none"]);               // too short to be a misspelling of anything
   for (const e of engines) await e.sleep();
+});
+
+test("the reasoning engine never sees a fragment: under three letters, or the start of two values' words", () => {
+  const candidates = ["austria", "australia", "in progress", "on hold"], values = ["at", "au", "in_progress", "on_hold"];
+  assert.deepEqual(["in", "on", "austr", "aus", "austri", "down under", "eu"].map((said) => isFragment(said, candidates, values)), [true, true, true, true, false, false, true]);
 });
 
 test("the server: scores over HTTP, keeps the lifecycle, needs the token, refuses bad requests, and never echoes what was said", async () => {
