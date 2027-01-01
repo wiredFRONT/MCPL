@@ -11,10 +11,8 @@
 //
 // Optional folder; the only place in MCPL with a model runtime. `npm ci` here, then point MCPL_CHOOSE_MODEL at a GGUF file.
 // Runtime: node-llama-cpp (MIT), which carries llama.cpp (MIT). Weights are not in this repository and have their own licence.
+import { SYSTEM, question } from "../../lib/choice-prompt.js";
 import { fold } from "../../lib/fold.js";
-
-export const SYSTEM = "You match what a person said to one option from a list. Reply with the number of the option that means the same thing. If no option means the same thing, reply 0. Reply with the number only.";
-const ask = (lines, said) => `Options:\n0. none of these\n${lines.join("\n")}\n\nThe person said: "${said}"`;
 
 // A fragment is not a meaning: under three letters, or the start of two different values' words ("Austr").
 // Small models answer these confidently and wrongly, so they never reach the model.
@@ -35,11 +33,10 @@ export function make({ model = process.env.MCPL_CHOOSE_MODEL, threads = Number(p
       let busy = Promise.resolve(); // one question at a time: they share the kept work on the options
       const stats = { asked: 0, fragments: 0, fresh_tokens: 0 };
       async function choose(said, candidates, values) {
-        const order = [...new Set(values)];
+        const { order, user } = question(said, candidates, values);
         if (order.length > 9 || digit.some((d) => d === null)) return candidates.map(() => 0);
         if (isFragment(said, candidates, values)) { stats.fragments += 1; return candidates.map(() => 0); }
-        const lines = order.map((v, k) => { const words = candidates.filter((_, i) => values[i] === v); return `${k + 1}. ${words[0]}${words.length > 1 ? ` (also: ${words.slice(1).join(", ")})` : ""}`; });
-        const { contextText } = wrapper.generateContextState({ chatHistory: [{ type: "system", text: SYSTEM }, { type: "user", text: ask(lines, said) }, { type: "model", response: [] }] });
+        const { contextText } = wrapper.generateContextState({ chatHistory: [{ type: "system", text: SYSTEM }, { type: "user", text: user }, { type: "model", response: [] }] });
         const tokens = contextText.tokenize(lm.tokenizer), allowed = digit.slice(0, order.length + 1);
         await sequence.adaptStateToTokens(tokens, false);         // keep what is the same as last time
         const rest = tokens.slice(sequence.nextTokenIndex);

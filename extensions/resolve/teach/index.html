@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MCPL teach (staff)</title>
+<meta name="claude:search" content="A staff page for teaching the MCPL resolver. It shows what someone said and the resolver's guess at which option they meant; a person says whether the guess is right, picks the right option, or says none fits. Answers become new aliases, training lines and labelled examples.">
+<!-- Where extensions/ is, relative to this page. The repository layout is ../../ ; a packed copy sets its own. -->
+<meta name="mcpl-base" content="../../">
+<style id="ui-css"></style>
+<style>
+/* Layout idea: one decision on screen at a time, thumb-sized and first; the running score under it; what was taught below. */
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--ui-bg);color:var(--ui-ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+header,main,footer{max-width:760px;margin:0 auto;padding:0 16px}
+header{padding-top:20px}
+.staff{display:flex;align-items:center;gap:10px;border:2px solid var(--ui-warn);border-radius:12px;padding:8px 12px;font-size:14px;margin-bottom:16px}
+.staff b{letter-spacing:.06em;flex:none}
+h1{font-size:clamp(24px,5vw,34px);line-height:1.12;margin:0 0 6px;font-weight:800}
+h2{font-size:20px;margin:0 0 4px}
+.sub,.note{color:var(--ui-soft);font-size:14px;margin:0}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:0 0 14px}
+header{margin-bottom:14px}
+section{background:var(--ui-surface);border:1px solid var(--ui-line);border-radius:16px;padding:16px;margin:0 0 14px}
+button,select,input{font:inherit;min-height:44px;border-radius:10px;border:1px solid var(--ui-line);background:var(--ui-bg);color:var(--ui-ink);padding:0 14px}
+button{cursor:pointer;font-weight:600}
+button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--ui-info);outline-offset:2px}
+button[disabled]{opacity:.5;cursor:default}
+.where{display:flex;justify-content:space-between;gap:12px;color:var(--ui-soft);font-size:14px}
+.said{font-size:clamp(22px,6vw,30px);font-weight:700;line-height:1.2;margin:10px 0 14px;overflow-wrap:anywhere}
+.said::before{content:"\201C"}.said::after{content:"\201D"}
+.guess{border:1px solid var(--ui-line);border-radius:12px;padding:12px;margin-bottom:14px;background:var(--ui-bg)}
+.guess .value{font-size:20px;font-weight:700}
+.guess .who{color:var(--ui-soft);font-size:14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:2px}
+.ask{font-weight:600;margin:0 0 8px}
+.yes{width:100%;border-color:var(--ui-good);box-shadow:inset 0 0 0 1px var(--ui-good);margin-bottom:12px;min-height:52px;font-size:17px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 12px}
+.chips button{flex:1 1 140px}
+.none{width:100%}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.row > input,.row > select{flex:1 1 180px}
+.remember{border:2px solid var(--ui-info);border-radius:12px;padding:12px;margin-top:12px}
+.remember p{margin:0 0 10px}
+.undo{margin-top:12px;background:none;border:none;color:var(--ui-soft);text-decoration:underline;padding:0;min-height:44px;font-weight:400}
+ul.plain{list-style:none;padding:0;margin:8px 0 0}
+ul.plain li{display:flex;justify-content:space-between;gap:10px;align-items:center;border-top:1px solid var(--ui-line);padding:8px 0;overflow-wrap:anywhere}
+ul.plain li button{min-height:36px;padding:0 10px;font-weight:400}
+.status{font-size:14px;margin:8px 0 0;min-height:1.4em}
+details{border-top:1px solid var(--ui-line);padding:10px 0 0;margin-top:12px}
+summary{cursor:pointer;min-height:32px;font-weight:600}
+code{font:13px ui-monospace,SFMono-Regular,Menlo,monospace;overflow-wrap:anywhere}
+footer{padding-bottom:40px;color:var(--ui-soft);font-size:13px}
+#error{border-color:var(--ui-bad)}
+.ui-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="staff" role="note"><b>STAFF</b><span>This page is for the people building the application. Nothing here is shown to its users.</span></div>
+  <h1>Teach it what people mean</h1>
+  <p class="sub">You see what someone said and a guess at which option they meant. Say whether the guess is right. Each answer teaches it.</p>
+</header>
+<main>
+  <section id="error" hidden><h2>This page could not start</h2><p id="error-text"></p></section>
+
+  <section aria-labelledby="one-title">
+    <h2 id="one-title" class="ui-sr">One at a time</h2>
+    <div id="card"></div>
+  </section>
+
+  <div class="tiles" id="tiles" aria-live="polite"></div>
+
+  <section aria-labelledby="try-title">
+    <h2 id="try-title">Try your own words</h2>
+    <p class="note">Type something one of your users might say. It goes to the front of the line.</p>
+    <form id="try" class="row">
+      <label class="ui-sr" for="try-field">Which list of options</label><select id="try-field"></select>
+      <label class="ui-sr" for="try-said">What someone might say</label><input id="try-said" placeholder="for example: the cheap one" autocomplete="off" maxlength="200">
+      <button type="submit">Guess</button>
+    </form>
+    <p class="status" id="try-status" aria-live="polite"></p>
+  </section>
+
+  <section aria-labelledby="taught-title">
+    <h2 id="taught-title">What you have taught</h2>
+    <p class="note">Words you told it to remember. They are added to your list of options as other names, so next time it knows without guessing.</p>
+    <ul class="plain" id="aliases"></ul>
+    <div id="clashes"></div>
+    <div class="row">
+      <button id="copy-vocabulary">Copy the options with these added</button>
+      <button id="save-training">Download training lines</button>
+      <button id="save-examples">Download your answers</button>
+    </div>
+    <p class="status" id="export-status" aria-live="polite"></p>
+    <details><summary>What each of those is</summary>
+      <p class="note"><b>The options with these added</b> is your list of options as JSON, with the remembered words in it. Put it where your application keeps its options and the guessing is no longer needed for those words.</p>
+      <p class="note"><b>Training lines</b> is one line per answer you gave, in the form used to train a model: the question exactly as the model is asked it, and the number it should answer. Answers the list already covered are left out.</p>
+      <p class="note"><b>Your answers</b> is every answer as a plain list: what was said and what you chose.</p>
+    </details>
+  </section>
+
+  <section aria-labelledby="model-title">
+    <h2 id="model-title">Connect a model (optional)</h2>
+    <p class="note" id="model-note"></p>
+    <form id="connect" class="row">
+      <label class="ui-sr" for="server-url">Address of your resolver server</label><input id="server-url" type="url" placeholder="http://127.0.0.1:8787" autocomplete="off">
+      <label class="ui-sr" for="server-token">Its token. You type this; it is never stored.</label><input id="server-token" type="password" placeholder="token (you type this)" autocomplete="off">
+      <button type="submit">Connect</button>
+    </form>
+    <p class="status" id="model-status" aria-live="polite"></p>
+  </section>
+</main>
+<footer>
+  <p>Your answers stay in this page until you copy or download them. They are not sent anywhere. Closing the page loses them.</p>
+  <p id="source"></p>
+</footer>
+
+<script type="module">
+const base = new URL(document.querySelector('meta[name="mcpl-base"]').content, location.href);
+const load = (path) => import(new URL(path, base));
+const $ = (id) => document.getElementById(id);
+
+try {
+  const [{ h, tile, badge, meter, css }, { resolve }, { run }, { index }, { engine: ngram }, { engine: edits }, { make: remote }, S] = await Promise.all([
+    load("ui/ui.js"), load("resolve/lib/resolver.js"), load("resolve/lib/engine.js"), load("resolve/lib/vocabulary.js"),
+    load("resolve/engines/ngram/engine.js"), load("resolve/engines/edits/engine.js"), load("resolve/engines/remote/engine.js"), load("resolve/teach/lib/session.js")]);
+  $("ui-css").textContent = css;
+  const queueFile = await (await fetch(new URL("resolve/teach/samples/queue.json", base))).json();
+
+  // ---- state: everything the page knows ----
+  const vocabulary = queueFile.vocabulary;
+  const state = { queue: [...queueFile.items], records: [], approved: [], asking: null, model: null };
+  const native = [run(ngram), run(edits)];
+  const titleOf = (field, value) => vocabulary.fields[field].oneOf.find((e) => e.const === value)?.title ?? value;
+  const nice = (name) => name.replace(/[_-]/g, " ");
+
+  // Who made the guess, in words a person building an app would use.
+  function who(by) {
+    if (["exact", "spelling", "alias"].includes(by)) return { words: "It is in your list", tone: "good" };
+    if (by === "engine.ngram.v1" || by === "engine.edits.v1") return { words: "Looks like a typo of it", tone: "info" };
+    if (by === "none") return { words: "No guess", tone: "none" };
+    return { words: "The model's guess", tone: "warn" };
+  }
+
+  // ---- drawing ----
+  function drawTiles() {
+    const t = S.tally(state.records);
+    $("tiles").replaceChildren(
+      tile({ value: String(t.n), label: "Checked", tone: "info", plain: `${state.queue.length} left in line` }),
+      tile({ value: String(t.right), label: "Guess was right", tone: "good", plain: t.n ? `${Math.round((t.right / t.n) * 100)}% of what you checked` : "Nothing checked yet" }),
+      tile({ value: String(t.wrong), label: "Guess was wrong", tone: t.wrong ? "bad" : "none", plain: "It guessed, and you meant something else" }),
+      tile({ value: String(t.no_guess), label: "No guess", tone: "none", plain: "It did not guess, and asked" }));
+  }
+
+  function drawCard() {
+    const card = $("card");
+    if (state.asking) return drawRemember(card);
+    const item = state.queue[0];
+    if (!item) { card.replaceChildren(h("p", { class: "said", style: "font-size:20px" }, "That is everyone in line"), h("p", { class: "note" }, "Type your own words below, or take what you have taught from the section after it."), undoButton()); return; }
+    const field = vocabulary.fields[item.field], from = who(item.by), others = field.oneOf.filter((e) => e.const !== item.guess);
+    const guessBox = item.guess === null
+      ? h("div", { class: "guess" }, h("div", { class: "value" }, "No guess"), h("div", { class: "who" }, "It could not tell which option this is."))
+      : h("div", { class: "guess" }, h("div", { class: "value" }, `Guess: ${titleOf(item.field, item.guess)}`),
+          h("div", { class: "who" }, badge(from.tone, from.words), item.score === undefined ? null : h("span", {}, meter(Math.round(item.score * 100), 100), ` ${Math.round(item.score * 100)}% sure`)));
+    card.replaceChildren(
+      h("div", { class: "where" }, h("span", {}, `Options: ${nice(item.field)}`), h("span", {}, `${state.records.length + 1} of ${state.records.length + state.queue.length}`)),
+      h("p", { class: "ui-sr" }, "Someone said"), h("p", { class: "said", id: "said" }, item.said),
+      guessBox,
+      h("p", { class: "ask" }, item.guess === null ? "Which one did they mean?" : "Is that what they meant?"),
+      item.guess === null ? null : h("button", { class: "yes", id: "yes", onclick: () => answer("right") }, `Yes, ${titleOf(item.field, item.guess)}`),
+      item.guess === null ? null : h("p", { class: "note" }, "No, they meant:"),
+      h("div", { class: "chips", id: "chips" }, ...others.map((e) => h("button", { "data-value": e.const, onclick: () => answer("corrected", e.const) }, e.title ?? e.const))),
+      h("button", { class: "none", id: "none", onclick: () => answer("none") }, "None of these"),
+      undoButton());
+  }
+  const undoButton = () => (state.records.length ? h("button", { class: "undo", id: "undo", onclick: undo }, "Undo my last answer") : null);
+
+  // After an answer code could not have known, offer to remember the words. Nothing is remembered without this press.
+  function drawRemember(card) {
+    const p = state.asking;
+    card.replaceChildren(h("div", { class: "remember", id: "remember" },
+      h("p", {}, "Remember that ", h("b", {}, `“${p.words}”`), " means ", h("b", {}, titleOf(p.field, p.value)), "?"),
+      h("p", { class: "note" }, "It is added to your list as another name. Next time it will know, with no guessing."),
+      h("div", { class: "row" }, h("button", { id: "remember-yes", onclick: () => decide(true) }, "Remember it"), h("button", { id: "remember-no", onclick: () => decide(false) }, "Not now"))));
+    $("remember-yes").focus();
+  }
+
+  function drawTaught() {
+    $("aliases").replaceChildren(...(state.approved.length ? state.approved.map((a, i) => h("li", {}, h("span", {}, h("b", {}, `“${a.words}”`), ` means ${titleOf(a.field, a.value)} `, h("span", { class: "note" }, `(${nice(a.field)})`)),
+      h("button", { ariaLabel: `Forget ${a.words}`, onclick: () => { state.approved.splice(i, 1); draw(); } }, "Forget"))) : [h("li", {}, h("span", { class: "note" }, "Nothing yet. When you correct a guess, you will be asked whether to remember it."))]));
+    const { clashes } = S.proposals(state.records, vocabulary);
+    $("clashes").replaceChildren(...clashes.map((c) => h("p", { class: "note" }, badge("warn", "Not added"), ` “${c.words}” was given two different meanings (${c.values.map((v) => titleOf(c.field, v)).join(" and ")}), so it was left out.`)));
+    for (const id of ["copy-vocabulary", "save-training", "save-examples"]) $(id).disabled = !state.records.length;
+  }
+  function draw() { drawTiles(); drawCard(); drawTaught(); }
+
+  // ---- what the buttons do ----
+  function answer(verdict, want) {
+    const item = state.queue.shift(), record = S.judge(item, verdict, want);
+    state.records.push(record);
+    const proposal = S.proposals([record], S.withAliases(vocabulary, state.approved)).proposals[0];
+    state.asking = proposal && !state.approved.some((a) => a.field === proposal.field && a.words === proposal.words) ? proposal : null;
+    draw();
+    if (!state.asking) ($("yes") ?? $("none") ?? $("try-said")).focus();
+  }
+  function decide(isYes) { if (isYes) state.approved.push(state.asking); state.asking = null; draw(); ($("yes") ?? $("none") ?? $("try-said")).focus(); }
+  function undo() {
+    const record = state.records.pop(); if (!record) return;
+    state.asking = null;
+    state.approved = state.approved.filter((a) => !(a.field === record.field && a.words === record.said));
+    state.queue.unshift({ action: record.action, field: record.field, said: record.said, guess: record.guess, by: record.by, ...(record.score === undefined ? {} : { score: record.score }) });
+    draw();
+  }
+
+  // ---- try your own words: resolved here, in the page, with the taught words included ----
+  $("try-field").replaceChildren(...Object.keys(vocabulary.fields).map((name) => h("option", { value: name }, nice(name))));
+  $("try").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const said = $("try-said").value.trim(), field = $("try-field").value; if (!said) return;
+    $("try-status").textContent = "Guessing…";
+    try {
+      const got = await resolve(said, S.withAliases(vocabulary, state.approved).fields[field], { engines: state.model ? [...native, state.model] : native });
+      state.queue.unshift({ action: vocabulary.action, field, said, guess: got.value, by: got.engine ?? got.by, ...(got.score === undefined ? {} : { score: got.score }) });
+      state.asking = null; $("try-said").value = "";
+      $("try-status").textContent = got.value === null && !state.model ? "No guess. Without a model connected, only spelling is guessed. You can still say what it means." : "";
+      draw(); $("said").scrollIntoView({ block: "center", behavior: "auto" });
+    } catch (error) { $("try-status").textContent = `That could not be guessed: ${error.message}`; }
+  });
+
+  // ---- taking what was taught ----
+  const say = (text) => { $("export-status").textContent = text; };
+  function download(name, text, type) { const a = h("a", { href: URL.createObjectURL(new Blob([text], { type })), download: name }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); }
+  $("copy-vocabulary").addEventListener("click", async () => {
+    const text = JSON.stringify(S.withAliases(vocabulary, state.approved), null, 2);
+    try { await navigator.clipboard.writeText(text); say(`Copied, with ${state.approved.length} remembered word(s) added.`); } catch { download("vocabulary.json", text, "application/json"); say("Copying was not allowed here, so it was downloaded as vocabulary.json."); }
+  });
+  $("save-training").addEventListener("click", () => { const lines = S.trainingLines(state.records, vocabulary); download("mcpl-training.jsonl", `${lines.join("\n")}\n`, "application/jsonl"); say(`${lines.length} training line(s) downloaded. ${state.records.length - lines.length} answer(s) the list already covered were left out.`); });
+  $("save-examples").addEventListener("click", () => { download("mcpl-answers.json", JSON.stringify({ schema: 1, answered: new Date().toISOString().slice(0, 10), examples: S.examples(state.records) }, null, 2), "application/json"); say(`${state.records.length} answer(s) downloaded.`); });
+
+  // ---- an optional model, on a server the person runs ----
+  $("model-note").textContent = `The guesses in line were recorded on ${queueFile.recorded} with ${queueFile.engines.at(-1)}. For words you type, only spelling is guessed unless you connect your own resolver server.`;
+  $("connect").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const url = $("server-url").value.trim(), token = $("server-token").value; if (!url) return;
+    $("model-status").textContent = "Connecting…";
+    try {
+      const engine = run(remote({ url, token, claims: ["meaning", "none"], settings: { min_score: 0.9, min_margin: 0 } }));
+      const serves = await engine.use((model) => model.serves);
+      state.model = engine; $("server-token").value = "";
+      $("model-status").replaceChildren(badge("good", "Connected"), ` Words you type are now also guessed by ${serves}.`);
+    } catch (error) { state.model = null; $("model-status").replaceChildren(badge("bad", "Not connected"), ` ${error.message}`); }
+  });
+
+  $("source").textContent = `${queueFile.items.length} recorded guesses over ${Object.keys(vocabulary.fields).length} lists of options. ${queueFile.about}`;
+  draw();
+  window.__teach = { state }; // for the page's own test
+} catch (error) {
+  $("error").hidden = false; $("error-text").textContent = error.message;
+}
+</script>
+</body>
+</html>

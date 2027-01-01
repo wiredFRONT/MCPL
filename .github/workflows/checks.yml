@@ -60,6 +60,7 @@ jobs:
           (cd tools/harness && npx playwright install --with-deps chromium)
           node tools/harness/run.mjs extensions/kit --check
           node tools/harness/run.mjs extensions/fields --check
+          node --test extensions/resolve/teach/teach.test.mjs
           node --test tools/harness/harness.test.mjs
       - name: "Abilities: one folder each, strict layout, every WAI-ARIA widget role accounted for once, nothing proven without a case"
         run: |

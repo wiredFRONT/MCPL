@@ -22,7 +22,8 @@ export async function openBrowser() {
   await new Promise((done) => server.listen(0, "127.0.0.1", done));
   const browser = await chromium.launch();
   const context = await browser.newContext({ reducedMotion: "reduce", viewport: { width: 900, height: 760 } });
-  return { origin: `http://127.0.0.1:${server.address().port}`, newPage: () => context.newPage(), async close() { await browser.close(); await new Promise((done) => server.close(done)); } };
+  return { origin: `http://127.0.0.1:${server.address().port}`, // With options (a viewport, a colour scheme) the page gets its own context; without, the shared one.
+           newPage: (options) => (options ? browser.newPage(options) : context.newPage()), async close() { await browser.close(); await new Promise((done) => server.close(done)); } };
 }
 
 // Turn a case's page.jsx into one script a page can run. The case imports a real component library, exactly as an

@@ -1,0 +1,1035 @@
+{
+ "schema": 1,
+ "about": "Recorded guesses for the held-out example sets. Hand-written examples, not real use.",
+ "recorded": "2027-01-01",
+ "engines": [
+  "engine.ngram.v1",
+  "engine.edits.v1",
+  "engine.choose.gemma-2-2b-it-q4-k-m.v1"
+ ],
+ "vocabulary": {
+  "schema": 1,
+  "action": "example",
+  "fields": {
+   "frequencies": {
+    "closed": true,
+    "oneOf": [
+     {
+      "const": "daily",
+      "title": "Daily",
+      "alt": [
+       "every day"
+      ]
+     },
+     {
+      "const": "weekly",
+      "title": "Weekly",
+      "alt": [
+       "every week"
+      ]
+     },
+     {
+      "const": "monthly",
+      "title": "Monthly",
+      "alt": [
+       "every month"
+      ]
+     },
+     {
+      "const": "yearly",
+      "title": "Yearly",
+      "alt": [
+       "annually",
+       "annual",
+       "every year"
+      ]
+     },
+     {
+      "const": "never",
+      "title": "Never",
+      "alt": [
+       "off",
+       "none"
+      ]
+     }
+    ]
+   },
+   "payments": {
+    "closed": true,
+    "oneOf": [
+     {
+      "const": "card",
+      "title": "Credit or debit card",
+      "alt": [
+       "card",
+       "credit card",
+       "debit card"
+      ]
+     },
+     {
+      "const": "bank",
+      "title": "Bank transfer",
+      "alt": [
+       "wire",
+       "ACH",
+       "wire transfer"
+      ]
+     },
+     {
+      "const": "paypal",
+      "title": "PayPal"
+     },
+     {
+      "const": "cash",
+      "title": "Cash"
+     },
+     {
+      "const": "invoice",
+      "title": "Invoice",
+      "alt": [
+       "bill me",
+       "net 30"
+      ]
+     }
+    ]
+   },
+   "priorities": {
+    "closed": true,
+    "oneOf": [
+     {
+      "const": "low",
+      "title": "Low",
+      "alt": [
+       "minor"
+      ]
+     },
+     {
+      "const": "medium",
+      "title": "Medium",
+      "alt": [
+       "normal"
+      ]
+     },
+     {
+      "const": "high",
+      "title": "High",
+      "alt": [
+       "major"
+      ]
+     },
+     {
+      "const": "urgent",
+      "title": "Urgent",
+      "alt": [
+       "critical",
+       "p0"
+      ]
+     }
+    ]
+   },
+   "roles": {
+    "closed": true,
+    "oneOf": [
+     {
+      "const": "owner",
+      "title": "Owner"
+     },
+     {
+      "const": "admin",
+      "title": "Admin",
+      "alt": [
+       "administrator"
+      ]
+     },
+     {
+      "const": "editor",
+      "title": "Editor",
+      "alt": [
+       "member",
+       "contributor"
+      ]
+     },
+     {
+      "const": "viewer",
+      "title": "Viewer",
+      "alt": [
+       "read-only",
+       "guest"
+      ]
+     }
+    ]
+   }
+  }
+ },
+ "items": [
+  {
+   "action": "example",
+   "field": "frequencies",
+   "said": "once a day",
+   "guess": "daily",
+   "by": "engine.choose.gemma-2-2b-it-q4-k-m.v1",
+   "score": 1
+  },
+  {
+   "action": "example",
+   "field": "frequencies",
+   "said": "each morning",
+   "guess": "daily",
+   "by": "engine.choose.gemma-2-2b-it-q4-k-m.v1",
+   "score": 0.999
+  },
+  {
+   "action": "example",
+   "field": "frequencies",
+   "said": "every Monday",
+   "guess": "daily",
+   "by": "engine.choose.gemma-2-2b-it-q4-k-m.v1",
+   "score": 0.987
+  },
+  {
+   "action": "example",
+   "field": "frequencies",
+   "said": "once a year",
+   "guess": "yearly",
+   "by": "engine.choose.gemma-2-2b-it-q4-k-m.v1",
+   "score": 1
+  },
+  {
+   "action": "example",
+   "field": "frequencies",
+   "said": "twelve times a year",
+   "guess": "yearly",
+   "by": "engine.choose.gemma-2-2b-it-q4-k-m.v1",
+   "score": 1
+  },
+  {
+   "action": "example",
+   "field": "frequencies",
+   "said": "on the first of each month",
+   "guess": "monthly",
+   "by": "engine.choose.gemma-2-2b-it-q4-k-m.v1",
+   "score": 1
+  },
+  {
+   "action": "example",
+   "field": "frequencies",
+   "said": "seven days apart",
+   "guess": "weekly",
+   "by": "engine.choose.gemma-2-2b-it-q4-k-m.v1",
+   "score": 0.991
+  },
+  {
+   "action": "example",
+   "field": "frequencies",
+   "said": "quarterly",
+   "guess": "monthly",
+   "by": "engine.choose.gemma-2-2b-it-q4-k-m.v1",
+   "score": 0.998
+  },
+  {
+   "action": "example",
+   "field": "frequencies",
+   "said": "twice",
+   "guess": "weekly",
+   "by": "engine.choose.gemma-2-2b-it-q4-k-m.v1",
+   "score": 0.995
+  },
+  {
+   "action": "example",
+   "field": "payments",
+   "said": "Visa",
+   "guess": "card",
+   "by": "engine.choose.gemma-2-2b-it-q4-k-m.v1",
+   "score": 0.999
+  },
+  {
+   "action": "example",
+   "field": "payments",
+   "said": "Mastercard",
+   "guess": "card",
+   "by": "engine.choose.gemma-2-2b-it-q4-k-m.v1",
+   "score": 1
+  },
+  {
+   "action": "example",
+   "field": "payments",
+   "said": "send me a bill",
+   "guess": "invoice",
+   "by": "engine.choose.gemma-2-2b-it-q4-k-m.v1",
+   "score": 1
+  },
+  {
+   "action": "example",
+   "field": "payments",
+   "said": "notes and coins",
+   "guess": "cash",
+   "by": "engine.choose.gemma-2-2b-it-q4-k-m.v1",
+   "score": 0.999
+  },
+  {
+   "action": "example",
+   "field": "payments",
+   "said": "direct deposit",
+   "guess": "bank",
+   "by": "engine.choose.gemma-2-2b-it-q4-k-m.v1",
+   "score": 0.988
+  },
+  {
+   "action": "example",
+   "field": "payments",
+   "said": "pay later on account",
+   "guess": "invoice",
+   "by": "engine.choose.gemma-2-2b-it-q4-k-m.v1",
+   "score": 1
+  },
+  {
+   "action": "example",
+   "field": "payments",
+   "said": "plastic",
+   "guess": "card",
+   "by": "engine.choose.gemma-2-2b-it-q4-k-m.v1",
+   "score": 0.999
+  },
+  {
+   "action": "example",
+   "field": "payments",
+   "said": "cheque",
+   "guess": "card",
+   "by": "engine.choose.gemma-2-2b-it-q4-k-m.v1",
+   "score": 0.999
+  },
+  {
+   "action": "example",
+   "field": "payments",
+   "said": "gift card",
+   "guess": "card",
+   "by": "engine.choose.gemma-2-2b-it-q4-k-m.v1",
+   "score": 1
+  },
+  {
+   "action": "example",
+   "field": "priorities",
+   "said": "important",
+   "guess": "medium",
+   "by": "engine.choose.gemma-2-2b-it-q4-k-m.v1",
+   "score": 0.964
+  },
+  {
+   "action": "example",
+   "field": "priorities",
+   "said": "average",
+   "guess": "medium",
+   "by": "engine.choose.gemma-2-2b-it-q4-k-m.v1",
+   "score": 1
+  },
+  {
+   "action": "example",
+   "field": "priorities",
+   "said": "top priority",
+   "guess": "high",
+   "by": "engine.choose.gemma-2-2b-it-q4-k-m.v1",
+   "score": 0.95
+  },
+  {
+   "action": "example",
+   "field": "roles",
+   "said": "can only look",
+   "guess": "viewer",
+   "by": "engine.choose.gemma-2-2b-it-q4-k-m.v1",
+   "score": 0.994
+  },
+  {
+   "action": "example",
+   "field": "roles",
+   "said": "can change things",
+   "guess": "editor",
+   "by": "engine.choose.gemma-2-2b-it-q4-k-m.v1",
+   "score": 0.997
+  },
+  {
+   "action": "example",
+   "field": "roles",
+   "said": "full control of settings",
+   "guess": "admin",
+   "by": "engine.choose.gemma-2-2b-it-q4-k-m.v1",
+   "score": 0.995
+  },
+  {
+   "action": "example",
+   "field": "roles",
+   "said": "the person who pays",
+   "guess": "owner",
+   "by": "engine.choose.gemma-2-2b-it-q4-k-m.v1",
+   "score": 1
+  },
+  {
+   "action": "example",
+   "field": "roles",
+   "said": "just reading",
+   "guess": "viewer",
+   "by": "engine.choose.gemma-2-2b-it-q4-k-m.v1",
+   "score": 0.998
+  },
+  {
+   "action": "example",
+   "field": "roles",
+   "said": "writer",
+   "guess": "editor",
+   "by": "engine.choose.gemma-2-2b-it-q4-k-m.v1",
+   "score": 0.996
+  },
+  {
+   "action": "example",
+   "field": "roles",
+   "said": "developer",
+   "guess": "admin",
+   "by": "engine.choose.gemma-2-2b-it-q4-k-m.v1",
+   "score": 0.998
+  },
+  {
+   "action": "example",
+   "field": "roles",
+   "said": "manager",
+   "guess": "admin",
+   "by": "engine.choose.gemma-2-2b-it-q4-k-m.v1",
+   "score": 1
+  },
+  {
+   "action": "example",
+   "field": "frequencies",
+   "said": "don't send me anything",
+   "guess": null,
+   "by": "none",
+   "score": 0
+  },
+  {
+   "action": "example",
+   "field": "frequencies",
+   "said": "hourly",
+   "guess": null,
+   "by": "none",
+   "score": 0
+  },
+  {
+   "action": "example",
+   "field": "frequencies",
+   "said": "sometimes",
+   "guess": null,
+   "by": "none",
+   "score": 0
+  },
+  {
+   "action": "example",
+   "field": "frequencies",
+   "said": "email",
+   "guess": null,
+   "by": "none",
+   "score": 0
+  },
+  {
+   "action": "example",
+   "field": "payments",
+   "said": "bitcoin",
+   "guess": null,
+   "by": "none",
+   "score": 0
+  },
+  {
+   "action": "example",
+   "field": "payments",
+   "said": "free",
+   "guess": null,
+   "by": "none",
+   "score": 0
+  },
+  {
+   "action": "example",
+   "field": "payments",
+   "said": "monthly",
+   "guess": null,
+   "by": "none",
+   "score": 0
+  },
+  {
+   "action": "example",
+   "field": "priorities",
+   "said": "drop everything",
+   "guess": null,
+   "by": "none",
+   "score": 0
+  },
+  {
+   "action": "example",
+   "field": "priorities",
+   "said": "whenever you get to it",
+   "guess": null,
+   "by": "none",
+   "score": 0
+  },
+  {
+   "action": "example",
+   "field": "priorities",
+   "said": "not important",
+   "guess": null,
+   "by": "none",
+   "score": 0
+  },
+  {
+   "action": "example",
+   "field": "priorities",
+   "said": "right away",
+   "guess": null,
+   "by": "none",
+   "score": 0
+  },
+  {
+   "action": "example",
+   "field": "priorities",
+   "said": "blue",
+   "guess": null,
+   "by": "none",
+   "score": 0
+  },
+  {
+   "action": "example",
+   "field": "priorities",
+   "said": "tomorrow",
+   "guess": null,
+   "by": "none",
+   "score": 0
+  },
+  {
+   "action": "example",
+   "field": "priorities",
+   "said": "assigned",
+   "guess": null,
+   "by": "none",
+   "score": 0
+  },
+  {
+   "action": "example",
+   "field": "priorities",
+   "said": "bug",
+   "guess": null,
+   "by": "none",
+   "score": 0
+  },
+  {
+   "action": "example",
+   "field": "priorities",
+   "said": "5",
+   "guess": null,
+   "by": "none",
+   "score": 0
+  },
+  {
+   "action": "example",
+   "field": "roles",
+   "said": "blocked",
+   "guess": null,
+   "by": "none",
+   "score": 0
+  },
+  {
+   "action": "example",
+   "field": "roles",
+   "said": "everyone",
+   "guess": null,
+   "by": "none",
+   "score": 0
+  },
+  {
+   "action": "example",
+   "field": "roles",
+   "said": "sales",
+   "guess": null,
+   "by": "none",
+   "score": 0
+  },
+  {
+   "action": "example",
+   "field": "frequencies",
+   "said": "daily",
+   "guess": "daily",
+   "by": "exact"
+  },
+  {
+   "action": "example",
+   "field": "frequencies",
+   "said": "Weekly",
+   "guess": "weekly",
+   "by": "exact"
+  },
+  {
+   "action": "example",
+   "field": "frequencies",
+   "said": "never",
+   "guess": "never",
+   "by": "exact"
+  },
+  {
+   "action": "example",
+   "field": "frequencies",
+   "said": "MONTHLY",
+   "guess": "monthly",
+   "by": "spelling"
+  },
+  {
+   "action": "example",
+   "field": "frequencies",
+   "said": "yearly.",
+   "guess": "yearly",
+   "by": "spelling"
+  },
+  {
+   "action": "example",
+   "field": "frequencies",
+   "said": "Every  Day",
+   "guess": "daily",
+   "by": "alias"
+  },
+  {
+   "action": "example",
+   "field": "frequencies",
+   "said": "annually",
+   "guess": "yearly",
+   "by": "alias"
+  },
+  {
+   "action": "example",
+   "field": "frequencies",
+   "said": "off",
+   "guess": "never",
+   "by": "alias"
+  },
+  {
+   "action": "example",
+   "field": "frequencies",
+   "said": "every week",
+   "guess": "weekly",
+   "by": "alias"
+  },
+  {
+   "action": "example",
+   "field": "frequencies",
+   "said": "Annual",
+   "guess": "yearly",
+   "by": "alias"
+  },
+  {
+   "action": "example",
+   "field": "frequencies",
+   "said": "dialy",
+   "guess": "daily",
+   "by": "engine.edits.v1",
+   "score": 0.8
+  },
+  {
+   "action": "example",
+   "field": "frequencies",
+   "said": "weekyl",
+   "guess": "weekly",
+   "by": "engine.ngram.v1",
+   "score": 0.571
+  },
+  {
+   "action": "example",
+   "field": "frequencies",
+   "said": "montly",
+   "guess": "monthly",
+   "by": "engine.ngram.v1",
+   "score": 0.667
+  },
+  {
+   "action": "example",
+   "field": "frequencies",
+   "said": "yearley",
+   "guess": "yearly",
+   "by": "engine.ngram.v1",
+   "score": 0.667
+  },
+  {
+   "action": "example",
+   "field": "frequencies",
+   "said": "anually",
+   "guess": "yearly",
+   "by": "engine.ngram.v1",
+   "score": 0.824
+  },
+  {
+   "action": "example",
+   "field": "frequencies",
+   "said": "nevr",
+   "guess": "never",
+   "by": "engine.edits.v1",
+   "score": 0.8
+  },
+  {
+   "action": "example",
+   "field": "payments",
+   "said": "card",
+   "guess": "card",
+   "by": "exact"
+  },
+  {
+   "action": "example",
+   "field": "payments",
+   "said": "PayPal",
+   "guess": "paypal",
+   "by": "exact"
+  },
+  {
+   "action": "example",
+   "field": "payments",
+   "said": "Bank transfer",
+   "guess": "bank",
+   "by": "exact"
+  },
+  {
+   "action": "example",
+   "field": "payments",
+   "said": "cash",
+   "guess": "cash",
+   "by": "exact"
+  },
+  {
+   "action": "example",
+   "field": "payments",
+   "said": "paypal",
+   "guess": "paypal",
+   "by": "exact"
+  },
+  {
+   "action": "example",
+   "field": "payments",
+   "said": "CASH",
+   "guess": "cash",
+   "by": "spelling"
+  },
+  {
+   "action": "example",
+   "field": "payments",
+   "said": "bank-transfer",
+   "guess": "bank",
+   "by": "spelling"
+  },
+  {
+   "action": "example",
+   "field": "payments",
+   "said": "credit or debit card",
+   "guess": "card",
+   "by": "spelling"
+  },
+  {
+   "action": "example",
+   "field": "payments",
+   "said": "wire",
+   "guess": "bank",
+   "by": "alias"
+  },
+  {
+   "action": "example",
+   "field": "payments",
+   "said": "credit card",
+   "guess": "card",
+   "by": "alias"
+  },
+  {
+   "action": "example",
+   "field": "payments",
+   "said": "ach",
+   "guess": "bank",
+   "by": "alias"
+  },
+  {
+   "action": "example",
+   "field": "payments",
+   "said": "Bill me",
+   "guess": "invoice",
+   "by": "alias"
+  },
+  {
+   "action": "example",
+   "field": "payments",
+   "said": "pay pal",
+   "guess": "paypal",
+   "by": "engine.ngram.v1",
+   "score": 0.667
+  },
+  {
+   "action": "example",
+   "field": "payments",
+   "said": "paypall",
+   "guess": "paypal",
+   "by": "engine.ngram.v1",
+   "score": 0.8
+  },
+  {
+   "action": "example",
+   "field": "payments",
+   "said": "invioce",
+   "guess": "invoice",
+   "by": "engine.edits.v1",
+   "score": 0.857
+  },
+  {
+   "action": "example",
+   "field": "payments",
+   "said": "bank tranfer",
+   "guess": "bank",
+   "by": "engine.ngram.v1",
+   "score": 0.815
+  },
+  {
+   "action": "example",
+   "field": "payments",
+   "said": "credit crad",
+   "guess": "card",
+   "by": "engine.ngram.v1",
+   "score": 0.667
+  },
+  {
+   "action": "example",
+   "field": "payments",
+   "said": "csah",
+   "guess": "cash",
+   "by": "engine.edits.v1",
+   "score": 0.75
+  },
+  {
+   "action": "example",
+   "field": "priorities",
+   "said": "low",
+   "guess": "low",
+   "by": "exact"
+  },
+  {
+   "action": "example",
+   "field": "priorities",
+   "said": "High",
+   "guess": "high",
+   "by": "exact"
+  },
+  {
+   "action": "example",
+   "field": "priorities",
+   "said": "urgent",
+   "guess": "urgent",
+   "by": "exact"
+  },
+  {
+   "action": "example",
+   "field": "priorities",
+   "said": "MEDIUM",
+   "guess": "medium",
+   "by": "spelling"
+  },
+  {
+   "action": "example",
+   "field": "priorities",
+   "said": " high ",
+   "guess": "high",
+   "by": "spelling"
+  },
+  {
+   "action": "example",
+   "field": "priorities",
+   "said": "Urgent!",
+   "guess": "urgent",
+   "by": "spelling"
+  },
+  {
+   "action": "example",
+   "field": "priorities",
+   "said": "critical",
+   "guess": "urgent",
+   "by": "alias"
+  },
+  {
+   "action": "example",
+   "field": "priorities",
+   "said": "normal",
+   "guess": "medium",
+   "by": "alias"
+  },
+  {
+   "action": "example",
+   "field": "priorities",
+   "said": "P0",
+   "guess": "urgent",
+   "by": "alias"
+  },
+  {
+   "action": "example",
+   "field": "priorities",
+   "said": "minor",
+   "guess": "low",
+   "by": "alias"
+  },
+  {
+   "action": "example",
+   "field": "priorities",
+   "said": "urgnet",
+   "guess": "urgent",
+   "by": "engine.edits.v1",
+   "score": 0.833
+  },
+  {
+   "action": "example",
+   "field": "priorities",
+   "said": "meduim",
+   "guess": "medium",
+   "by": "engine.edits.v1",
+   "score": 0.833
+  },
+  {
+   "action": "example",
+   "field": "priorities",
+   "said": "hgih",
+   "guess": "high",
+   "by": "engine.edits.v1",
+   "score": 0.75
+  },
+  {
+   "action": "example",
+   "field": "priorities",
+   "said": "urgen",
+   "guess": "urgent",
+   "by": "engine.ngram.v1",
+   "score": 0.769
+  },
+  {
+   "action": "example",
+   "field": "priorities",
+   "said": "mediun",
+   "guess": "medium",
+   "by": "engine.ngram.v1",
+   "score": 0.714
+  },
+  {
+   "action": "example",
+   "field": "roles",
+   "said": "owner",
+   "guess": "owner",
+   "by": "exact"
+  },
+  {
+   "action": "example",
+   "field": "roles",
+   "said": "Admin",
+   "guess": "admin",
+   "by": "exact"
+  },
+  {
+   "action": "example",
+   "field": "roles",
+   "said": "viewer",
+   "guess": "viewer",
+   "by": "exact"
+  },
+  {
+   "action": "example",
+   "field": "roles",
+   "said": "EDITOR",
+   "guess": "editor",
+   "by": "spelling"
+  },
+  {
+   "action": "example",
+   "field": "roles",
+   "said": " Viewer",
+   "guess": "viewer",
+   "by": "spelling"
+  },
+  {
+   "action": "example",
+   "field": "roles",
+   "said": "admin.",
+   "guess": "admin",
+   "by": "spelling"
+  },
+  {
+   "action": "example",
+   "field": "roles",
+   "said": "administrator",
+   "guess": "admin",
+   "by": "alias"
+  },
+  {
+   "action": "example",
+   "field": "roles",
+   "said": "read only",
+   "guess": "viewer",
+   "by": "alias"
+  },
+  {
+   "action": "example",
+   "field": "roles",
+   "said": "Member",
+   "guess": "editor",
+   "by": "alias"
+  },
+  {
+   "action": "example",
+   "field": "roles",
+   "said": "guest",
+   "guess": "viewer",
+   "by": "alias"
+  },
+  {
+   "action": "example",
+   "field": "roles",
+   "said": "contributor",
+   "guess": "editor",
+   "by": "alias"
+  },
+  {
+   "action": "example",
+   "field": "roles",
+   "said": "adminstrator",
+   "guess": "admin",
+   "by": "engine.ngram.v1",
+   "score": 0.815
+  },
+  {
+   "action": "example",
+   "field": "roles",
+   "said": "veiwer",
+   "guess": "viewer",
+   "by": "engine.edits.v1",
+   "score": 0.833
+  },
+  {
+   "action": "example",
+   "field": "roles",
+   "said": "edtior",
+   "guess": "editor",
+   "by": "engine.edits.v1",
+   "score": 0.833
+  },
+  {
+   "action": "example",
+   "field": "roles",
+   "said": "onwer",
+   "guess": "owner",
+   "by": "engine.edits.v1",
+   "score": 0.8
+  },
+  {
+   "action": "example",
+   "field": "roles",
+   "said": "admn",
+   "guess": "admin",
+   "by": "engine.edits.v1",
+   "score": 0.8
+  },
+  {
+   "action": "example",
+   "field": "roles",
+   "said": "viewr",
+   "guess": "viewer",
+   "by": "engine.ngram.v1",
+   "score": 0.615
+  }
+ ]
+}
