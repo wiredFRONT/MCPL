@@ -4,6 +4,8 @@
   "about": "Four roles on a team. Closed.",
   "fields": {
     "value": {
+      "title": "What should this person be allowed to do?",
+      "description": "Inviting someone to share your project.",
       "closed": true,
       "oneOf": [
         {

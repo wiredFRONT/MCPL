@@ -56,6 +56,7 @@ test("training lines: the engine's own question, the number to answer, 0 for non
 
 test("the recorded queue carries guesses and never the author's answers", () => {
   const q = JSON.parse(readFileSync(new URL("./samples/queue.json", import.meta.url)));
+  assert.ok(Object.values(q.vocabulary.fields).every((f) => f.title && q.tries.filter((t) => q.vocabulary.fields[t.field] === f).length >= 3)); // every list has its question and something to tap
   assert.ok(q.items.length > 100 && q.items.every((i) => !("want" in i) && !("kind" in i) && i.field in q.vocabulary.fields && typeof i.said === "string"));
 });
 
@@ -70,6 +71,11 @@ test("the page, in a browser: answer, correct, remember, undo, type your own, an
     assert.equal(await page.isVisible("#error"), false);
     assert.match(await page.textContent(".staff"), /STAFF/);
     const first = await page.evaluate(() => window.__teach.state.queue[0]);
+    // Nobody is asked to judge an answer without seeing the question, and no list is called by its internal name.
+    assert.match(await page.textContent("#card"), /The app asks[\s\S]*How often should we email you\?[\s\S]*Choices: Daily, Weekly[\s\S]*Someone answered/);
+    assert.match(await page.textContent("#practice"), /not from your app/);
+    assert.doesNotMatch(await page.evaluate(() => document.body.innerText), /\b(frequencies|priorities|payments|roles)\b/);
+    assert.ok(await page.evaluate(() => window.__teach.state.queue.every((i) => i.by === "none" || i.by.startsWith("engine.choose"))));
     await page.click("#yes");                                   // the guess was right
     assert.equal(await page.locator("#remember").count(), first.by.startsWith("engine.choose") ? 1 : 0);
     if (await page.locator("#remember-yes").count()) await page.click("#remember-yes");
@@ -83,13 +89,19 @@ test("the page, in a browser: answer, correct, remember, undo, type your own, an
     await page.click("#undo");
     assert.equal(await page.evaluate(() => window.__teach.state.records.length), 2);
     // type words the list does not have: no guess without a model; say what they mean; remember; then the list knows
-    await page.fill("#try-said", "paper money"); await page.selectOption("#try-field", "payments"); await page.click("#try button");
+    await page.selectOption("#try-field", "payments");
+    assert.match(await page.textContent("#try-app"), /How would you like to pay\?/);
+    await page.click("#try-chips button >> nth=0");             // tapping an answer needs no typing
+    assert.equal(await page.textContent("#said"), await page.textContent("#try-chips button >> nth=0"));
+    await page.evaluate(() => window.__teach.state.queue.shift());
+    await page.click("main details:has(#try) summary");
+    await page.fill("#try-said", "paper money"); await page.click("#try button");
     await page.waitForFunction(() => document.getElementById("said").textContent === "paper money");
     assert.match(await page.textContent(".guess"), /No guess/);
     await page.click('#chips button[data-value="cash"]'); await page.click("#remember-yes");
     await page.fill("#try-said", "Paper  Money"); await page.click("#try button");
     await page.waitForFunction(() => document.getElementById("said").textContent === "Paper  Money");
-    assert.match(await page.textContent(".guess"), /Guess: Cash[\s\S]*It is in your list/);
+    assert.match(await page.textContent(".guess"), /The computer thinks: Cash[\s\S]*It is in your list/);
     await page.click("#yes");
     assert.equal(await page.locator("#remember").count(), 0);  // the list already knows: nothing to remember
     const [training] = await Promise.all([page.waitForEvent("download"), page.click("#save-training")]);

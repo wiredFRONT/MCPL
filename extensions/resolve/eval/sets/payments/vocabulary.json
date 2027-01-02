@@ -4,6 +4,8 @@
   "about": "Five ways to pay. Closed.",
   "fields": {
     "value": {
+      "title": "How would you like to pay?",
+      "description": "The last step of a checkout.",
       "closed": true,
       "oneOf": [
         {

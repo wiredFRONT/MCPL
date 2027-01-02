@@ -4,6 +4,8 @@
   "about": "Four priorities. Closed.",
   "fields": {
     "value": {
+      "title": "How urgent is this?",
+      "description": "A form for reporting a problem to a support team.",
       "closed": true,
       "oneOf": [
         {

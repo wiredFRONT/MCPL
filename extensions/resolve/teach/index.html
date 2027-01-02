@@ -18,6 +18,11 @@ header{padding-top:20px}
 .staff b{letter-spacing:.06em;flex:none}
 h1{font-size:clamp(24px,5vw,34px);line-height:1.12;margin:0 0 6px;font-weight:800}
 h2{font-size:20px;margin:0 0 4px}
+.practice{margin-top:8px}
+.app{border:1px dashed var(--ui-line);border-radius:12px;padding:12px;margin:10px 0 14px}
+.app .q{font-size:18px;font-weight:700;margin:0}
+.app .opts{margin:4px 0 0;color:var(--ui-soft);font-size:14px}
+.lead{color:var(--ui-soft);font-size:14px;margin:0}
 .sub,.note{color:var(--ui-soft);font-size:14px;margin:0}
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:0 0 14px}
 header{margin-bottom:14px}
@@ -59,7 +64,8 @@ footer{padding-bottom:40px;color:var(--ui-soft);font-size:13px}
 <header>
   <div class="staff" role="note"><b>STAFF</b><span>This page is for the people building the application. Nothing here is shown to its users.</span></div>
   <h1>Teach it what people mean</h1>
-  <p class="sub">You see what someone said and a guess at which option they meant. Say whether the guess is right. Each answer teaches it.</p>
+  <p class="sub">An app asks a question with fixed choices. People answer in their own words. You see what someone typed and which choice the computer thinks they meant. Tell it if it is right.</p>
+  <p class="sub practice" id="practice"><b>Practice questions.</b> These four are made up. They are not from your app.</p>
 </header>
 <main>
   <section id="error" hidden><h2>This page could not start</h2><p id="error-text"></p></section>
@@ -72,13 +78,17 @@ footer{padding-bottom:40px;color:var(--ui-soft);font-size:13px}
   <div class="tiles" id="tiles" aria-live="polite"></div>
 
   <section aria-labelledby="try-title">
-    <h2 id="try-title">Try your own words</h2>
-    <p class="note">Type something one of your users might say. It goes to the front of the line.</p>
-    <form id="try" class="row">
-      <label class="ui-sr" for="try-field">Which list of options</label><select id="try-field"></select>
-      <label class="ui-sr" for="try-said">What someone might say</label><input id="try-said" placeholder="for example: the cheap one" autocomplete="off" maxlength="200">
-      <button type="submit">Guess</button>
-    </form>
+    <h2 id="try-title">Pretend to be one of your users</h2>
+    <p class="note">Pick a question, then tap an answer to see what the computer makes of it.</p>
+    <div class="row"><label class="ui-sr" for="try-field">Which question</label><select id="try-field"></select></div>
+    <div id="try-app"></div>
+    <div class="chips" id="try-chips"></div>
+    <details><summary>Type your own answer instead</summary>
+      <form id="try" class="row">
+        <label class="ui-sr" for="try-said">Answer the question in your own words</label><input id="try-said" placeholder="answer in your own words" autocomplete="off" maxlength="200">
+        <button type="submit">See the guess</button>
+      </form>
+    </details>
     <p class="status" id="try-status" aria-live="polite"></p>
   </section>
 
@@ -130,10 +140,15 @@ try {
 
   // ---- state: everything the page knows ----
   const vocabulary = queueFile.vocabulary;
-  const state = { queue: [...queueFile.items], records: [], approved: [], asking: null, model: null };
+  // Only what needs a person: a model's guess, or no guess. What the list or spelling already settles is not worth a tap.
+  const needsPerson = (i) => i.by === "none" || i.by.startsWith("engine.choose");
+  const state = { queue: queueFile.items.filter(needsPerson), records: [], approved: [], asking: null, model: null };
   const native = [run(ngram), run(edits)];
   const titleOf = (field, value) => vocabulary.fields[field].oneOf.find((e) => e.const === value)?.title ?? value;
-  const nice = (name) => name.replace(/[_-]/g, " ");
+  // The question as the app asks it. The list's own name is for code and is shown only when no question was written.
+  const nice = (name) => vocabulary.fields[name].title ?? name.replace(/[_-]/g, " ");
+  const appBox = (name) => h("div", { class: "app" }, h("p", { class: "lead" }, `The app asks${vocabulary.fields[name].description ? ` (${vocabulary.fields[name].description.replace(/\.$/, "").replace(/^./, (c) => c.toLowerCase())})` : ""}:`),
+    h("p", { class: "q" }, nice(name)), h("p", { class: "opts" }, `Choices: ${vocabulary.fields[name].oneOf.map((e) => e.title ?? e.const).join(", ")}`));
 
   // Who made the guess, in words a person building an app would use.
   function who(by) {
@@ -157,15 +172,15 @@ try {
     const card = $("card");
     if (state.asking) return drawRemember(card);
     const item = state.queue[0];
-    if (!item) { card.replaceChildren(h("p", { class: "said", style: "font-size:20px" }, "That is everyone in line"), h("p", { class: "note" }, "Type your own words below, or take what you have taught from the section after it."), undoButton()); return; }
+    if (!item) { card.replaceChildren(h("p", { class: "said", style: "font-size:20px" }, "That is everyone in line"), h("p", { class: "note" }, "Try answering as one of your users below, or take what you have taught from the section after it."), undoButton()); return; }
     const field = vocabulary.fields[item.field], from = who(item.by), others = field.oneOf.filter((e) => e.const !== item.guess);
     const guessBox = item.guess === null
       ? h("div", { class: "guess" }, h("div", { class: "value" }, "No guess"), h("div", { class: "who" }, "It could not tell which option this is."))
-      : h("div", { class: "guess" }, h("div", { class: "value" }, `Guess: ${titleOf(item.field, item.guess)}`),
+      : h("div", { class: "guess" }, h("div", { class: "value" }, `The computer thinks: ${titleOf(item.field, item.guess)}`),
           h("div", { class: "who" }, badge(from.tone, from.words), item.score === undefined ? null : h("span", {}, meter(Math.round(item.score * 100), 100), ` ${Math.round(item.score * 100)}% sure`)));
     card.replaceChildren(
-      h("div", { class: "where" }, h("span", {}, `Options: ${nice(item.field)}`), h("span", {}, `${state.records.length + 1} of ${state.records.length + state.queue.length}`)),
-      h("p", { class: "ui-sr" }, "Someone said"), h("p", { class: "said", id: "said" }, item.said),
+      h("div", { class: "where" }, h("span", {}, "Practice"), h("span", {}, `${state.records.length + 1} of ${state.records.length + state.queue.length}`)),
+      appBox(item.field), h("p", { class: "lead" }, "Someone answered:"), h("p", { class: "said", id: "said" }, item.said),
       guessBox,
       h("p", { class: "ask" }, item.guess === null ? "Which one did they mean?" : "Is that what they meant?"),
       item.guess === null ? null : h("button", { class: "yes", id: "yes", onclick: () => answer("right") }, `Yes, ${titleOf(item.field, item.guess)}`),
@@ -215,16 +230,26 @@ try {
 
   // ---- try your own words: resolved here, in the page, with the taught words included ----
   $("try-field").replaceChildren(...Object.keys(vocabulary.fields).map((name) => h("option", { value: name }, nice(name))));
+  const putFirst = (item) => { state.queue.unshift(item); state.asking = null; draw(); $("card").scrollIntoView({ block: "start", behavior: "auto" }); };
+  function drawTry() {
+    const name = $("try-field").value;
+    $("try-app").replaceChildren(appBox(name));
+    $("try-chips").replaceChildren(...queueFile.tries.filter((t) => t.field === name).map((t) => h("button", { type: "button", onclick: async () => {
+      // A word remembered since the guess was recorded is answered from the list.
+      const now = await resolve(t.said, S.withAliases(vocabulary, state.approved).fields[name], {});
+      putFirst(now.value === null ? { ...t } : { ...t, guess: now.value, by: now.by, score: undefined });
+    } }, t.said)));
+  }
+  $("try-field").addEventListener("change", drawTry); drawTry();
   $("try").addEventListener("submit", async (event) => {
     event.preventDefault();
     const said = $("try-said").value.trim(), field = $("try-field").value; if (!said) return;
     $("try-status").textContent = "Guessing…";
     try {
       const got = await resolve(said, S.withAliases(vocabulary, state.approved).fields[field], { engines: state.model ? [...native, state.model] : native });
-      state.queue.unshift({ action: vocabulary.action, field, said, guess: got.value, by: got.engine ?? got.by, ...(got.score === undefined ? {} : { score: got.score }) });
-      state.asking = null; $("try-said").value = "";
+      putFirst({ action: vocabulary.action, field, said, guess: got.value, by: got.engine ?? got.by, ...(got.score === undefined ? {} : { score: got.score }) });
+      $("try-said").value = "";
       $("try-status").textContent = got.value === null && !state.model ? "No guess. Without a model connected, only spelling is guessed. You can still say what it means." : "";
-      draw(); $("said").scrollIntoView({ block: "center", behavior: "auto" });
     } catch (error) { $("try-status").textContent = `That could not be guessed: ${error.message}`; }
   });
 

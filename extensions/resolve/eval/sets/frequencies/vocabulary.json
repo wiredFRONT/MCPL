@@ -4,6 +4,8 @@
   "about": "How often. Closed.",
   "fields": {
     "value": {
+      "title": "How often should we email you?",
+      "description": "A settings page in an app that sends email updates.",
       "closed": true,
       "oneOf": [
         {

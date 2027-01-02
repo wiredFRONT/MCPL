@@ -1,7 +1,7 @@
 {
  "schema": 1,
  "about": "Recorded guesses for the held-out example sets. Hand-written examples, not real use.",
- "recorded": "2027-01-01",
+ "recorded": "2027-01-02",
  "engines": [
   "engine.ngram.v1",
   "engine.edits.v1",
@@ -12,6 +12,8 @@
   "action": "example",
   "fields": {
    "frequencies": {
+    "title": "How often should we email you?",
+    "description": "A settings page in an app that sends email updates.",
     "closed": true,
     "oneOf": [
      {
@@ -55,6 +57,8 @@
     ]
    },
    "payments": {
+    "title": "How would you like to pay?",
+    "description": "The last step of a checkout.",
     "closed": true,
     "oneOf": [
      {
@@ -94,6 +98,8 @@
     ]
    },
    "priorities": {
+    "title": "How urgent is this?",
+    "description": "A form for reporting a problem to a support team.",
     "closed": true,
     "oneOf": [
      {
@@ -128,6 +134,8 @@
     ]
    },
    "roles": {
+    "title": "What should this person be allowed to do?",
+    "description": "Inviting someone to share your project.",
     "closed": true,
     "oneOf": [
      {
@@ -1030,6 +1038,136 @@
    "guess": "viewer",
    "by": "engine.ngram.v1",
    "score": 0.615
+  }
+ ],
+ "tries": [
+  {
+   "action": "example",
+   "field": "frequencies",
+   "said": "only when it matters",
+   "guess": null,
+   "by": "none",
+   "score": 0
+  },
+  {
+   "action": "example",
+   "field": "frequencies",
+   "said": "every morning with my coffee",
+   "guess": "daily",
+   "by": "engine.choose.gemma-2-2b-it-q4-k-m.v1",
+   "score": 1
+  },
+  {
+   "action": "example",
+   "field": "frequencies",
+   "said": "stop emailing me",
+   "guess": null,
+   "by": "none",
+   "score": 0
+  },
+  {
+   "action": "example",
+   "field": "frequencies",
+   "said": "once in a while",
+   "guess": null,
+   "by": "none",
+   "score": 0
+  },
+  {
+   "action": "example",
+   "field": "payments",
+   "said": "my Amex",
+   "guess": "card",
+   "by": "engine.choose.gemma-2-2b-it-q4-k-m.v1",
+   "score": 1
+  },
+  {
+   "action": "example",
+   "field": "payments",
+   "said": "I'll pay you in person",
+   "guess": null,
+   "by": "none",
+   "score": 0.773
+  },
+  {
+   "action": "example",
+   "field": "payments",
+   "said": "can you just bill my company",
+   "guess": "invoice",
+   "by": "engine.choose.gemma-2-2b-it-q4-k-m.v1",
+   "score": 1
+  },
+  {
+   "action": "example",
+   "field": "payments",
+   "said": "Apple Pay",
+   "guess": "card",
+   "by": "engine.choose.gemma-2-2b-it-q4-k-m.v1",
+   "score": 1
+  },
+  {
+   "action": "example",
+   "field": "priorities",
+   "said": "the site is down",
+   "guess": null,
+   "by": "none",
+   "score": 0
+  },
+  {
+   "action": "example",
+   "field": "priorities",
+   "said": "no rush",
+   "guess": null,
+   "by": "none",
+   "score": 0
+  },
+  {
+   "action": "example",
+   "field": "priorities",
+   "said": "my boss is asking about it",
+   "guess": null,
+   "by": "none",
+   "score": 0
+  },
+  {
+   "action": "example",
+   "field": "priorities",
+   "said": "it's annoying but I can work",
+   "guess": null,
+   "by": "none",
+   "score": 0
+  },
+  {
+   "action": "example",
+   "field": "roles",
+   "said": "she just needs to see it",
+   "guess": "viewer",
+   "by": "engine.choose.gemma-2-2b-it-q4-k-m.v1",
+   "score": 0.933
+  },
+  {
+   "action": "example",
+   "field": "roles",
+   "said": "he writes the blog posts",
+   "guess": "editor",
+   "by": "engine.choose.gemma-2-2b-it-q4-k-m.v1",
+   "score": 0.999
+  },
+  {
+   "action": "example",
+   "field": "roles",
+   "said": "my business partner",
+   "guess": "owner",
+   "by": "engine.choose.gemma-2-2b-it-q4-k-m.v1",
+   "score": 0.998
+  },
+  {
+   "action": "example",
+   "field": "roles",
+   "said": "our accountant",
+   "guess": null,
+   "by": "none",
+   "score": 0
   }
  ]
 }

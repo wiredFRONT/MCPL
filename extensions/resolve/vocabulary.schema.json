@@ -29,6 +29,14 @@
         ],
         "additionalProperties": false,
         "properties": {
+          "title": {
+            "description": "UPSTREAM keyword (JSON Schema). The question as the application's own form shows it. A person judging a guess has to see it.",
+            "type": "string"
+          },
+          "description": {
+            "description": "UPSTREAM keyword (JSON Schema). Where in the application the question is asked, in a few plain words.",
+            "type": "string"
+          },
           "closed": {
             "description": "MCPL. true: the list is every value there is; a suggestion that resolves to none of them is never placed. false or absent: an unresolved suggestion is tried against the page as said.",
             "type": "boolean"

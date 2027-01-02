@@ -4,6 +4,10 @@
 
 Open `index.html` through any static server from the repository root. Phone-sized first.
 
+Every answer is shown with the question it answers, where in an app that question would be asked, and its choices. The question and place are the field's `title` and `description` in the vocabulary. The founder's first look at this page (2027-01-02) found it unusable without them: it showed list names ("priorities", "roles") and an empty box to type in.
+
+The line holds only what needs a person: a model's guess, or no guess. "Pretend to be one of your users" offers recorded answers to tap; typing is optional.
+
 ## Layout
 
 ```
@@ -40,7 +44,8 @@ Rules the page keeps:
 
 ## What this does not show
 
-- It has not been used by anyone but its tests. Whether a person building an application finds it intuitive is not known.
+- The four questions are made up. The page cannot yet show an application's own questions, which is what a person building one would recognise.
+- After the rework it has been used only by its tests.
 - The line is hand-written examples, not what real users said. MCPL's measurement events deliberately carry no typed values, so real phrases reach this page only when a person types them.
 - No model has been trained on its output. The training lines have the engine's question format; no fine-tune has been run on them.
 - Connecting a server is untested in a browser: the page's test runs with no model connected.
